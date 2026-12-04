@@ -346,6 +346,16 @@
         <div class="eco-card lav" onclick="toast('🔧 Layanan Bengkel, Tambal Ban & Cuci Kendaraan terdekat!')"><div class="ec-ico">🔧</div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
       </div>
 
+      <div class="sec-title"><span>🏛️ Program &amp; Layanan Publik Pemda</span></div>
+      <div class="eco-grid">
+        <div class="eco-card sky" onclick="toast('🚌 Jadwal & Live Tracking Bus Angkutan Sekolah Gratis Pemda!')"><div class="ec-ico">🚌</div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
+        <div class="eco-card lav" onclick="toast('🚍 Integrasi TransJatim / TransJakarta / Bus Kota dengan Token!')"><div class="ec-ico">🚍</div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
+        <div class="eco-card peach" onclick="toast('🎪 Kupon Bazar Murah & Event Pemda berhasil diklaim!')"><div class="ec-ico">🎪</div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
+        <div class="eco-card mint" onclick="toast('🏥 Antrean Online Puskesmas & Cek Kesehatan Gratis Pemda!')"><div class="ec-ico">🏥</div><div class="ec-t">Kesehatan Gratis</div><div class="ec-s">Puskesmas &amp; RSUD</div></div>
+        <div class="eco-card lav" onclick="toast('📄 Layanan Cepat Disdukcapil (KTP/KK) & Info Bansos Daerah!')"><div class="ec-ico">📄</div><div class="ec-t">Disdukcapil</div><div class="ec-s">Adminduk &amp; Bansos</div></div>
+        <div class="eco-card" style="background:#fee2e2;" onclick="triggerSOS()"><div class="ec-ico">🚑</div><div class="ec-t" style="color:#991b1b;">S.O.S Ambulans</div><div class="ec-s" style="color:#b91c1c;">Gratis 24 Jam · 112</div></div>
+      </div>
+
       <div class="sec-title"><span>✨ Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
       <div class="eco-grid">
         <div class="eco-card mint" onclick="redeemUMKM()">
@@ -526,6 +536,12 @@ async function sedekahBaznas() {
   await SIPARKIR_DB.addAudit("INFAQ_BAZNAS", `${userData.full_name} bersedekah 1 Token ke BAZNAS Daerah`);
   toast("❤️ Alhamdulillah! 1 Token disalurkan ke BAZNAS Daerah (+30 Poin Kota).");
   syncData();
+}
+
+async function triggerSOS() {
+  if (!confirm("Kirim sinyal S.O.S Darurat (Ambulans Gratis / PSC 119 / Call Center 112) dengan koordinat GPS Anda saat ini?")) return;
+  await SIPARKIR_DB.addAudit("SOS_EMERGENCY", `S.O.S Ambulans Gratis dipicu oleh ${userData ? userData.full_name : 'Warga'} di Zona A — Alun-Alun Kota`);
+  toast("🚑 S.O.S TERKIRIM! Ambulans Gratis PSC 119 & Call Center 112 segera menghubungi Anda.");
 }
 
 async function sendReport() {
