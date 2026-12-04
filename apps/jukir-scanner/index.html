@@ -118,8 +118,16 @@
       </div>
 
       <div class="card">
-        <h2>📷 Scan Check-In Cepat</h2>
-        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="scanUserApp()">✅ Scan QR Aplikasi User (Budi)</button>
+        <h2>📷 Kamera Scanner QR (Kamera Belakang)</h2>
+        <div id="cam-wrap" style="display:none; position:relative; border-radius:14px; overflow:hidden; margin-bottom:10px; background:#000;">
+          <video id="cam-video" autoplay playsinline muted style="width:100%; height:220px; object-fit:cover; display:block;"></video>
+          <div style="position:absolute; inset:28px 55px; border:2px solid #8e97fd; border-radius:12px; pointer-events:none;"></div>
+          <div style="position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:11px; background:rgba(0,0,0,0.55); padding:3px;">Arahkan ke QR Dinamis User / Kartu Hybrid</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button class="pill-btn btn-indigo" id="btn-cam" onclick="toggleCamera()">📷 Buka Kamera</button>
+          <button class="pill-btn btn-mint" onclick="scanUserApp()">✅ Check-In QR</button>
+        </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat / ID Sepeda">
           <select id="p-veh">
@@ -151,13 +159,43 @@
       </div>
     </div>
 
-    <!-- TAB 4: PROFIL -->
+    <!-- TAB 4: PROFIL & ABSENSI JUKIR -->
     <div id="tv-me" class="tab-view">
-      <div class="greeting"><h1>Petugas Resmi</h1><p>ID Dishub: JK-042 · Shift Pagi</p></div>
+      <div class="greeting"><h1>Profil Petugas</h1><p id="p-sub">ID Dishub: JK-042 · Zona A</p></div>
       <div class="card">
-        <div style="font-size:13px; margin-bottom:6px;">Status BPJS Ketenagakerjaan: <strong style="color:var(--mint);">Aktif</strong></div>
-        <div style="font-size:12px; color:var(--muted);">Komisi harian otomatis masuk ke rekening Anda tanpa potongan preman.</div>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <div style="width:48px; height:48px; border-radius:50%; background:var(--indigo); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">AY</div>
+          <div>
+            <div style="font-size:16px; font-weight:800;" id="p-name">Ahmad Yani</div>
+            <div style="font-size:11.5px; color:var(--mint);">✅ Petugas Resmi Dishub · BPJS Aktif</div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.7;">
+          <div>📍 <strong>Zona Tugas:</strong> <span id="p-zone">Zona A — Alun-Alun Kota</span></div>
+          <div>🕒 <strong>Jadwal Shift:</strong> <span id="p-shift">Pagi (07:00–15:00)</span></div>
+          <div>🏦 <strong>Rekening Komisi:</strong> BPD Daerah · **** 8821</div>
+        </div>
       </div>
+
+      <div class="card">
+        <h2>⏱️ Absensi Harian Jukir (GPS)</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div style="background:#0f1d45; padding:10px; border-radius:12px; text-align:center;">
+            <div style="font-size:10.5px; color:var(--muted);">Jam Masuk (Check-In)</div>
+            <strong style="font-size:15px; color:var(--mint);" id="abs-in">--:--</strong>
+          </div>
+          <div style="background:#0f1d45; padding:10px; border-radius:12px; text-align:center;">
+            <div style="font-size:10.5px; color:var(--muted);">Jam Pulang (Check-Out)</div>
+            <strong style="font-size:15px; color:var(--amber);" id="abs-out">--:--</strong>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="pill-btn btn-mint" onclick="absenJukir('IN')">🟢 Absen Masuk</button>
+          <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')">🔴 Absen Pulang</button>
+        </div>
+      </div>
+
+      <button class="pill-btn" style="background:var(--coral); color:#fff;" onclick="laporKendala()">🚨 Lapor Kendala / Darurat ke Dishub</button>
     </div>
   </div>
 
@@ -196,6 +234,55 @@ function switchNav(tab) {
   document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("tv-" + tab).classList.add("active");
   document.getElementById("bn-" + tab).classList.add("active");
+}
+
+let camStream = null;
+
+async function toggleCamera() {
+  const wrap = document.getElementById("cam-wrap");
+  const vid = document.getElementById("cam-video");
+  const btn = document.getElementById("btn-cam");
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+    wrap.style.display = "none";
+    btn.textContent = "📷 Buka Kamera";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return toast("⚠️ Kamera tidak didukung di browser ini.");
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    vid.srcObject = camStream;
+    wrap.style.display = "block";
+    btn.textContent = "⏹️ Tutup Kamera";
+    toast("📷 Kamera belakang aktif! Arahkan ke QR User.");
+  } catch (e) {
+    toast("❌ Izin kamera ditolak. Aktifkan izin Kamera di Pengaturan HP.");
+  }
+}
+
+async function absenJukir(type) {
+  const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  if (type === "IN") {
+    localStorage.setItem("jukir_abs_in", jam);
+    document.getElementById("abs-in").textContent = jam + " WIB";
+    await SIPARKIR_DB.addAudit("JUKIR_CHECKIN", `Jukir ${JUKIR_ID} (${jukir?.full_name || 'Ahmad Yani'}) Absen Masuk pukul ${jam}`);
+    toast("🟢 Absen Masuk tercatat pukul " + jam + " di Supabase!");
+  } else {
+    localStorage.setItem("jukir_abs_out", jam);
+    document.getElementById("abs-out").textContent = jam + " WIB";
+    await SIPARKIR_DB.addAudit("JUKIR_CHECKOUT", `Jukir ${JUKIR_ID} (${jukir?.full_name || 'Ahmad Yani'}) Absen Pulang pukul ${jam}`);
+    toast("🔴 Absen Pulang tercatat pukul " + jam + " di Supabase!");
+  }
+}
+
+async function laporKendala() {
+  const msg = prompt("Laporkan kendala lapangan (printer/premanisme/darurat):", "Butuh bantuan penertiban di Zona A");
+  if (!msg) return;
+  await SIPARKIR_DB.addAudit("JUKIR_ALERT", `Laporan Jukir ${JUKIR_ID}: ${msg}`);
+  toast("🚨 Laporan darurat terkirim ke Dishub & Admin Lahan!");
 }
 
 async function connectBluetooth() {
@@ -239,6 +326,12 @@ async function syncData() {
       jukir = jRes[0];
       document.getElementById("j-name").textContent = jukir.full_name;
       document.getElementById("j-zone").textContent = `${jukir.id} · ${jukir.zone_name}`;
+      document.getElementById("p-name").textContent = jukir.full_name;
+      document.getElementById("p-sub").textContent = `ID Dishub: ${jukir.id} · ${jukir.status || 'AKTIF'}`;
+      document.getElementById("p-zone").textContent = jukir.zone_name;
+      document.getElementById("p-shift").textContent = jukir.shift || "Pagi (07:00–15:00)";
+      if (localStorage.getItem("jukir_abs_in")) document.getElementById("abs-in").textContent = localStorage.getItem("jukir_abs_in") + " WIB";
+      if (localStorage.getItem("jukir_abs_out")) document.getElementById("abs-out").textContent = localStorage.getItem("jukir_abs_out") + " WIB";
       document.getElementById("j-comm").textContent = SIPARKIR_DB.formatRp(jukir.commission_rp);
       document.getElementById("chk-geo").checked = jukir.in_geofence;
     }
