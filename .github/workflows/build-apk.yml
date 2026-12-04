@@ -12,10 +12,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -34,14 +34,7 @@ jobs:
           cd build-user
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "id.go.dati2.siparkir.user",
-            "appName": "SI-PARKIR User",
-            "webDir": "www",
-            "server": { "androidScheme": "https" }
-          }
-          EOF
+          echo '{"appId":"id.go.dati2.siparkir.user","appName":"SI-PARKIR User","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
           npx cap sync android
           cd android
@@ -60,14 +53,7 @@ jobs:
           cd build-jukir
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "id.go.dati2.siparkir.jukir",
-            "appName": "SI-PARKIR Jukir",
-            "webDir": "www",
-            "server": { "androidScheme": "https" }
-          }
-          EOF
+          echo '{"appId":"id.go.dati2.siparkir.jukir","appName":"SI-PARKIR Jukir","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
           npx cap sync android
           cd android
