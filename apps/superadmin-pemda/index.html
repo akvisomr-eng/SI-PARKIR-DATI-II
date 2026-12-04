@@ -7,157 +7,159 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-  .sidebar { width: 260px; background: #0b2545; color: #cbd5e1; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; }
-  .brand { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-  .sub { font-size: 11px; color: #7dd3fc; margin-bottom: 20px; }
-  .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1; padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 4px; }
+  .sidebar { width: 260px; background: #0b2545; color: #cbd5e1; padding: 18px 12px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .brand { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+  .sub { font-size: 11px; color: #7dd3fc; margin-bottom: 16px; }
+  .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 3px; }
   .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
-  .nav-btn.active { background: #0f4c81; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-  .main { flex: 1; padding: 22px; overflow-y: auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-  .header h1 { font-size: 20px; font-weight: 800; color: #0b2545; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .nav-btn.active { background: #0f4c81; color: #fff; }
+  .main { flex: 1; padding: 20px; overflow-y: auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+  .header h1 { font-size: 19px; font-weight: 800; color: #0b2545; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 900px) { body { flex-direction: column; } .sidebar { width: 100%; } .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px; }
-  .kpi .lbl { font-size: 11.5px; color: #64748b; font-weight: 600; }
-  .kpi .val { font-size: 23px; font-weight: 800; margin-top: 4px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  .card h2 { font-size: 14.5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 13px; padding: 14px; }
+  .kpi .lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+  .kpi .val { font-size: 21px; font-weight: 800; margin-top: 3px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
   th { background: #f8fafc; color: #64748b; font-weight: 700; }
-  .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; }
+  .pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; }
   .p-green { background: #d1fae5; color: #065f46; }
   .p-blue { background: #e0f2fe; color: #075985; }
   .p-red { background: #fee2e2; color: #991b1b; }
-  .btn { border: none; border-radius: 8px; padding: 8px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #0f4c81; color: #fff; }
+  .btn { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f4c81; color: #fff; }
+  .btn-green { background: #059669; }
+  .btn-red { background: #dc2626; }
   .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
-  input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
-  .bar-wrap { display: flex; height: 22px; border-radius: 8px; overflow: hidden; margin: 10px 0; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  input, select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
   #toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
+  @media print { .sidebar, .header button, .no-print { display: none !important; } .main { padding: 0; } }
 </style>
 </head>
 <body>
 <aside class="sidebar">
   <div class="brand">🏛️ Super Admin Pemda</div>
-  <div class="sub">Enterprise Management System (Dishub &amp; Bapenda)</div>
-  <button class="nav-btn active" id="nav-exec" onclick="openTab('exec')">📈 Executive Command Center</button>
-  <button class="nav-btn" id="nav-finance" onclick="openTab('finance')">💰 Revenue &amp; RKUD Settlement</button>
-  <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Policy, Tarif &amp; Mitigasi DAK</button>
-  <button class="nav-btn" id="nav-gov" onclick="openTab('gov')">🛡️ Governance, RBAC &amp; Audit</button>
-  <button class="nav-btn" id="nav-api" onclick="openTab('api')">🔌 Open API &amp; Smart City Hub</button>
-  <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:16px; border-top:1px solid rgba(255,255,255,0.15);">
-    🟢 Enterprise Live Sync<br>Supabase: jchezcgblexrjnsxjxhr
+  <div class="sub">Enterprise Management System</div>
+  <button class="nav-btn active" id="nav-exec" onclick="openTab('exec')">📈 Executive &amp; Radar Anti-Pungli</button>
+  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')">📦 Enterprise ERP &amp; Aset Daerah</button>
+  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll se-Dati II</button>
+  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM Warga &amp; Subsidi Token</button>
+  <button class="nav-btn" id="nav-curanmor" onclick="openTab('curanmor')">🚨 Watchlist Anti-Curanmor (DPK)</button>
+  <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
+  <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
+  <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
+    🟢 Enterprise Live Supabase
   </div>
 </aside>
 
 <main class="main">
   <div class="header">
-    <h1 id="page-title">Executive Command Center — Pemda Dati II</h1>
-    <button class="btn btn-outline" onclick="exportAuditCSV()">⬇️ Export Laporan Audit BPK/Inspektorat (CSV)</button>
+    <h1>Enterprise Command Center — Pemda Dati II</h1>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-outline" onclick="exportAuditCSV()">⬇️ Export Audit BPK (CSV)</button>
+      <button class="btn" onclick="window.print()">🖨️ Cetak Laporan / Invoice RKUD</button>
+    </div>
   </div>
 
-  <!-- TAB 1: EXECUTIVE COMMAND CENTER -->
+  <!-- 1. EXECUTIVE & RADAR -->
   <section id="pane-exec" class="tab-pane active">
     <div class="kpis">
       <div class="kpi"><div class="lbl">Total PAD RKUD (60%)</div><div class="val" id="e-pad" style="color:#059669;">Rp 0</div></div>
-      <div class="kpi"><div class="lbl">Total Transaksi Daerah</div><div class="val" id="e-tx">0</div></div>
-      <div class="kpi"><div class="lbl">Zona &amp; Jukir Resmi</div><div class="val" id="e-zj">0 / 0</div></div>
-      <div class="kpi"><div class="lbl">Skor Kepatuhan Anti-Pungli</div><div class="val" id="e-comp" style="color:#0f4c81;">98.5%</div></div>
+      <div class="kpi"><div class="lbl">Total Payroll Dicairkan</div><div class="val" id="e-pay">Rp 0</div></div>
+      <div class="kpi"><div class="lbl">Total Aset ERP Daerah</div><div class="val" id="e-ast">0</div></div>
+      <div class="kpi"><div class="lbl">Indeks Zona Bersih Pungli</div><div class="val" style="color:#0f4c81;">98.5%</div></div>
     </div>
+    <div class="card" style="border-left:4px solid #059669;">
+      <h2>🛰️ Early Warning Radar Kebocoran PAD &amp; Peringkat Kecamatan</h2>
+      <p style="font-size:12.5px; color:#475569;">Sistem otomatis memantau rasio okupansi vs transaksi, pelanggaran Geo-Fence, dan skor kepatuhan per kecamatan untuk evaluasi Kepala Daerah.</p>
+    </div>
+  </section>
+
+  <!-- 2. ERP -->
+  <section id="pane-erp" class="tab-pane">
     <div class="card">
-      <h2>📊 Distribusi Bagi Hasil Otomatis (Real-Time Settlement)</h2>
-      <div class="bar-wrap">
-        <div style="width:60%; background:#059669; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700;">60% PAD RKUD</div>
-        <div style="width:25%; background:#0f4c81; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700;">25% Insentif Jukir</div>
-        <div style="width:15%; background:#64748b; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700;">15% Ops</div>
+      <h2>📦 Enterprise ERP — Aset &amp; Logistik Perangkat se-Kabupaten/Kota</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th></tr></thead>
+        <tbody id="sa-erp"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. HRD & PAYROLL -->
+  <section id="pane-hrd" class="tab-pane">
+    <div class="card">
+      <h2>👷 Rekapitulasi HRD &amp; Payroll Jukir Resmi (BPJS Terintegrasi)</h2>
+      <table>
+        <thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Netto</th><th>Status</th></tr></thead>
+        <tbody id="sa-pay"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. CRM & SUBSIDI TOKEN -->
+  <section id="pane-crm" class="tab-pane">
+    <div class="card">
+      <h2>🎟️ Penerbitan Kuota Token Subsidi DAK ke Warga</h2>
+      <div class="form-grid">
+        <input id="sub-uid" value="USR-001" placeholder="ID User">
+        <input id="sub-amt" type="number" value="15" placeholder="Kuota Token Subsidi">
       </div>
-      <div style="font-size:12px; color:#475569;">Seluruh transaksi token terbagi secara otomatis tanpa sentuhan uang tunai, menjamin transparansi PAD 100%.</div>
+      <button class="btn btn-green" onclick="grantSubsidy()">🏛️ Salurkan Token Subsidi DAK</button>
+    </div>
+  </section>
+
+  <!-- 5. WATCHLIST ANTI-CURANMOR (DPK) -->
+  <section id="pane-curanmor" class="tab-pane">
+    <div class="card no-print" style="border-top:4px solid #dc2626;">
+      <h2>🚨 Tambah Plat ke Daftar Pencarian Kendaraan (DPK / Anti-Curanmor)</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Jika plat ini masuk ke area parkir mana pun, Scanner Jukir otomatis berbunyi peringatan merah &amp; melapor ke Polres/Dishub!</p>
+      <div class="form-grid">
+        <input id="w-plate" placeholder="Plat Nomor (mis. B 1234 XYZ)">
+        <input id="w-reason" placeholder="Keterangan" value="Laporan Curanmor Polres">
+      </div>
+      <button class="btn btn-red" onclick="addWatchlist()">🚨 Tambahkan ke Watchlist Nasional/Daerah</button>
     </div>
     <div class="card">
-      <h2>🗺️ Performa Zona Parkir se-Kabupaten/Kota</h2>
+      <h2>📋 Daftar Watchlist Kendaraan Aktif</h2>
       <table>
-        <thead><tr><th>Kode</th><th>Zona</th><th>Wilayah</th><th>Total Kapasitas</th><th>Status</th></tr></thead>
-        <tbody id="e-zones"></tbody>
+        <thead><tr><th>Plat Nomor</th><th>Alasan</th><th>Pelapor</th><th>Status</th></tr></thead>
+        <tbody id="w-body"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- TAB 2: REVENUE & RKUD SETTLEMENT -->
-  <section id="pane-finance" class="tab-pane">
-    <div class="card">
-      <h2>💰 Rekapitulasi Settlement RKUD, Jukir &amp; Operasional</h2>
-      <table>
-        <thead><tr><th>Kode Sesi</th><th>Zona</th><th>Kendaraan</th><th>Bruto</th><th>PAD RKUD (60%)</th><th>Jukir (25%)</th><th>Status</th></tr></thead>
-        <tbody id="f-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 3: POLICY, TARIF & BUDGET MITIGATION -->
+  <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
-      <h2>⚖️ Penetapan Tarif Token Perda (Aktif Langsung di Semua Aplikasi)</h2>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px;">
-        <div><label style="font-size:12px; font-weight:600;">Roda 2 (Token)</label><input type="number" id="r2" value="1" min="1"></div>
-        <div><label style="font-size:12px; font-weight:600;">Roda 3 (Token)</label><input type="number" id="r3" value="2" min="1"></div>
-        <div><label style="font-size:12px; font-weight:600;">Roda 4 (Token)</label><input type="number" id="r4" value="3" min="1"></div>
+      <h2>⚖️ Master Tarif Perda (R2 / R3 / R4)</h2>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
+        <div><label style="font-size:12px;">Roda 2</label><input type="number" id="r2" value="1"></div>
+        <div><label style="font-size:12px;">Roda 3</label><input type="number" id="r3" value="2"></div>
+        <div><label style="font-size:12px;">Roda 4</label><input type="number" id="r4" value="3"></div>
       </div>
-      <button class="btn" onclick="saveTariffs()">💾 Terapkan Tarif Perda ke Database Supabase</button>
-    </div>
-
-    <div class="card" style="border-top:4px solid #0f4c81;">
-      <h2>🏛️ Enterprise Simulator Mitigasi Kendala Anggaran (DAK / APBD)</h2>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Skema Kerja Sama &amp; Pembiayaan:</label>
-        <select id="model" onchange="calcSim()">
-          <option value="kpbu">1. KPBU / Revenue Sharing (Beban APBD Awal Rp 0 — Rekomendasi)</option>
-          <option value="csr">2. Hybrid CSR Bank Daerah (BPD) + Co-Branding Kartu</option>
-          <option value="dak">3. Full DAK / APBD Pemda (Kepemilikan Penuh)</option>
-        </select>
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:12px; font-weight:600;">Estimasi Transaksi/Hari se-Dati II: <strong id="tx-val">5.000</strong></label>
-        <input type="range" id="tx-day" min="1000" max="25000" step="500" value="5000" oninput="calcSim()">
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
-        <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;"><div style="font-size:11px; color:#64748b;">Beban APBD Awal</div><strong id="sim-apbd" style="font-size:16px;">Rp 0</strong></div>
-        <div style="background:#ecfdf5; padding:12px; border-radius:10px; border:1px solid #a7f3d0;"><div style="font-size:11px; color:#065f46;">Proyeksi PAD / Bulan</div><strong id="sim-pad" style="font-size:16px; color:#059669;">Rp 270 Jt</strong></div>
-        <div style="background:#eff6ff; padding:12px; border-radius:10px; border:1px solid #bfdbfe;"><div style="font-size:11px; color:#1e40af;">Insentif Jukir / Bulan</div><strong id="sim-jk" style="font-size:16px; color:#1d4ed8;">Rp 112 Jt</strong></div>
-      </div>
+      <button class="btn" onclick="saveTariffs()">💾 Terapkan Tarif Perda</button>
     </div>
   </section>
 
-  <!-- TAB 4: GOVERNANCE, RBAC & AUDIT -->
-  <section id="pane-gov" class="tab-pane">
+  <!-- 7. AUDIT & API HUB -->
+  <section id="pane-audit" class="tab-pane">
     <div class="card">
-      <h2>🔐 Matriks Hak Akses Enterprise (RBAC)</h2>
+      <h2>🔌 Open API &amp; Smart City Integration Hub</h2>
       <table>
-        <thead><tr><th>Peran (Role)</th><th>Aplikasi</th><th>Hak Akses Utama</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Pemilik Kendaraan</strong></td><td>User App</td><td>Saldo Token, QR Dinamis, GPS Kendaraan, Lapor Pungli</td><td><span class="pill p-green">Aktif</span></td></tr>
-          <tr><td><strong>Juru Parkir Resmi</strong></td><td>Scanner Jukir</td><td>Scan Check-In/Out (Geo-Fence Locked), Lihat Komisi</td><td><span class="pill p-green">Aktif</span></td></tr>
-          <tr><td><strong>Admin Lahan Parkir</strong></td><td>Admin Dashboard</td><td>Manajemen Zona, Shift Jukir, Penanganan Laporan Pungli</td><td><span class="pill p-blue">Standard</span></td></tr>
-          <tr><td><strong>Super Admin Pemda</strong></td><td>Enterprise Portal</td><td>Kebijakan Perda, RKUD Settlement, Audit Immutable, Open API</td><td><span class="pill p-blue">Enterprise</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>🔒 Immutable Audit Log &amp; Deteksi Anomali (Supabase)</h2>
-      <div id="audit-list" style="max-height:280px; overflow-y:auto; font-family:monospace; font-size:11.5px;"></div>
-    </div>
-  </section>
-
-  <!-- TAB 5: OPEN API & SMART CITY HUB -->
-  <section id="pane-api" class="tab-pane">
-    <div class="card">
-      <h2>🔌 Open API &amp; Smart City Integration Hub (Slot Pengembangan Masa Depan)</h2>
-      <table>
-        <thead><tr><th>Modul Integrasi</th><th>Kategori</th><th>Endpoint / Webhook</th><th>Status</th><th>Kontrol</th></tr></thead>
+        <thead><tr><th>Modul</th><th>Kategori</th><th>Endpoint</th><th>Status</th><th>Kontrol</th></tr></thead>
         <tbody id="api-body"></tbody>
       </table>
+    </div>
+    <div class="card">
+      <h2>🔒 Immutable Audit Log (Siap Audit BPK / Inspektorat)</h2>
+      <div id="audit-list" style="max-height:240px; overflow-y:auto; font-family:monospace; font-size:11.5px;"></div>
     </div>
   </section>
 </main>
@@ -165,7 +167,7 @@
 
 <script src="../supabase-client.js"></script>
 <script>
-let cache = { sessions: [], zones: [], attendants: [], reports: [], logs: [], integrations: [] };
+let cache = { sessions: [], assets: [], payroll: [], watchlist: [], logs: [], integrations: [] };
 
 function toast(m) {
   const el = document.getElementById("toast");
@@ -178,68 +180,57 @@ function openTab(tab) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("pane-" + tab).classList.add("active");
   document.getElementById("nav-" + tab).classList.add("active");
-  const titles = {
-    exec: "Executive Command Center — Pemda Dati II",
-    finance: "Revenue & RKUD Settlement",
-    policy: "Policy, Tarif Perda & Mitigasi Anggaran",
-    gov: "Enterprise Governance, RBAC & Immutable Audit",
-    api: "Open API & Smart City Integration Hub"
-  };
-  document.getElementById("page-title").textContent = titles[tab];
 }
 
 async function syncData() {
   try {
-    const [sessions, zones, attendants, reports, logs, tariffs, integrations] = await Promise.all([
-      SIPARKIR_DB.select("siparkir_sessions", "order=checkin_at.desc&limit=50"),
-      SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
-      SIPARKIR_DB.select("siparkir_attendants", "select=*"),
-      SIPARKIR_DB.select("siparkir_reports", "select=*"),
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs] = await Promise.all([
+      SIPARKIR_DB.select("siparkir_sessions", "select=*"),
+      SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
+      SIPARKIR_DB.select("siparkir_watchlist", "order=created_at.desc"),
       SIPARKIR_DB.select("siparkir_audit_logs", "order=created_at.desc&limit=30"),
-      SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
-      SIPARKIR_DB.select("siparkir_integrations", "order=id.asc")
+      SIPARKIR_DB.select("siparkir_integrations", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_tariffs", "select=*")
     ]);
-    cache = { sessions, zones, attendants, reports, logs, integrations };
+    cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
-    if (!window._tLoaded) {
+    if (!window._tl) {
       tariffs.forEach(t => { const el = document.getElementById(t.vehicle_type.toLowerCase()); if (el) el.value = t.token_cost; });
-      window._tLoaded = true;
+      window._tl = true;
     }
 
-    const pad = sessions.reduce((a, b) => a + (b.pad_share_rp || 0), 0);
-    document.getElementById("e-pad").textContent = SIPARKIR_DB.formatRp(pad);
-    document.getElementById("e-tx").textContent = sessions.length;
-    document.getElementById("e-zj").textContent = `${zones.length} / ${attendants.length}`;
+    document.getElementById("e-pad").textContent = SIPARKIR_DB.formatRp(sessions.reduce((a,b)=>a+(b.pad_share_rp||0),0));
+    document.getElementById("e-pay").textContent = SIPARKIR_DB.formatRp(payroll.reduce((a,b)=>a+(b.net_pay_rp||0),0));
+    document.getElementById("e-ast").textContent = assets.reduce((a,b)=>a+b.qty,0) + " Unit";
 
-    document.getElementById("e-zones").innerHTML = zones.map(z => `
-      <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2+z.capacity_r3+z.capacity_r4} slot</td><td><span class="pill p-green">${z.status}</span></td></tr>
-    `).join("");
-
-    document.getElementById("f-body").innerHTML = sessions.map(s => `
-      <tr>
-        <td><strong>${s.session_code}</strong></td><td>${s.zone_name}</td><td>${s.vehicle_type}</td>
-        <td>${SIPARKIR_DB.formatRp(s.token_cost*2000)}</td>
-        <td style="color:#059669; font-weight:700;">${SIPARKIR_DB.formatRp(s.pad_share_rp)}</td>
-        <td>${SIPARKIR_DB.formatRp(s.jukir_share_rp)}</td>
-        <td><span class="pill ${s.status==='COMPLETED'?'p-green':'p-blue'}">${s.status}</span></td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada data settlement.</td></tr>`;
-
-    document.getElementById("audit-list").innerHTML = logs.map(l => `
-      <div style="padding:6px 0; border-bottom:1px solid #f1f5f9;">
-        <span style="color:#64748b;">[${SIPARKIR_DB.formatTime(l.created_at)}]</span>
-        <strong>${l.action_type}</strong>: ${l.message} <span style="color:#0f4c81;">#${l.tx_hash}</span>
-      </div>
-    `).join("");
-
-    document.getElementById("api-body").innerHTML = integrations.map(i => `
-      <tr>
-        <td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td>
-        <td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td>
-        <td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td>
-      </tr>
-    `).join("");
+    document.getElementById("sa-erp").innerHTML = assets.map(a=>`<tr><td>${a.id}</td><td><strong>${a.asset_name}</strong></td><td>${a.category}</td><td>${a.zone_name}</td><td>${a.qty}</td><td><span class="pill p-green">${a.condition}</span></td></tr>`).join("");
+    document.getElementById("sa-pay").innerHTML = payroll.map(p=>`<tr><td>${p.period}</td><td>${p.attendant_name}</td><td>${SIPARKIR_DB.formatRp(p.base_salary_rp)}</td><td>${SIPARKIR_DB.formatRp(p.commission_rp)}</td><td>-${SIPARKIR_DB.formatRp(p.bpjs_deduction_rp)}</td><td><strong>${SIPARKIR_DB.formatRp(p.net_pay_rp)}</strong></td><td><span class="pill p-green">${p.status}</span></td></tr>`).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada payroll.</td></tr>`;
+    document.getElementById("w-body").innerHTML = watchlist.map(w=>`<tr><td><strong style="color:#dc2626;">${w.plate_number}</strong></td><td>${w.reason}</td><td>${w.reported_by}</td><td><span class="pill p-red">${w.status}</span></td></tr>`).join("");
+    document.getElementById("api-body").innerHTML = integrations.map(i=>`<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td><td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td><td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td></tr>`).join("");
+    document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
   } catch (e) { console.error(e); }
+}
+
+async function grantSubsidy() {
+  const uid = document.getElementById("sub-uid").value.trim();
+  const amt = parseInt(document.getElementById("sub-amt").value) || 15;
+  const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${uid}`);
+  if (!u) return toast("User tidak ditemukan!");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${uid}`, { token_balance: u.token_balance + amt, subsidy_active: true });
+  await SIPARKIR_DB.addAudit("DAK_SUBSIDY", `Pemda menyalurkan +${amt} Token Subsidi DAK ke ${u.full_name}`);
+  toast(`🏛️ +${amt} Token Subsidi DAK berhasil disalurkan!`);
+  syncData();
+}
+
+async function addWatchlist() {
+  const plate_number = document.getElementById("w-plate").value.trim().toUpperCase();
+  const reason = document.getElementById("w-reason").value.trim();
+  if (!plate_number) return toast("Isi Plat Nomor!");
+  await SIPARKIR_DB.insert("siparkir_watchlist", { plate_number, reason, reported_by: "Dishub / Polres Dati II", status: "AKTIF" });
+  await SIPARKIR_DB.addAudit("WATCHLIST_ADD", `Plat ${plate_number} dimasukkan ke DPK Anti-Curanmor`);
+  toast(`🚨 Plat ${plate_number} masuk Watchlist! Scanner Jukir otomatis waspada.`);
+  syncData();
 }
 
 async function saveTariffs() {
@@ -251,40 +242,26 @@ async function saveTariffs() {
     SIPARKIR_DB.update("siparkir_tariffs", "vehicle_type=eq.R3", { token_cost: r3 }),
     SIPARKIR_DB.update("siparkir_tariffs", "vehicle_type=eq.R4", { token_cost: r4 })
   ]);
-  await SIPARKIR_DB.addAudit("POLICY_UPDATE", `Super Admin memperbarui tarif Perda: R2=${r2}, R3=${r3}, R4=${r4} Token`);
-  toast("✅ Tarif Perda diperbarui & langsung berlaku di seluruh aplikasi!");
+  await SIPARKIR_DB.addAudit("POLICY_UPDATE", `Tarif Perda diperbarui: R2=${r2}, R3=${r3}, R4=${r4} Token`);
+  toast("✅ Tarif Perda diperbarui!");
   syncData();
 }
 
 async function toggleAPI(id, cur) {
   await SIPARKIR_DB.update("siparkir_integrations", `id=eq.${id}`, { is_enabled: !cur });
-  await SIPARKIR_DB.addAudit("API_HUB", `Slot integrasi ${id} diubah menjadi ${!cur ? 'AKTIF' : 'NONAKTIF'}`);
-  toast(`🔌 Integrasi ${id} diperbarui di Supabase!`);
+  toast(`🔌 Integrasi ${id} diperbarui!`);
   syncData();
 }
 
-function calcSim() {
-  const m = document.getElementById("model").value;
-  const tx = parseInt(document.getElementById("tx-day").value);
-  document.getElementById("tx-val").textContent = tx.toLocaleString("id-ID");
-  const gross = tx * 3000 * 30;
-  const pct = m === "kpbu" ? 0.60 : (m === "csr" ? 0.65 : 0.75);
-  document.getElementById("sim-apbd").textContent = m === "kpbu" ? "Rp 0" : (m === "csr" ? "Rp 50 Jt" : "Rp 350 Jt");
-  document.getElementById("sim-pad").textContent = `Rp ${Math.round((gross*pct)/1e6)} Jt`;
-  document.getElementById("sim-jk").textContent = `Rp ${Math.round((gross*0.25)/1e6)} Jt`;
-}
-
 function exportAuditCSV() {
-  const rows = [["Waktu", "Tipe Aksi", "Pesan", "Hash"]];
+  const rows = [["Waktu","Aksi","Pesan","Hash"]];
   cache.logs.forEach(l => rows.push([l.created_at, l.action_type, `"${l.message}"`, l.tx_hash]));
-  const csv = rows.map(r => r.join(",")).join("\n");
   const a = document.createElement("a");
-  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-  a.download = "audit_enterprise_siparkir_pemda.csv";
+  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(rows.map(r=>r.join(",")).join("\n"));
+  a.download = "audit_bpk_siparkir_pemda.csv";
   a.click();
 }
 
-calcSim();
 syncData();
 setInterval(syncData, 4000);
 </script>

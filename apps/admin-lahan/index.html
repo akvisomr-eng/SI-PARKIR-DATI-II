@@ -3,137 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SI-PARKIR — Dashboard Admin Lahan Parkir (Standard Management)</title>
+<title>SI-PARKIR — Dashboard Admin Lahan (CRM, ERP, HRD, Token &amp; Invoice)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-  .sidebar { width: 240px; background: #78350f; color: #fef3c7; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; }
-  .brand { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-  .sub { font-size: 11px; color: #fde68a; margin-bottom: 20px; }
-  .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #fef3c7; padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+  .sidebar { width: 250px; background: #78350f; color: #fef3c7; padding: 18px 12px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .brand { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+  .sub { font-size: 11px; color: #fde68a; margin-bottom: 16px; }
+  .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #fef3c7; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
   .nav-btn:hover { background: rgba(255,255,255,0.12); }
   .nav-btn.active { background: #fff; color: #78350f; }
-  .main { flex: 1; padding: 22px; overflow-y: auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-  .header h1 { font-size: 20px; font-weight: 800; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .main { flex: 1; padding: 20px; overflow-y: auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+  .header h1 { font-size: 19px; font-weight: 800; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
   @media (max-width: 900px) { body { flex-direction: column; } .sidebar { width: 100%; } .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px; }
-  .kpi .lbl { font-size: 11.5px; color: #64748b; font-weight: 600; }
-  .kpi .val { font-size: 23px; font-weight: 800; margin-top: 4px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  .card h2 { font-size: 14.5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 13px; padding: 14px; }
+  .kpi .lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+  .kpi .val { font-size: 21px; font-weight: 800; margin-top: 3px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
   th { background: #f8fafc; color: #64748b; font-weight: 700; }
-  .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; }
+  .pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; }
   .p-green { background: #d1fae5; color: #065f46; }
   .p-blue { background: #e0f2fe; color: #075985; }
-  .p-amber { background: #fef3c7; color: #92400e; }
   .p-red { background: #fee2e2; color: #991b1b; }
-  .btn { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f4c81; color: #fff; }
+  .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f4c81; color: #fff; }
   .btn-amber { background: #b45309; }
   .btn-green { background: #059669; }
   .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
   input, select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
   #toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
+  @media print { .sidebar, .header button, .no-print { display: none !important; } .main { padding: 0; } }
 </style>
 </head>
 <body>
 <aside class="sidebar">
   <div class="brand">🏢 Admin Lahan Parkir</div>
-  <div class="sub">Sistem Manajemen Standar Operasional</div>
-  <button class="nav-btn active" id="nav-overview" onclick="openTab('overview')">📊 Overview &amp; Okupansi</button>
-  <button class="nav-btn" id="nav-zones" onclick="openTab('zones')">🅿️ Manajemen Zona &amp; Slot</button>
-  <button class="nav-btn" id="nav-jukir" onclick="openTab('jukir')">👷 Juru Parkir &amp; Shift</button>
-  <button class="nav-btn" id="nav-tx" onclick="openTab('tx')">🧾 Transaksi &amp; Setoran</button>
-  <button class="nav-btn" id="nav-reports" onclick="openTab('reports')">🚨 Laporan Pungli <span class="pill p-red" id="badge-rep">0</span></button>
-  <div style="margin-top:auto; font-size:11px; color:#fde68a; padding-top:16px; border-top:1px solid rgba(255,255,255,0.15);">
-    🟢 Terhubung Live Supabase<br>DB: jchezcgblexrjnsxjxhr
+  <div class="sub">Standard Management Suite</div>
+  <button class="nav-btn active" id="nav-overview" onclick="openTab('overview')">📊 Overview &amp; Laporan</button>
+  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM &amp; Pengaduan <span class="pill p-red" id="b-rep">0</span></button>
+  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')">📦 ERP &amp; Aset Perangkat</button>
+  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll Jukir</button>
+  <button class="nav-btn" id="nav-token" onclick="openTab('token')">🎟️ Manajemen Token &amp; Top-Up</button>
+  <button class="nav-btn" id="nav-master" onclick="openTab('master')">🗂️ Master Data (Zona/Tarif)</button>
+  <button class="nav-btn" id="nav-invoice" onclick="openTab('invoice')">🧾 Cetak Invoice &amp; Karcis</button>
+  <div style="margin-top:auto; font-size:11px; color:#fde68a; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
+    🟢 Live Supabase Terintegrasi
   </div>
 </aside>
 
 <main class="main">
   <div class="header">
-    <h1 id="page-title">Overview Operasional Lahan Parkir</h1>
-    <button class="btn btn-outline" onclick="syncData()">↻ Refresh Data</button>
+    <h1 id="page-title">Overview &amp; Laporan Operasional</h1>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
+      <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Halaman / PDF</button>
+    </div>
   </div>
 
-  <!-- TAB 1: OVERVIEW -->
+  <!-- 1. OVERVIEW -->
   <section id="pane-overview" class="tab-pane active">
     <div class="kpis">
       <div class="kpi"><div class="lbl">Kendaraan Aktif</div><div class="val" id="k-act">0</div></div>
-      <div class="kpi"><div class="lbl">Total Kapasitas Slot</div><div class="val" id="k-cap">0</div></div>
-      <div class="kpi"><div class="lbl">Pendapatan Bruto Zona</div><div class="val" id="k-rev">Rp 0</div></div>
-      <div class="kpi"><div class="lbl">Laporan Pungli Baru</div><div class="val" id="k-rep" style="color:#dc2626;">0</div></div>
+      <div class="kpi"><div class="lbl">Pendapatan Bruto</div><div class="val" id="k-rev">Rp 0</div></div>
+      <div class="kpi"><div class="lbl">Total Aset Perangkat</div><div class="val" id="k-ast">0</div></div>
+      <div class="kpi"><div class="lbl">Tiket CRM / Pungli</div><div class="val" id="k-rep" style="color:#dc2626;">0</div></div>
     </div>
     <div class="card">
-      <h2>📊 Ringkasan Okupansi per Zona</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Nama Zona</th><th>Wilayah</th><th>Kapasitas (R2/R3/R4)</th><th>Status</th></tr></thead>
-        <tbody id="ov-zones"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 2: ZONES -->
-  <section id="pane-zones" class="tab-pane">
-    <div class="card">
-      <h2>➕ Tambah Zona / Lahan Parkir Baru</h2>
-      <div class="form-grid">
-        <input type="text" id="z-id" placeholder="Kode (mis. ZN-D)">
-        <input type="text" id="z-name" placeholder="Nama Zona (mis. Zona D — Stasiun)">
-        <input type="text" id="z-dist" placeholder="Kecamatan">
-        <input type="number" id="z-r2" placeholder="Slot R2" value="30">
-        <input type="number" id="z-r3" placeholder="Slot R3" value="10">
-        <input type="number" id="z-r4" placeholder="Slot R4" value="15">
-      </div>
-      <button class="btn btn-amber" onclick="addZone()">💾 Simpan Zona ke Supabase</button>
-    </div>
-    <div class="card">
-      <h2>🅿️ Daftar Zona &amp; Pengaturan Status</h2>
-      <table>
-        <thead><tr><th>Kode</th><th>Nama Zona</th><th>R2</th><th>R3</th><th>R4</th><th>Status</th><th>Aksi</th></tr></thead>
-        <tbody id="zones-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 3: JUKIR & SHIFT -->
-  <section id="pane-jukir" class="tab-pane">
-    <div class="card">
-      <h2>➕ Daftarkan Juru Parkir Resmi Baru</h2>
-      <div class="form-grid">
-        <input type="text" id="jk-id" placeholder="ID Jukir (mis. JK-099)">
-        <input type="text" id="jk-name" placeholder="Nama Lengkap">
-        <input type="text" id="jk-zone" placeholder="Zona Tugas" value="Zona A — Alun-Alun Kota">
-        <select id="jk-shift">
-          <option>Pagi (07:00-15:00)</option>
-          <option>Siang (15:00-22:00)</option>
-          <option>Malam (22:00-07:00)</option>
-        </select>
-      </div>
-      <button class="btn btn-green" onclick="addJukir()">💾 Tambah Petugas Resmi</button>
-    </div>
-    <div class="card">
-      <h2>👷 Daftar Petugas Juru Parkir &amp; Status Geo-Fence</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Nama</th><th>Zona Tugas</th><th>Shift</th><th>Komisi</th><th>Geo-Fence</th><th>Status</th></tr></thead>
-        <tbody id="jukir-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 4: TRANSACTIONS -->
-  <section id="pane-tx" class="tab-pane">
-    <div class="card">
-      <h2>
-        <span>🧾 Log Transaksi &amp; Setoran Operasional</span>
-        <button class="btn btn-outline" onclick="exportTxCSV()">⬇️ Export CSV Harian</button>
-      </h2>
+      <h2>🧾 Log Transaksi Parkir Real-Time</h2>
       <table>
         <thead><tr><th>Kode</th><th>Jam</th><th>Plat</th><th>Kend.</th><th>Media</th><th>Token</th><th>Status</th></tr></thead>
         <tbody id="tx-body"></tbody>
@@ -141,11 +84,99 @@
     </div>
   </section>
 
-  <!-- TAB 5: REPORTS -->
-  <section id="pane-reports" class="tab-pane">
+  <!-- 2. CRM -->
+  <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2>🚨 Penanganan Laporan Pungli &amp; Insiden Lapangan</h2>
+      <h2>👥 CRM — Daftar Pemilik Kendaraan (Pelanggan)</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nama Warga</th><th>Plat Nomor</th><th>Kendaraan</th><th>Saldo Token</th><th>Subsidi DAK</th></tr></thead>
+        <tbody id="crm-users"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>🚨 Tiket Pengaduan Pungli &amp; Layanan Warga</h2>
       <div id="rep-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. ERP -->
+  <section id="pane-erp" class="tab-pane">
+    <div class="card no-print">
+      <h2>➕ Tambah Aset / Inventaris Lahan (ERP)</h2>
+      <div class="form-grid">
+        <input id="a-id" placeholder="Kode (AST-05)">
+        <input id="a-name" placeholder="Nama Aset (Printer BT / EDC)">
+        <input id="a-cat" placeholder="Kategori" value="Perangkat Cetak">
+        <input id="a-zone" placeholder="Zona" value="Zona A — Alun-Alun Kota">
+        <input id="a-qty" type="number" value="5">
+      </div>
+      <button class="btn btn-amber" onclick="addAsset()">💾 Simpan Aset ERP</button>
+    </div>
+    <div class="card">
+      <h2>📦 Daftar Aset &amp; Inventaris Operasional</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th></tr></thead>
+        <tbody id="erp-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. HRD & PAYROLL -->
+  <section id="pane-hrd" class="tab-pane">
+    <div class="card no-print">
+      <h2>👷 HRD — Daftar Jukir &amp; Generate Payroll Bulanan</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nama</th><th>Zona</th><th>Shift</th><th>Komisi (25%)</th><th>Aksi Payroll</th></tr></thead>
+        <tbody id="hrd-jukir"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>💵 Riwayat Slip Gaji &amp; Payroll (Gaji Pokok + Komisi - BPJS)</h2>
+      <table>
+        <thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Total Terima</th><th>Status</th></tr></thead>
+        <tbody id="hrd-pay"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. MANAJEMEN TOKEN -->
+  <section id="pane-token" class="tab-pane">
+    <div class="card">
+      <h2>🎟️ Top-Up Token &amp; Distribusi Kuota Warga</h2>
+      <div class="form-grid">
+        <input id="tk-uid" value="USR-001" placeholder="ID User (USR-001)">
+        <input id="tk-amt" type="number" value="10" placeholder="Jumlah Token">
+      </div>
+      <button class="btn btn-green" onclick="adminTopUp()">⚡ Proses Top-Up Token ke Akun User</button>
+    </div>
+  </section>
+
+  <!-- 6. MASTER DATA -->
+  <section id="pane-master" class="tab-pane">
+    <div class="card">
+      <h2>🗂️ Master Data Zona &amp; Tarif Perda</h2>
+      <table>
+        <thead><tr><th>Kode</th><th>Nama Zona</th><th>Wilayah</th><th>Kapasitas (R2/R3/R4)</th><th>Status</th></tr></thead>
+        <tbody id="m-zones"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. CETAK INVOICE & KARCIS -->
+  <section id="pane-invoice" class="tab-pane">
+    <div class="card" id="invoice-box" style="border:2px solid #0f4c81;">
+      <div style="display:flex; justify-content:space-between; border-bottom:2px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <strong style="font-size:16px; color:#0f4c81;">INVOICE SETORAN RETRIBUSI PARKIR</strong><br>
+          <span style="font-size:12px; color:#64748b;">Pengelola Lahan Parkir — SI-PARKIR DATI II</span>
+        </div>
+        <div style="text-align:right; font-size:12px;">
+          No. Invoice: <strong>INV-2026-001</strong><br>
+          Tanggal: <span id="inv-date"></span>
+        </div>
+      </div>
+      <p style="font-size:13px; margin-bottom:10px;">Total Transaksi Selesai: <strong id="inv-cnt">0</strong> | Total Bruto: <strong id="inv-gross">Rp 0</strong> | Setoran PAD RKUD (60%): <strong id="inv-pad" style="color:#059669;">Rp 0</strong></p>
+      <button class="btn btn-amber no-print" onclick="window.print()">🖨️ Cetak Invoice / Simpan PDF</button>
     </div>
   </section>
 </main>
@@ -153,7 +184,7 @@
 
 <script src="../supabase-client.js"></script>
 <script>
-let cache = { zones: [], sessions: [], attendants: [], reports: [] };
+let cache = { users: [], sessions: [], zones: [], attendants: [], reports: [], assets: [], payroll: [] };
 
 function toast(m) {
   const el = document.getElementById("toast");
@@ -166,134 +197,120 @@ function openTab(tab) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("pane-" + tab).classList.add("active");
   document.getElementById("nav-" + tab).classList.add("active");
-  const titles = {
-    overview: "Overview Operasional Lahan Parkir",
-    zones: "Manajemen Zona & Kapasitas Slot Parkir",
-    jukir: "Manajemen Juru Parkir & Pengaturan Shift",
-    tx: "Log Transaksi & Setoran Operasional",
-    reports: "Penanganan Laporan Pungli & Insiden"
-  };
-  document.getElementById("page-title").textContent = titles[tab];
 }
 
 async function syncData() {
   try {
-    const [zones, sessions, attendants, reports] = await Promise.all([
-      SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
+    const [users, sessions, zones, attendants, reports, assets, payroll] = await Promise.all([
+      SIPARKIR_DB.select("siparkir_users", "select=*"),
       SIPARKIR_DB.select("siparkir_sessions", "order=checkin_at.desc&limit=50"),
+      SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_attendants", "order=id.asc"),
-      SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc&limit=30")
+      SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc"),
+      SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc")
     ]);
-    cache = { zones, sessions, attendants, reports };
+    cache = { users, sessions, zones, attendants, reports, assets, payroll };
     render();
   } catch (e) { console.error(e); }
 }
 
 function render() {
-  const { zones, sessions, attendants, reports } = cache;
-  const active = sessions.filter(s => s.status === "ACTIVE");
+  const { users, sessions, zones, attendants, reports, assets, payroll } = cache;
   const done = sessions.filter(s => s.status === "COMPLETED");
   const rev = done.reduce((a, b) => a + b.token_cost * 2000, 0);
-  const totalCap = zones.reduce((a, z) => a + z.capacity_r2 + z.capacity_r3 + z.capacity_r4, 0);
   const openRep = reports.filter(r => r.status === "Baru").length;
 
-  document.getElementById("k-act").textContent = active.length;
-  document.getElementById("k-cap").textContent = totalCap + " Slot";
+  document.getElementById("k-act").textContent = sessions.filter(s => s.status === "ACTIVE").length;
   document.getElementById("k-rev").textContent = SIPARKIR_DB.formatRp(rev);
+  document.getElementById("k-ast").textContent = assets.reduce((a, b) => a + b.qty, 0);
   document.getElementById("k-rep").textContent = openRep;
-  document.getElementById("badge-rep").textContent = openRep;
-
-  document.getElementById("ov-zones").innerHTML = zones.map(z => `
-    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2} / ${z.capacity_r3} / ${z.capacity_r4}</td><td><span class="pill ${z.status==='AKTIF'?'p-green':'p-amber'}">${z.status}</span></td></tr>
-  `).join("");
-
-  document.getElementById("zones-body").innerHTML = zones.map(z => `
-    <tr>
-      <td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.capacity_r2}</td><td>${z.capacity_r3}</td><td>${z.capacity_r4}</td>
-      <td><span class="pill ${z.status==='AKTIF'?'p-green':'p-amber'}">${z.status}</span></td>
-      <td><button class="btn btn-outline" onclick="toggleZoneStatus('${z.id}','${z.status}')">Ubah Status</button></td>
-    </tr>
-  `).join("");
-
-  document.getElementById("jukir-body").innerHTML = attendants.map(j => `
-    <tr>
-      <td><strong>${j.id}</strong></td><td>${j.full_name}</td><td>${j.zone_name}</td><td>${j.shift || 'Pagi'}</td>
-      <td>${SIPARKIR_DB.formatRp(j.commission_rp)}</td>
-      <td><span class="pill ${j.in_geofence?'p-green':'p-red'}">${j.in_geofence?'Valid':'Di Luar Zona'}</span></td>
-      <td><span class="pill p-blue">${j.status || 'AKTIF'}</span></td>
-    </tr>
-  `).join("");
+  document.getElementById("b-rep").textContent = openRep;
 
   document.getElementById("tx-body").innerHTML = sessions.map(s => `
-    <tr>
-      <td><strong>${s.session_code}</strong></td><td>${SIPARKIR_DB.formatTime(s.checkin_at)}</td><td>${s.plate_number}</td>
-      <td>${s.vehicle_type}</td><td>${s.media_type}</td><td>${s.token_cost} Tkn</td>
-      <td><span class="pill ${s.status==='ACTIVE'?'p-blue':'p-green'}">${s.status}</span></td>
-    </tr>
-  `).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada transaksi.</td></tr>`;
+    <tr><td><strong>${s.session_code}</strong></td><td>${SIPARKIR_DB.formatTime(s.checkin_at)}</td><td>${s.plate_number}</td><td>${s.vehicle_type}</td><td>${s.media_type}</td><td>${s.token_cost}</td><td><span class="pill ${s.status==='ACTIVE'?'p-blue':'p-green'}">${s.status}</span></td></tr>
+  `).join("");
 
-  document.getElementById("rep-list").innerHTML = reports.length ? reports.map(r => `
-    <div style="padding:12px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:10px; background:${r.status==='Baru'?'#fef2f2':'#f8fafc'};">
-      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-        <strong>${r.report_code} · ${r.report_type} (${r.zone_name})</strong>
-        <span class="pill ${r.status==='Baru'?'p-red':'p-green'}">${r.status}</span>
-      </div>
-      <p style="font-size:12.5px; color:#475569; margin-bottom:8px;">${r.description} — Pelapor: ${r.reporter_name}</p>
-      ${r.status==='Baru' ? `<button class="btn btn-green" onclick="resolveRep('${r.id}','${r.report_code}')">✅ Tandai Ditindaklanjuti</button>` : ''}
+  document.getElementById("crm-users").innerHTML = users.map(u => `
+    <tr><td>${u.id}</td><td><strong>${u.full_name}</strong></td><td>${u.plate_number}</td><td>${u.vehicle_type}</td><td>${u.token_balance} Tkn</td><td><span class="pill p-green">${u.subsidy_active?'Aktif':'Mandiri'}</span></td></tr>
+  `).join("");
+
+  document.getElementById("rep-list").innerHTML = reports.map(r => `
+    <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
+      <strong>${r.report_code} · ${r.report_type}</strong> <span class="pill ${r.status==='Baru'?'p-red':'p-green'}">${r.status}</span>
+      <div style="font-size:12px; color:#475569; margin:4px 0;">${r.description}</div>
+      ${r.status==='Baru'?`<button class="btn btn-green" onclick="resolveRep('${r.id}','${r.report_code}')">Tindaklanjuti</button>`:''}
     </div>
-  `).join("") : `<div style="color:#64748b; font-size:13px;">✅ Tidak ada laporan pungli.</div>`;
+  `).join("") || `<div style="color:#64748b;">✅ Tidak ada komplain.</div>`;
+
+  document.getElementById("erp-body").innerHTML = assets.map(a => `
+    <tr><td><strong>${a.id}</strong></td><td>${a.asset_name}</td><td>${a.category}</td><td>${a.zone_name}</td><td>${a.qty}</td><td><span class="pill p-green">${a.condition}</span></td></tr>
+  `).join("");
+
+  document.getElementById("hrd-jukir").innerHTML = attendants.map(j => `
+    <tr><td>${j.id}</td><td><strong>${j.full_name}</strong></td><td>${j.zone_name}</td><td>${j.shift||'Pagi'}</td><td>${SIPARKIR_DB.formatRp(j.commission_rp)}</td><td><button class="btn btn-green" onclick="runPayroll('${j.id}','${j.full_name}',${j.commission_rp})">💵 Cairkan Payroll</button></td></tr>
+  `).join("");
+
+  document.getElementById("hrd-pay").innerHTML = payroll.map(p => `
+    <tr><td>${p.period}</td><td>${p.attendant_name}</td><td>${SIPARKIR_DB.formatRp(p.base_salary_rp)}</td><td>${SIPARKIR_DB.formatRp(p.commission_rp)}</td><td>-${SIPARKIR_DB.formatRp(p.bpjs_deduction_rp)}</td><td><strong>${SIPARKIR_DB.formatRp(p.net_pay_rp)}</strong></td><td><span class="pill p-green">${p.status}</span></td></tr>
+  `).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada payroll yang dicairkan.</td></tr>`;
+
+  document.getElementById("m-zones").innerHTML = zones.map(z => `
+    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4}</td><td><span class="pill p-green">${z.status}</span></td></tr>
+  `).join("");
+
+  document.getElementById("inv-date").textContent = new Date().toLocaleDateString("id-ID");
+  document.getElementById("inv-cnt").textContent = done.length;
+  document.getElementById("inv-gross").textContent = SIPARKIR_DB.formatRp(rev);
+  document.getElementById("inv-pad").textContent = SIPARKIR_DB.formatRp(Math.round(rev * 0.60));
 }
 
-async function addZone() {
-  const id = document.getElementById("z-id").value.trim().toUpperCase();
-  const zone_name = document.getElementById("z-name").value.trim();
-  const district = document.getElementById("z-dist").value.trim() || "Kec. Kota";
-  if (!id || !zone_name) return toast("Isi Kode dan Nama Zona!");
-  await SIPARKIR_DB.insert("siparkir_zones", {
-    id, zone_name, district,
-    capacity_r2: parseInt(document.getElementById("z-r2").value) || 30,
-    capacity_r3: parseInt(document.getElementById("z-r3").value) || 10,
-    capacity_r4: parseInt(document.getElementById("z-r4").value) || 15,
-    status: "AKTIF"
+async function addAsset() {
+  const id = document.getElementById("a-id").value.trim().toUpperCase();
+  const asset_name = document.getElementById("a-name").value.trim();
+  if (!id || !asset_name) return toast("Isi Kode & Nama Aset!");
+  await SIPARKIR_DB.insert("siparkir_assets", {
+    id, asset_name, category: document.getElementById("a-cat").value,
+    zone_name: document.getElementById("a-zone").value, qty: parseInt(document.getElementById("a-qty").value) || 1, condition: "BAIK"
   });
-  await SIPARKIR_DB.addAudit("ZONE_CREATE", `Admin menambah zona baru: ${id} (${zone_name})`);
-  toast("✅ Zona baru tersimpan di Supabase!");
+  toast("✅ Aset ERP tersimpan di Supabase!");
   syncData();
 }
 
-async function toggleZoneStatus(id, cur) {
-  const next = cur === "AKTIF" ? "MAINTENANCE" : "AKTIF";
-  await SIPARKIR_DB.update("siparkir_zones", `id=eq.${id}`, { status: next });
-  toast(`Status zona ${id} diubah ke ${next}`);
+async function runPayroll(id, name, comm) {
+  const base = 1500000, bpjs = 75000, net = base + comm - bpjs;
+  await SIPARKIR_DB.insert("siparkir_payroll", {
+    period: "Desember 2026", attendant_id: id, attendant_name: name,
+    base_salary_rp: base, commission_rp: comm, bpjs_deduction_rp: bpjs, net_pay_rp: net, status: "DICAIRKAN"
+  });
+  await SIPARKIR_DB.addAudit("HRD_PAYROLL", `Payroll ${name} (${id}) dicairkan: ${SIPARKIR_DB.formatRp(net)}`);
+  toast(`💵 Payroll ${name} dicairkan (${SIPARKIR_DB.formatRp(net)})!`);
   syncData();
 }
 
-async function addJukir() {
-  const id = document.getElementById("jk-id").value.trim().toUpperCase();
-  const full_name = document.getElementById("jk-name").value.trim();
-  const zone_name = document.getElementById("jk-zone").value.trim();
-  const shift = document.getElementById("jk-shift").value;
-  if (!id || !full_name) return toast("Isi ID dan Nama Jukir!");
-  await SIPARKIR_DB.insert("siparkir_attendants", { id, full_name, zone_name, shift, commission_rp: 0, in_geofence: true, is_online: true, status: "AKTIF" });
-  await SIPARKIR_DB.addAudit("JUKIR_REGISTER", `Admin mendaftarkan jukir resmi ${id} (${full_name})`);
-  toast("✅ Petugas Jukir baru tersimpan di Supabase!");
+async function adminTopUp() {
+  const uid = document.getElementById("tk-uid").value.trim();
+  const amt = parseInt(document.getElementById("tk-amt").value) || 10;
+  const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${uid}`);
+  if (!u) return toast("User tidak ditemukan!");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${uid}`, { token_balance: u.token_balance + amt });
+  await SIPARKIR_DB.addAudit("TOKEN_TOPUP", `Admin Top-Up +${amt} Token untuk ${u.full_name}`);
+  toast(`✅ Top-Up +${amt} Token berhasil untuk ${u.full_name}!`);
   syncData();
 }
 
 async function resolveRep(id, code) {
   await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "Ditindaklanjuti" });
-  await SIPARKIR_DB.addAudit("REPORT_RESOLVED", `Admin menindaklanjuti laporan ${code}`);
-  toast(`✅ Laporan ${code} selesai ditindaklanjuti.`);
+  toast(`✅ Tiket ${code} selesai ditindaklanjuti.`);
   syncData();
 }
 
-function exportTxCSV() {
-  const rows = [["Kode", "Plat", "Kendaraan", "Media", "Token", "Status"]];
-  cache.sessions.forEach(s => rows.push([s.session_code, s.plate_number, s.vehicle_type, s.media_type, s.token_cost, s.status]));
-  const csv = rows.map(r => r.join(",")).join("\n");
+function exportCSV() {
+  const rows = [["Kode","Plat","Kendaraan","Token","Status"]];
+  cache.sessions.forEach(s => rows.push([s.session_code, s.plate_number, s.vehicle_type, s.token_cost, s.status]));
   const a = document.createElement("a");
-  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-  a.download = "laporan_transaksi_lahan_parkir.csv";
+  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(rows.map(r=>r.join(",")).join("\n"));
+  a.download = "laporan_admin_lahan.csv";
   a.click();
 }
 
