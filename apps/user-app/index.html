@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI-PARKIR — Aplikasi Pemilik Kendaraan (User)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e2e8f0; color: #0f172a; padding: 16px; }
+  .app-shell { max-width: 430px; margin: 0 auto; background: #f8fafc; border-radius: 26px; border: 6px solid #1e293b; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,0.18); }
+  .app-header { background: #0f4c81; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .app-header h1 { font-size: 15px; font-weight: 700; }
+  .app-header span { font-size: 11px; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 99px; }
+  .body { padding: 16px; }
+  .wallet { background: linear-gradient(135deg, #0f4c81, #059669); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .wallet .bal { font-size: 28px; font-weight: 800; margin: 4px 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 13.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .veh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .veh-btn { border: 2px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; font-size: 12px; }
+  .veh-btn.active { border-color: #0f4c81; background: #e0f2fe; font-weight: 700; }
+  .qr-box { text-align: center; background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 12px; }
+  .btn { border: none; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: #0f4c81; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; }
+  .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .pill-green { background: #d1fae5; color: #065f46; }
+  .pill-blue { background: #e0f2fe; color: #075985; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-header">
+    <div>
+      <h1>📱 SI-PARKIR User</h1>
+      <div style="font-size:11px; color:#bae6fd;" id="u-name">Memuat...</div>
+    </div>
+    <span>Live Supabase</span>
+  </div>
+  <div class="body">
+    <div class="wallet">
+      <div style="font-size:11.5px; opacity:0.9;">Saldo Token Parkir · Subsidi DAK Aktif</div>
+      <div class="bal"><span id="u-tokens">0</span> Token</div>
+      <div style="font-size:11.5px; opacity:0.9; margin-bottom:10px;">Setara <span id="u-rp">Rp 0</span> · Kartu: <span id="u-card">-</span></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="topUp(5)">+ Top-Up 5 Token</button>
+        <button class="btn btn-ghost" onclick="topUp(10)">+ 10 Token (QRIS)</button>
+      </div>
+    </div>
+
+    <!-- Active Parking Session -->
+    <div class="card" id="active-card" style="display:none; border-left:4px solid #059669;">
+      <h2><span>🅿️ Sedang Parkir Aktif</span><span class="pill pill-green">GPS Terkunci</span></h2>
+      <div style="font-size:12px; margin-bottom:8px;">
+        <div><strong>Zona:</strong> <span id="s-zone">-</span></div>
+        <div><strong>Kendaraan:</strong> <span id="s-veh">-</span> · <strong>Masuk:</strong> <span id="s-in">-</span></div>
+      </div>
+      <svg viewBox="0 0 320 100" width="100%" height="100" style="border-radius:10px; background:#e2e8f0; margin-bottom:8px;">
+        <path d="M0 30 L320 30 M0 75 L320 75 M100 0 L100 100 M220 0 L220 100" stroke="#fff" stroke-width="10"/>
+        <circle cx="160" cy="52" r="10" fill="#059669" opacity="0.25"/>
+        <circle cx="160" cy="52" r="5" fill="#059669" stroke="#fff" stroke-width="2"/>
+        <text x="170" y="56" font-size="10" fill="#065f46" font-weight="700">📍 Posisi Kendaraan</text>
+      </svg>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="toast('🧭 Navigasi GPS diarahkan ke lokasi kendaraan!')">🧭 Arahkan (GPS)</button>
+        <button class="btn btn-danger" onclick="sendReport()">🚨 Lapor Pungli</button>
+      </div>
+    </div>
+
+    <!-- Vehicle & Dynamic QR -->
+    <div class="card">
+      <h2><span>🎟️ Token QR Dinamis</span><span class="pill pill-blue" id="qr-cd">30s</span></h2>
+      <div class="veh-grid">
+        <button class="veh-btn active" id="v-R2" onclick="setVeh('R2')">🏍️ Roda 2<br><small id="t-R2">1 Tkn</small></button>
+        <button class="veh-btn" id="v-R3" onclick="setVeh('R3')">🛺 Roda 3<br><small id="t-R3">2 Tkn</small></button>
+        <button class="veh-btn" id="v-R4" onclick="setVeh('R4')">🚗 Roda 4<br><small id="t-R4">3 Tkn</small></button>
+      </div>
+      <div class="qr-box">
+        <div id="qr-svg"></div>
+        <div style="font-family:monospace; font-weight:700; font-size:12.5px; color:#0f4c81;" id="qr-code">TKN-USR001</div>
+        <div style="font-size:11px; color:#64748b;">Tunjukkan ke Scanner Jukir Resmi</div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card">
+      <h2><span>🧾 Riwayat Parkir (Supabase)</span></h2>
+      <table>
+        <thead><tr><th>Jam</th><th>Zona</th><th>Kend.</th><th>Biaya</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
+
+    <button class="btn btn-danger" style="width:100%;" onclick="sendReport()">🚨 Laporkan Indikasi Pungli di Lokasi</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="../supabase-client.js"></script>
+<script>
+const USER_ID = "USR-001";
+let userData = null;
+let tariffs = { R2: 1, R3: 2, R4: 3 };
+let qrSeed = 11, cd = 30;
+
+function toast(m) {
+  const el = document.getElementById("toast");
+  el.textContent = m; el.style.display = "block";
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3000);
+}
+
+function drawQR(seed) {
+  let r = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const c = (x < 3 && y < 3) || (x > 4 && y < 3) || (x < 3 && y > 4);
+    if (c || ((x * 11 + y * 19 + seed * 7) % 5) < 2)
+      r += `<rect x="${x*14+4}" y="${y*14+4}" width="12" height="12" rx="2" fill="#0f172a"/>`;
+  }
+  return `<svg viewBox="0 0 120 120" width="120" height="120">${r}</svg>`;
+}
+
+async function syncData() {
+  try {
+    const [uRes, tRes, sRes] = await Promise.all([
+      SIPARKIR_DB.select("siparkir_users", `id=eq.${USER_ID}`),
+      SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
+      SIPARKIR_DB.select("siparkir_sessions", `user_id=eq.${USER_ID}&order=checkin_at.desc&limit=10`)
+    ]);
+    tRes.forEach(t => { tariffs[t.vehicle_type] = t.token_cost; });
+    document.getElementById("t-R2").textContent = tariffs.R2 + " Tkn";
+    document.getElementById("t-R3").textContent = tariffs.R3 + " Tkn";
+    document.getElementById("t-R4").textContent = tariffs.R4 + " Tkn";
+
+    if (uRes[0]) {
+      userData = uRes[0];
+      document.getElementById("u-name").textContent = `${userData.full_name} (${userData.plate_number})`;
+      document.getElementById("u-tokens").textContent = userData.token_balance;
+      document.getElementById("u-rp").textContent = SIPARKIR_DB.formatRp(userData.token_balance * 2000);
+      document.getElementById("u-card").textContent = userData.physical_card_id || "-";
+      ["R2","R3","R4"].forEach(v => document.getElementById("v-"+v).classList.toggle("active", userData.vehicle_type === v));
+    }
+
+    const active = sRes.find(s => s.status === "ACTIVE");
+    document.getElementById("active-card").style.display = active ? "block" : "none";
+    if (active) {
+      document.getElementById("s-zone").textContent = active.zone_name;
+      document.getElementById("s-veh").textContent = `${active.vehicle_type} (${active.plate_number})`;
+      document.getElementById("s-in").textContent = SIPARKIR_DB.formatTime(active.checkin_at);
+    }
+
+    const done = sRes.filter(s => s.status === "COMPLETED");
+    document.getElementById("hist-body").innerHTML = done.length
+      ? done.map(h => `<tr><td>${SIPARKIR_DB.formatTime(h.checkin_at)}</td><td>${h.zone_name.split("—")[0]}</td><td>${h.vehicle_type}</td><td>${h.token_cost} Tkn</td></tr>`).join("")
+      : `<tr><td colspan="4" style="color:#64748b; text-align:center;">Belum ada riwayat selesai</td></tr>`;
+  } catch (e) { console.error(e); }
+}
+
+async function setVeh(v) {
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { vehicle_type: v });
+  toast("Kendaraan aktif diubah ke " + v);
+  syncData();
+}
+
+async function topUp(n) {
+  if (!userData) return;
+  const next = userData.token_balance + n;
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: next });
+  await SIPARKIR_DB.addAudit("TOP_UP", `User ${userData.full_name} Top-Up +${n} Token via QRIS`);
+  toast(`✅ Top-Up +${n} Token berhasil tersimpan di Supabase!`);
+  syncData();
+}
+
+async function sendReport() {
+  const desc = prompt("Jelaskan indikasi pungli/kendala di lokasi:", "Jukir meminta uang tunai Rp 5.000 di luar token");
+  if (!desc) return;
+  const code = "REP-" + Math.floor(100 + Math.random() * 900);
+  await SIPARKIR_DB.insert("siparkir_reports", {
+    report_code: code,
+    zone_name: "Zona A — Alun-Alun Kota",
+    report_type: "Indikasi Pungli Tunai",
+    description: desc,
+    reporter_name: userData ? userData.full_name : "Warga",
+    status: "Baru"
+  });
+  await SIPARKIR_DB.addAudit("ANTI_PUNGLI", `Laporan ${code}: ${desc}`);
+  toast("🚨 Laporan Pungli tersimpan di Supabase & terkirim ke Admin!");
+}
+
+document.getElementById("qr-svg").innerHTML = drawQR(qrSeed);
+setInterval(() => {
+  cd--;
+  if (cd <= 0) { cd = 30; qrSeed++; document.getElementById("qr-svg").innerHTML = drawQR(qrSeed); }
+  document.getElementById("qr-cd").textContent = cd + "s";
+  document.getElementById("qr-code").textContent = `TKN-${qrSeed*97}-${userData ? userData.vehicle_type : 'R2'}`;
+}, 1000);
+
+syncData();
+setInterval(syncData, 3000);
+</script>
+</body>
+</html>

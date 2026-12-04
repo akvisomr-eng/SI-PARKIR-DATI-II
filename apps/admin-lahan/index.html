@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI-PARKIR — Dashboard Admin Lahan Parkir</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
+  .top { background: #b45309; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .top h1 { font-size: 17px; }
+  .wrap { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+  .kpi .lbl { font-size: 12px; color: #64748b; font-weight: 600; }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  th { background: #f8fafc; color: #64748b; }
+  .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .p-green { background: #d1fae5; color: #065f46; }
+  .p-blue { background: #e0f2fe; color: #075985; }
+  .p-red { background: #fee2e2; color: #991b1b; }
+  .btn { border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f4c81; color: #fff; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🏢 Dashboard Admin Pengelola Lahan Parkir</h1>
+  <span style="font-size:12px; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:99px;">🟢 Terhubung Live ke Supabase</span>
+</header>
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Kendaraan Sedang Parkir</div><div class="val" id="k-act">0</div></div>
+    <div class="kpi"><div class="lbl">Total Transaksi Selesai</div><div class="val" id="k-done">0</div></div>
+    <div class="kpi"><div class="lbl">Pendapatan Bruto Zona</div><div class="val" id="k-rev">Rp 0</div></div>
+    <div class="kpi"><div class="lbl">Laporan Pungli Aktif</div><div class="val" id="k-rep" style="color:#dc2626;">0</div></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>🧾 Log Transaksi Real-Time (Supabase)</h2>
+        <table>
+          <thead><tr><th>Kode</th><th>Plat</th><th>Kend.</th><th>Media</th><th>Token</th><th>Status</th></tr></thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>👷 Status Petugas Jukir &amp; Geo-Fencing</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>Zona</th><th>Komisi</th><th>Geo-Fence</th></tr></thead>
+          <tbody id="jukir-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="border-top:4px solid #dc2626;">
+      <h2>🚨 Laporan Pengaduan Pungli Warga</h2>
+      <div id="rep-list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../supabase-client.js"></script>
+<script>
+async function syncData() {
+  try {
+    const [sessions, attendants, reports] = await Promise.all([
+      SIPARKIR_DB.select("siparkir_sessions", "order=checkin_at.desc&limit=20"),
+      SIPARKIR_DB.select("siparkir_attendants", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc&limit=15")
+    ]);
+    const active = sessions.filter(s => s.status === "ACTIVE");
+    const done = sessions.filter(s => s.status === "COMPLETED");
+    const rev = done.reduce((a, b) => a + b.token_cost * 2000, 0);
+    const openRep = reports.filter(r => r.status === "Baru");
+
+    document.getElementById("k-act").textContent = active.length;
+    document.getElementById("k-done").textContent = done.length;
+    document.getElementById("k-rev").textContent = SIPARKIR_DB.formatRp(rev);
+    document.getElementById("k-rep").textContent = openRep.length;
+
+    document.getElementById("tx-body").innerHTML = sessions.map(s => `
+      <tr>
+        <td><strong>${s.session_code}</strong></td>
+        <td>${s.plate_number}</td>
+        <td>${s.vehicle_type}</td>
+        <td>${s.media_type}</td>
+        <td>${s.token_cost} Tkn</td>
+        <td><span class="pill ${s.status === 'ACTIVE' ? 'p-blue' : 'p-green'}">${s.status}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="color:#64748b;">Belum ada transaksi.</td></tr>`;
+
+    document.getElementById("jukir-body").innerHTML = attendants.map(j => `
+      <tr>
+        <td>${j.id}</td>
+        <td>${j.full_name}</td>
+        <td>${j.zone_name}</td>
+        <td>${SIPARKIR_DB.formatRp(j.commission_rp)}</td>
+        <td><span class="pill ${j.in_geofence ? 'p-green' : 'p-red'}">${j.in_geofence ? 'Valid' : 'Di Luar Zona'}</span></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("rep-list").innerHTML = reports.length
+      ? reports.map(r => `
+          <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px; background:${r.status==='Baru'?'#fef2f2':'#f8fafc'};">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <strong style="font-size:12.5px;">${r.report_code} · ${r.report_type}</strong>
+              <span class="pill ${r.status==='Baru'?'p-red':'p-green'}">${r.status}</span>
+            </div>
+            <div style="font-size:12px; color:#475569; margin-bottom:6px;">${r.description} (${r.zone_name})</div>
+            ${r.status === 'Baru' ? `<button class="btn" onclick="resolveRep('${r.id}','${r.report_code}')">Tindaklanjuti</button>` : ''}
+          </div>
+        `).join("")
+      : `<div style="font-size:12.5px; color:#64748b;">✅ Belum ada laporan pungli.</div>`;
+  } catch (e) { console.error(e); }
+}
+
+async function resolveRep(id, code) {
+  await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "Ditindaklanjuti" });
+  await SIPARKIR_DB.addAudit("ADMIN_ACTION", `Admin Lahan menindaklanjuti laporan ${code}`);
+  syncData();
+}
+
+syncData();
+setInterval(syncData, 3000);
+</script>
+</body>
+</html>

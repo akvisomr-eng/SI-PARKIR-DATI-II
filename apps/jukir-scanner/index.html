@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI-PARKIR — Aplikasi Scanner Jukir</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e2e8f0; color: #0f172a; padding: 16px; }
+  .app-shell { max-width: 430px; margin: 0 auto; background: #f8fafc; border-radius: 26px; border: 6px solid #064e3b; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,0.18); }
+  .app-header { background: #059669; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .app-header h1 { font-size: 15px; font-weight: 700; }
+  .body { padding: 16px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 13.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .btn { border: none; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; }
+  .btn-emerald { background: #059669; color: #fff; }
+  .btn-primary { background: #0f4c81; color: #fff; }
+  input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-header">
+    <div>
+      <h1>📷 Scanner Jukir Resmi</h1>
+      <div style="font-size:11px; color:#d1fae5;" id="j-info">Memuat...</div>
+    </div>
+    <span style="font-size:11px; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:99px;">Live DB</span>
+  </div>
+  <div class="body">
+    <div class="card" style="background:#0f172a; color:#fff; border:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:11px; color:#94a3b8;">KOMISI HARI INI (25%)</div>
+          <div style="font-size:22px; font-weight:800; color:#34d399;" id="j-comm">Rp 0</div>
+        </div>
+        <label style="font-size:11.5px; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="chk-geo" checked onchange="toggleGeo()"> Geo-Fence Valid
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📷 Scan Check-In Token</h2>
+      <button class="btn btn-emerald" style="margin-bottom:10px;" onclick="scanUserApp()">✅ Scan QR Aplikasi User (Budi Santoso)</button>
+      <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
+        <div style="font-size:12px; font-weight:600; margin-bottom:6px;">Atau Check-In Kartu Fisik Hybrid:</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat Nomor">
+          <select id="p-veh">
+            <option value="R2">Roda 2</option>
+            <option value="R3">Roda 3</option>
+            <option value="R4">Roda 4</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="scanPhysical()">💳 Check-In Kartu Fisik</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>🚗 Kendaraan Aktif di Zona A</span><span id="a-cnt">0</span></h2>
+      <div id="active-list"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="../supabase-client.js"></script>
+<script>
+const JUKIR_ID = "JK-042";
+let jukir = null;
+let tariffs = { R2: 1, R3: 2, R4: 3 };
+
+function toast(m) {
+  const el = document.getElementById("toast");
+  el.textContent = m; el.style.display = "block";
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3000);
+}
+
+async function syncData() {
+  try {
+    const [jRes, tRes, sRes] = await Promise.all([
+      SIPARKIR_DB.select("siparkir_attendants", `id=eq.${JUKIR_ID}`),
+      SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
+      SIPARKIR_DB.select("siparkir_sessions", "status=eq.ACTIVE&order=checkin_at.desc")
+    ]);
+    tRes.forEach(t => { tariffs[t.vehicle_type] = t.token_cost; });
+    if (jRes[0]) {
+      jukir = jRes[0];
+      document.getElementById("j-info").textContent = `${jukir.full_name} (${jukir.id}) · ${jukir.zone_name}`;
+      document.getElementById("j-comm").textContent = SIPARKIR_DB.formatRp(jukir.commission_rp);
+      document.getElementById("chk-geo").checked = jukir.in_geofence;
+    }
+    document.getElementById("a-cnt").textContent = sRes.length;
+    document.getElementById("active-list").innerHTML = sRes.length
+      ? sRes.map(s => `
+          <div class="item">
+            <div>
+              <strong style="font-size:13px;">${s.plate_number} (${s.vehicle_type})</strong>
+              <div style="font-size:11px; color:#64748b;">${s.media_type} · ${s.token_cost} Tkn</div>
+            </div>
+            <button class="btn btn-primary" style="width:auto; padding:6px 10px;" onclick="checkOut('${s.id}', '${s.user_id||''}', ${s.token_cost}, '${s.session_code}')">Check-Out</button>
+          </div>
+        `).join("")
+      : `<div style="font-size:12px; color:#64748b; text-align:center; padding:10px;">Belum ada kendaraan aktif.</div>`;
+  } catch (e) { console.error(e); }
+}
+
+async function toggleGeo() {
+  const val = document.getElementById("chk-geo").checked;
+  await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { in_geofence: val });
+  if (!val) {
+    await SIPARKIR_DB.addAudit("ANOMALI_GEOFENCE", `Jukir ${JUKIR_ID} terdeteksi di luar zona tugas!`);
+    toast("⚠️ Geo-Fence di luar zona! Scanner diblokir.");
+  } else {
+    toast("📍 Geo-Fence kembali valid.");
+  }
+  syncData();
+}
+
+async function scanUserApp() {
+  if (jukir && !jukir.in_geofence) return toast("❌ DITOLAK: Anda berada di luar zona tugas (Geo-Fence Lock)!");
+  const [u] = await SIPARKIR_DB.select("siparkir_users", "id=eq.USR-001");
+  const cost = tariffs[u.vehicle_type] || 1;
+  if (u.token_balance < cost) return toast("❌ Saldo token user tidak cukup!");
+  const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
+  await SIPARKIR_DB.insert("siparkir_sessions", {
+    session_code: code, user_id: u.id, user_name: u.full_name, plate_number: u.plate_number,
+    vehicle_type: u.vehicle_type, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
+    media_type: "QR Dinamis", token_cost: cost, status: "ACTIVE"
+  });
+  await SIPARKIR_DB.addAudit("CHECK_IN", `${code} (${u.plate_number} · ${u.vehicle_type}) via QR Dinamis`);
+  toast(`✅ Check-In ${u.plate_number} tersimpan di Supabase!`);
+  syncData();
+}
+
+async function scanPhysical() {
+  if (jukir && !jukir.in_geofence) return toast("❌ DITOLAK: Anda berada di luar zona tugas!");
+  const plate = document.getElementById("p-plate").value.trim() || "D 8821 AB";
+  const veh = document.getElementById("p-veh").value;
+  const cost = tariffs[veh] || 1;
+  const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
+  await SIPARKIR_DB.insert("siparkir_sessions", {
+    session_code: code, user_id: null, user_name: "Warga (Kartu Hybrid)", plate_number: plate,
+    vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
+    media_type: "Kartu Fisik", token_cost: cost, status: "ACTIVE"
+  });
+  await SIPARKIR_DB.addAudit("CHECK_IN_FISIK", `${code} (${plate} · ${veh}) via Kartu Fisik`);
+  toast(`💳 Check-In Kartu Fisik (${plate}) tersimpan di Supabase!`);
+  syncData();
+}
+
+async function checkOut(sessId, userId, cost, code) {
+  const rp = cost * 2000;
+  const pad = Math.round(rp * 0.60);
+  const comm = Math.round(rp * 0.25);
+  await SIPARKIR_DB.update("siparkir_sessions", `id=eq.${sessId}`, {
+    status: "COMPLETED", pad_share_rp: pad, jukir_share_rp: comm, checkout_at: new Date().toISOString()
+  });
+  if (userId) {
+    const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${userId}`);
+    if (u) await SIPARKIR_DB.update("siparkir_users", `id=eq.${userId}`, { token_balance: Math.max(0, u.token_balance - cost) });
+  }
+  if (jukir) {
+    await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { commission_rp: jukir.commission_rp + comm });
+  }
+  await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} selesai (${cost} Tkn) · PAD +${SIPARKIR_DB.formatRp(pad)}`);
+  toast(`🧾 Check-Out selesai! PAD +${SIPARKIR_DB.formatRp(pad)}, Komisi +${SIPARKIR_DB.formatRp(comm)}`);
+  syncData();
+}
+
+syncData();
+setInterval(syncData, 3000);
+</script>
+</body>
+</html>
