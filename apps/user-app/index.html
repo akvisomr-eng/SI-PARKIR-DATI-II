@@ -499,17 +499,61 @@
       <div id="id-body"></div>
     </div>
 
-    <!-- TAB 5: PROFIL & LAPOR PUNGLI -->
+    <!-- TAB 5: PROFIL & PENGATURAN AKUN -->
     <div id="tv-profile" class="tab-view">
       <div class="greeting">
-        <h1>Profil &amp; Bantuan</h1>
-        <p id="prof-sub">Budi Santoso · B 4123 KDA</p>
+        <h1>Profil &amp; Akun</h1>
+        <p>Kelola akun, kendaraan, keamanan &amp; bantuan</p>
       </div>
-      <div class="qr-card" style="text-align:left;">
-        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">🚨 Pusat Pengaduan Anti-Pungli</div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Jika ada jukir meminta uang tunai di luar token resmi, laporkan 1-klik langsung ke Dishub &amp; Bapenda.</p>
-        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:12px;" onclick="sendReport()">🚨 Laporkan Pungli Sekarang</button>
+
+      <!-- Profile Hero Card -->
+      <div class="dark-banner" style="margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:46px; height:46px; border-radius:50%; background:var(--indigo); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px;">BS</div>
+          <div>
+            <div class="db-title" id="prof-name">Budi Santoso</div>
+            <div class="db-sub" id="prof-sub">B 4123 KDA · ✅ Subsidi DAK</div>
+          </div>
+        </div>
+        <button class="pill-btn pill-white" onclick="editProfile()">Edit</button>
       </div>
+
+      <!-- Menu Group: Akun & Kendaraan -->
+      <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Akun &amp; Kendaraan</span></div>
+      <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="editProfile()">
+          <span>👤 Edit Profil &amp; Plat Nomor</span><span style="color:var(--muted);">›</span>
+        </div>
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="toast('👨‍👩‍👧‍👦 Dompet Keluarga: ' + (userData ? userData.family_members : '-'))">
+          <span>👨‍👩‍👧‍👦 Kendaraan &amp; Dompet Keluarga</span><span style="color:var(--muted);">›</span>
+        </div>
+        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="toast('💳 Kartu Fisik Hybrid 6201-8842-0091: Status AKTIF (Bisa diblokir jika hilang)')">
+          <span>💳 Kartu Parkir Fisik Hybrid</span><span style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
+        </div>
+      </div>
+
+      <!-- Menu Group: Keamanan & Preferensi -->
+      <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Keamanan &amp; Preferensi</span></div>
+      <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="toast('🔐 Keamanan PIN Transaksi & Biometrik Aktif')">
+          <span>🔐 PIN &amp; Keamanan Akun</span><span style="color:var(--muted);">›</span>
+        </div>
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0;">
+          <span>🔔 Notifikasi Parkir &amp; Promo</span><input type="checkbox" checked style="width:auto; margin:0;" onchange="toast('Preferensi notifikasi diperbarui')">
+        </div>
+        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="toast('❓ Call Center Pemda 112 · Panduan SI-PARKIR v2.0')">
+          <span>❓ Pusat Bantuan &amp; FAQ Pemda</span><span style="color:var(--muted);">›</span>
+        </div>
+      </div>
+
+      <!-- Anti-Pungli Box -->
+      <div class="qr-card" style="text-align:left; border:1.5px solid #fecaca; background:#fef2f2;">
+        <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px;">🚨 Pusat Pengaduan Anti-Pungli</div>
+        <p style="font-size:11.5px; color:#b91c1c; margin-bottom:10px;">Laporkan 1-klik ke Dishub &amp; Bapenda jika ada jukir meminta uang tunai di luar token resmi.</p>
+        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:11px;" onclick="sendReport()">🚨 Laporkan Pungli Sekarang</button>
+      </div>
+
+      <button class="pill-btn pill-white" style="width:100%; padding:12px; color:#dc2626;" onclick="toast('🚪 Anda keluar dari sesi (Demo Mode)')">🚪 Keluar dari Akun</button>
     </div>
   </div>
 
@@ -589,7 +633,8 @@ async function syncData() {
       if (poinEl) poinEl.textContent = userData.poin_kota ?? 250;
       document.getElementById("u-rp").textContent = SIPARKIR_DB.formatRp(userData.token_balance * 2000) + " · DAK";
       document.getElementById("u-veh-lbl").textContent = userData.vehicle_type;
-      document.getElementById("prof-sub").textContent = `${userData.full_name} · ${userData.plate_number}`;
+      const pn = document.getElementById("prof-name"); if (pn) pn.textContent = userData.full_name;
+      document.getElementById("prof-sub").textContent = `${userData.plate_number} · ✅ Subsidi DAK`;
       ["SP","R2","R3","R4"].forEach(v => document.getElementById("v-"+v).classList.toggle("active", userData.vehicle_type === v));
     }
     const active = sRes.find(s => s.status === "ACTIVE");
@@ -827,6 +872,18 @@ async function triggerSOS() {
   if (!confirm("Kirim sinyal S.O.S Darurat (Ambulans Gratis / PSC 119 / Call Center 112) dengan koordinat GPS Anda saat ini?")) return;
   await SIPARKIR_DB.addAudit("SOS_EMERGENCY", `S.O.S Ambulans Gratis dipicu oleh ${userData ? userData.full_name : 'Warga'} di Zona A — Alun-Alun Kota`);
   toast("🚑 S.O.S TERKIRIM! Ambulans Gratis PSC 119 & Call Center 112 segera menghubungi Anda.");
+}
+
+async function editProfile() {
+  if (!userData) return;
+  const newName = prompt("Nama Lengkap:", userData.full_name);
+  if (!newName) return;
+  const newPlate = prompt("Nomor Plat Kendaraan Utama:", userData.plate_number);
+  if (!newPlate) return;
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { full_name: newName.trim(), plate_number: newPlate.trim().toUpperCase() });
+  await SIPARKIR_DB.addAudit("PROFILE_UPDATE", `User memperbarui profil: ${newName.trim()} (${newPlate.trim().toUpperCase()})`);
+  toast("✅ Profil & Plat Nomor diperbarui di Supabase!");
+  syncData();
 }
 
 async function sendReport() {
