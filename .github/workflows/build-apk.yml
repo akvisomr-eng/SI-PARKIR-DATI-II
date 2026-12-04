@@ -1,0 +1,66 @@
+name: Build Android APK (User & Jukir)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build SI-PARKIR User APK
+        run: |
+          mkdir -p build-user/www
+          cp -r apps/user-app/* build-user/www/
+          cp apps/supabase-client.js build-user/www/
+          cp apps/trial-guard.js build-user/www/
+          sed -i 's|\.\./supabase-client\.js|supabase-client.js|g' build-user/www/index.html
+          sed -i 's|\.\./trial-guard\.js|trial-guard.js|g' build-user/www/index.html
+          cd build-user
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "SI-PARKIR User" "id.go.dati2.siparkir.user" --web-dir www
+          npx cap add android
+          cd android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../SI-PARKIR-User.apk
+
+      - name: Build SI-PARKIR Jukir APK
+        run: |
+          mkdir -p build-jukir/www
+          cp -r apps/jukir-scanner/* build-jukir/www/
+          cp apps/supabase-client.js build-jukir/www/
+          cp apps/trial-guard.js build-jukir/www/
+          sed -i 's|\.\./supabase-client\.js|supabase-client.js|g' build-jukir/www/index.html
+          sed -i 's|\.\./trial-guard\.js|trial-guard.js|g' build-jukir/www/index.html
+          cd build-jukir
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "SI-PARKIR Jukir" "id.go.dati2.siparkir.jukir" --web-dir www
+          npx cap add android
+          cd android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../SI-PARKIR-Jukir.apk
+
+      - name: Upload APK Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: SI-PARKIR-Android-APKs
+          path: |
+            SI-PARKIR-User.apk
+            SI-PARKIR-Jukir.apk
