@@ -229,8 +229,16 @@
     overflow: hidden; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(63,65,78,0.06);
   }
   .rich-banner {
-    height: 105px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
-    color: #fff; position: relative;
+    height: 135px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    color: #fff; position: relative; background-size: cover; background-position: center;
+  }
+  .rich-banner::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.78) 100%);
+  }
+  .rich-banner > * { position: relative; z-index: 1; }
+  .detail-hero {
+    width: 100%; height: 195px; border-radius: 18px; object-fit: cover; margin-bottom: 12px; display: block;
   }
   .rich-body { padding: 12px 14px; }
   .rich-meta { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin: 4px 0 10px; flex-wrap: wrap; }
@@ -452,6 +460,19 @@
       <div id="dp-body"></div>
     </div>
 
+    <!-- TAB 7: ITEM DETAIL PAGE (HERO PHOTO + FULL INFO) -->
+    <div id="tv-item-detail" class="tab-view">
+      <div class="subpage-head">
+        <button class="back-btn" onclick="switchNav('detail')">←</button>
+        <div>
+          <h2 id="id-title" style="font-size:16px; font-weight:800;">Detail</h2>
+          <div id="id-cat" style="font-size:11.5px; color:var(--muted);"></div>
+        </div>
+      </div>
+      <img id="id-img" class="detail-hero" src="" alt="Hero">
+      <div id="id-body"></div>
+    </div>
+
     <!-- TAB 5: PROFIL & LAPOR PUNGLI -->
     <div id="tv-profile" class="tab-view">
       <div class="greeting">
@@ -605,79 +626,117 @@ async function sedekahBaznas() {
 
 function closeFeature() { document.getElementById("fmodal-bg").classList.remove("open"); }
 
+const CATALOG = {
+  wisata: {
+    title: "🏝️ Wisata & Destinasi Daerah",
+    sub: "Eksplorasi destinasi resmi Pemda Dati II & info parkir",
+    cats: ["Semua", "Wisata Alam", "Sejarah", "Keluarga"],
+    items: [
+      { id: "w1", cat: "Keluarga", name: "Alun-Alun & Taman Kota", badge: "⭐ 4.9 · GRATIS", img: "images/alun-alun.jpg", dist: "0.3 km", hours: "06:00–22:00", slot: "38 Slot Kosong", price: "Gratis", desc: "Ruang terbuka hijau ikon kota dengan area bermain anak, jogging track, air mancur menari, dan sentra kuliner malam UMKM.", fac: "Parkir Resmi SI-PARKIR, Mushola, Toilet Bersih, WiFi Pemda, Area Ramah Disabilitas", actionType: "WISATA", actionLabel: "🎟️ Pesan Tiket Gratis", tokenDelta: 0 },
+      { id: "w2", cat: "Wisata Alam", name: "Air Terjun Lembah Hijau", badge: "⭐ 4.8 · DISKON 15%", img: "images/air-terjun.jpg", dist: "6.5 km", hours: "07:00–17:00", slot: "24 Slot Kosong", price: "Rp 12.000", desc: "Ekowisata alam pegunungan asri dengan udara sejuk, spot foto jembatan kayu, dan jalur trekking ramah keluarga.", fac: "Parkir Luas R2/R4, Gazebo, Warung UMKM, Pos Kesehatan", actionType: "WISATA", actionLabel: "🎟️ Beli Tiket (-15%)", tokenDelta: 0 },
+      { id: "w3", cat: "Sejarah", name: "Museum Sejarah Daerah", badge: "⭐ 4.7 · EDUKASI", img: "images/museum.webp", dist: "1.2 km", hours: "08:00–16:00", slot: "19 Slot Kosong", price: "Gratis Pelajar", desc: "Menjelajah sejarah berdirinya Kabupaten/Kota, artefak budaya asli, galeri foto tempo dulu, dan ruang pameran interaktif.", fac: "Ruang AC, Pemandu Wisata, Perpustakaan, Parkir Aman", actionType: "WISATA", actionLabel: "🎟️ Booking Kunjungan", tokenDelta: 0 }
+    ]
+  },
+  kuliner: {
+    title: "🍜 Kuliner Lokal & UMKM",
+    sub: "Belanja kuliner daerah, dapat parkir gratis & Poin Kota",
+    cats: ["Semua", "Kopi & Kafe", "Makanan Khas"],
+    items: [
+      { id: "k1", cat: "Kopi & Kafe", name: "Kopi Alun-Alun Roastery", badge: "⭐ 4.9 · DISKON 20%", img: "images/kopi.jpg", dist: "0.2 km", hours: "08:00–23:00", slot: "Gratis Parkir R2", price: "Mulai Rp 15.000", desc: "Kedai kopi lokal dengan biji kopi pilihan petani daerah, suasana nyaman untuk keluarga & kerja, serta dukungan penuh pembayaran QRIS.", fac: "WiFi Kencang, Area Outdoor, Parkir Resmi Zona A", actionType: "KULINER", actionLabel: "🎟️ Klaim Voucher 20%", tokenDelta: 0 },
+      { id: "k2", cat: "Makanan Khas", name: "Soto & Rawon Bu Siti", badge: "⭐ 4.8 · LEGENDARIS", img: "images/soto.jpg", dist: "0.8 km", hours: "06:00–15:00", slot: "Gratis Parkir R2", price: "Mulai Rp 14.000", desc: "Kuliner legendaris khas daerah sejak 1985 dengan kuah rempah otentik dan harga terjangkau bagi seluruh warga.", fac: "Halal MUI, Parkir Zona B, Pembayaran Cashless", actionType: "KULINER", actionLabel: "🅿️ Klaim Gratis Parkir", tokenDelta: 0 }
+    ]
+  },
+  retail: {
+    title: "🛍️ Retail & Koperasi Daerah",
+    sub: "Belanja kebutuhan harian & oleh-oleh khas di mitra lokal",
+    cats: ["Semua", "Koperasi", "Oleh-Oleh"],
+    items: [
+      { id: "r1", cat: "Koperasi", name: "Mart Koperasi Pemda", badge: "⭐ 4.8 · DISKON 10%", img: "images/retail.jpg", dist: "0.5 km", hours: "07:00–21:00", slot: "22 Slot Kosong", price: "Harga Koperasi", desc: "Minimarket resmi Koperasi Daerah menyediakan sembako murah, produk UMKM lokal, dan layanan isi ulang Kartu Parkir Hybrid.", fac: "Top-Up Token Parkir, Produk UMKM, Parkir R2/R4", actionType: "RETAIL", actionLabel: "🎟️ Klaim Voucher 10%", tokenDelta: 0 },
+      { id: "r2", cat: "Oleh-Oleh", name: "Galeri Batik & Kerajinan", badge: "⭐ 4.9 · CASHBACK 2 TKN", img: "images/batik.jpg", dist: "0.6 km", hours: "09:00–20:00", slot: "15 Slot Kosong", price: "Karya Pengrajin", desc: "Pusat batik tulis khas daerah dan kerajinan tangan UMKM binaan Dinas Koperasi & Perdagangan.", fac: "Cashback 2 Token Parkir, Ruang Display AC", actionType: "RETAIL", actionLabel: "🎟️ Klaim Cashback Token", tokenDelta: 0 }
+    ]
+  },
+  bus_sekolah: {
+    title: "🚌 Angkutan Sekolah Gratis",
+    sub: "Program Dishub Dati II untuk pelajar SD, SMP, SMA",
+    cats: ["Semua", "Koridor 01", "Koridor 02"],
+    items: [
+      { id: "b1", cat: "Koridor 01", name: "Bus Sekolah Koridor 01", badge: "LIVE · 4 MENIT LAGI", img: "images/bus.jpg", dist: "Alun-Alun → SMAN 1", hours: "06:00–16:00", slot: "12 Kursi Kosong", price: "GRATIS", desc: "Armada bus sekolah ber-AC lengkap dengan GPS tracking real-time untuk keamanan dan kenyamanan pelajar.", fac: "Full AC, CCTV Bus, GPS Orang Tua, Gratis 100%", actionType: "BUS_SEKOLAH", actionLabel: "🚌 Pesan Kursi Pelajar", tokenDelta: 0 },
+      { id: "b2", cat: "Koridor 02", name: "Bus Sekolah Koridor 02", badge: "LIVE · 9 MENIT LAGI", img: "images/trans.jpg", dist: "Pasar → SMPN 2", hours: "06:00–16:00", slot: "18 Kursi Kosong", price: "GRATIS", desc: "Melayani rute pemukiman menuju SMPN 2 dan kawasan pendidikan timur kota.", fac: "Full AC, CCTV Bus, Gratis 100%", actionType: "BUS_SEKOLAH", actionLabel: "🚌 Pesan Kursi Pelajar", tokenDelta: 0 }
+    ]
+  },
+  trans_daerah: {
+    title: "🚍 Trans Daerah (TransJatim / Bus Kota)",
+    sub: "Park & Ride — Bayar tiket bus cukup pakai 1 Token Parkir",
+    cats: ["Semua"],
+    items: [
+      { id: "t1", cat: "Semua", name: "Trans Daerah Koridor 1", badge: "1 TOKEN = 1 TRIP", img: "images/trans.jpg", dist: "Terminal ↔ Alun-Alun", hours: "05:30–21:00", slot: "Tiap 10 Menit", price: "1 Token", desc: "Layanan bus rapid transit modern ber-AC terintegrasi langsung dengan kantong parkir SI-PARKIR.", fac: "Full AC, Ramah Lansia, Bayar pakai Token Parkir", actionType: "TRANS_DAERAH", actionLabel: "🎟️ Beli Tiket (1 Token)", tokenDelta: -1 }
+    ]
+  }
+};
+
+let currentCatKey = "wisata";
+
+function renderCatalog(key, activeCat = "Semua") {
+  currentCatKey = key;
+  const cfg = CATALOG[key];
+  document.getElementById("dp-title").textContent = cfg.title;
+  document.getElementById("dp-sub").textContent = cfg.sub;
+  const filtered = activeCat === "Semua" ? cfg.items : cfg.items.filter(i => i.cat === activeCat);
+  const chips = cfg.cats.length > 1
+    ? `<div class="chip-row">${cfg.cats.map(c => `<button class="chip ${c===activeCat?'active':''}" onclick="renderCatalog('${key}','${c}')">${c}</button>`).join("")}</div>`
+    : "";
+  const cards = filtered.map(item => `
+    <div class="rich-card">
+      <div class="rich-banner" style="background-image:url('${item.img}'); cursor:pointer;" onclick="openItemDetail('${key}','${item.id}')">
+        <span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">${item.badge}</span>
+        <strong style="font-size:16px;">${item.name}</strong>
+      </div>
+      <div class="rich-body">
+        <div class="rich-meta"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿️ ${item.slot}</span></div>
+        <p style="font-size:12px;color:#64748b;margin-bottom:10px;">${item.desc}</p>
+        <div style="display:flex;gap:8px;">
+          <button class="pill-btn pill-indigo" style="flex:1;" onclick="openItemDetail('${key}','${item.id}')">Lihat Detail &amp; Pesan</button>
+          <button class="pill-btn pill-white" onclick="switchNav('map')">📍 Rute</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("dp-body").innerHTML = chips + cards;
+  switchNav("detail");
+}
+
+function openItemDetail(key, itemId) {
+  const item = CATALOG[key].items.find(i => i.id === itemId);
+  if (!item) return;
+  document.getElementById("id-title").textContent = item.name;
+  document.getElementById("id-cat").textContent = `${item.cat} · ${item.badge}`;
+  document.getElementById("id-img").src = item.img;
+  document.getElementById("id-body").innerHTML = `
+    <div class="rich-meta" style="margin-bottom:10px;"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿️ ${item.slot}</span><span>💰 ${item.price}</span></div>
+    <div class="qr-card" style="text-align:left; margin-bottom:12px;">
+      <strong style="font-size:13px;">Tentang Lokasi / Layanan</strong>
+      <p style="font-size:12.5px; color:#475569; margin-top:4px; line-height:1.5;">${item.desc}</p>
+      <div style="margin-top:10px; padding-top:8px; border-top:1px solid #e2e8f0; font-size:12px; color:#475569;"><strong>Fasilitas:</strong> ${item.fac}</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="pill-btn pill-indigo" style="flex:1; padding:13px;" onclick="submitFeature('${item.actionType}','${item.actionLabel}: ${item.name}','${item.name} berhasil diproses!', ${item.tokenDelta})">${item.actionLabel}</button>
+      <button class="pill-btn pill-white" style="padding:13px;" onclick="switchNav('map')">📍 Rute</button>
+    </div>
+  `;
+  switchNav("item-detail");
+}
+
 function openFeature(key) {
+  if (CATALOG[key]) return renderCatalog(key, "Semua");
   const t = document.getElementById("dp-title"), s = document.getElementById("dp-sub"), b = document.getElementById("dp-body");
-  if (key === "wisata") {
-    t.textContent = "🏝️ Wisata & Destinasi Daerah"; s.textContent = "Eksplorasi destinasi resmi Pemda Dati II & info parkir";
-    b.innerHTML = `
-      <div class="chip-row"><button class="chip active">Semua</button><button class="chip">Wisata Alam</button><button class="chip">Sejarah</button><button class="chip">Keluarga</button></div>
-      <div class="rich-card">
-        <div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);">
-          <span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">⭐ 4.9 · GRATIS</span>
-          <strong style="font-size:16px;">🌳 Alun-Alun &amp; Taman Kota</strong>
-        </div>
-        <div class="rich-body">
-          <div class="rich-meta"><span>📍 0.3 km</span><span>🕒 06:00–22:00</span><span>🅿️ 38 Slot Kosong</span></div>
-          <p style="font-size:12px;color:#64748b;margin-bottom:10px;">Ruang terbuka hijau ikon kota dengan area bermain anak, jogging track, dan kuliner malam UMKM.</p>
-          <div style="display:flex;gap:8px;"><button class="pill-btn pill-indigo" style="flex:1;" onclick="submitFeature('WISATA','Pesan Tiket Masuk Alun-Alun & Taman Kota','Tiket QR Wisata Taman Kota aktif!')">🎟️ Pesan Tiket</button><button class="pill-btn pill-white" onclick="switchNav('map')">📍 Rute</button></div>
-        </div>
-      </div>
-      <div class="rich-card">
-        <div class="rich-banner" style="background:linear-gradient(135deg,#0f4c81,#38bdf8);">
-          <span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">⭐ 4.8 · DISKON 15%</span>
-          <strong style="font-size:16px;">🏞️ Air Terjun Lembah Hijau</strong>
-        </div>
-        <div class="rich-body">
-          <div class="rich-meta"><span>📍 6.5 km</span><span>🕒 07:00–17:00</span><span>🎟️ Rp 12.000</span></div>
-          <p style="font-size:12px;color:#64748b;margin-bottom:10px;">Ekowisata alam pegunungan dengan area parkir resmi SI-PARKIR dan jalur trekking keluarga.</p>
-          <div style="display:flex;gap:8px;"><button class="pill-btn pill-indigo" style="flex:1;" onclick="submitFeature('WISATA','Beli Tiket Air Terjun Lembah Hijau (Diskon 15%)','Tiket QR Wisata Lembah Hijau berhasil dipesan!')">🎟️ Beli Tiket (-15%)</button><button class="pill-btn pill-white" onclick="switchNav('map')">📍 Rute</button></div>
-        </div>
-      </div>
-      <div class="rich-card">
-        <div class="rich-banner" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">
-          <span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">⭐ 4.7 · EDUKASI</span>
-          <strong style="font-size:16px;">🏛️ Museum Sejarah Daerah</strong>
-        </div>
-        <div class="rich-body">
-          <div class="rich-meta"><span>📍 1.2 km</span><span>🕒 08:00–16:00</span><span>🎟️ Gratis Pelajar</span></div>
-          <p style="font-size:12px;color:#64748b;margin-bottom:10px;">Koleksi sejarah berdirinya Kabupaten/Kota, galeri budaya lokal, dan perpustakaan daerah.</p>
-          <button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('WISATA','Booking Kunjungan Museum Sejarah Daerah','Tiket Kunjungan Museum Sejarah aktif!')">🎟️ Booking Kunjungan</button>
-        </div>
-      </div>`;
-  } else if (key === "kuliner") {
-    t.textContent = "🍜 Kuliner Lokal & UMKM"; s.textContent = "Belanja kuliner daerah, dapat parkir gratis & Poin Kota";
-    b.innerHTML = `
-      <div class="rich-card">
-        <div class="rich-banner" style="background:linear-gradient(135deg,#d97706,#fbbf24);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">⭐ 4.9 · DISKON 20%</span><strong style="font-size:16px;">☕ Kopi Alun-Alun Roastery</strong></div>
-        <div class="rich-body"><div class="rich-meta"><span>📍 Zona A (150m)</span><span>🕒 08:00–23:00</span><span>🅿️ Gratis Parkir R2</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KULINER','Klaim Voucher Kopi Alun-Alun 20%','Voucher Diskon 20% Kopi Alun-Alun aktif!')">🎟️ Klaim Voucher 20%</button></div>
-      </div>
-      <div class="rich-card">
-        <div class="rich-banner" style="background:linear-gradient(135deg,#dc2626,#fb923c);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">⭐ 4.8 · LEGENDARIS</span><strong style="font-size:16px;">🍲 Soto &amp; Rawon Bu Siti</strong></div>
-        <div class="rich-body"><div class="rich-meta"><span>📍 Zona B Pasar Utama</span><span>🕒 06:00–15:00</span><span>💰 Mulai Rp 15.000</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KULINER','Klaim Gratis Parkir Soto Bu Siti','Voucher Gratis Parkir Soto Bu Siti aktif!')">🅿️ Klaim Gratis Parkir</button></div>
-      </div>`;
-  } else if (key === "retail") {
-    t.textContent = "🛍️ Retail & Koperasi Daerah"; s.textContent = "Belanja kebutuhan harian di toko mitra lokal";
-    b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#2563eb,#60a5fa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">KOPERASI DAERAH</span><strong style="font-size:16px;">🏪 Mart Koperasi Pemda</strong></div><div class="rich-body"><div class="rich-meta"><span>📍 Komplek Perkantoran</span><span>🏷️ Diskon 10% Sembako</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('RETAIL','Klaim Voucher Mart Koperasi Pemda','Voucher Belanja 10% aktif!')">Klaim Voucher 10%</button></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#ec4899,#f472b6);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">OLEH-OLEH KHAS</span><strong style="font-size:16px;">🎁 Galeri Batik &amp; Kerajinan</strong></div><div class="rich-body"><div class="rich-meta"><span>📍 Dekat Alun-Alun</span><span>🅿️ Cashback 2 Token</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('RETAIL','Klaim Cashback Galeri Batik','Voucher Cashback 2 Token aktif!')">Klaim Cashback Token</button></div></div>`;
-  } else if (key === "otomotif") {
+  if (key === "otomotif") {
     t.textContent = "🔧 Bengkel & Cuci Kendaraan"; s.textContent = "Layanan otomotif terdekat & darurat di sekitar zona parkir";
     b.innerHTML = `
       <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#334155,#64748b);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">SIAGA 24 JAM</span><strong style="font-size:16px;">🛞 Tambal Ban &amp; Derek Darurat</strong></div><div class="rich-body"><div class="rich-meta"><span>📍 Respon 15 Menit</span><span>📞 Mitra Resmi Dishub</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('OTOMOTIF','Panggil Tambal Ban Darurat ke Zona A','Teknisi Tambal Ban sedang menuju lokasi Anda!')">📞 Panggil ke Lokasi</button></div></div>
       <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">HEMAT</span><strong style="font-size:16px;">🚿 Cuci Motor &amp; Mobil Kilat</strong></div><div class="rich-body"><div class="rich-meta"><span>📍 Zona A &amp; C</span><span>💰 Rp 12.000 (Motor)</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('OTOMOTIF','Booking Cuci Kendaraan Kilat','Booking Cuci Kendaraan berhasil!')">Booking Cuci</button></div></div>`;
-  } else if (key === "bus_sekolah") {
-    t.textContent = "🚌 Angkutan Sekolah Gratis"; s.textContent = "Program Dishub Dati II untuk pelajar SD, SMP, SMA";
-    b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">LIVE · 4 MENIT LAGI</span><strong style="font-size:16px;">🚌 Koridor Pelajar 01</strong></div><div class="rich-body"><div class="rich-meta"><span>🗺️ Alun-Alun → SMAN 1 → SMKN 2</span><span>💺 12 Kursi Kosong</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('BUS_SEKOLAH','Pesan Kursi Bus Sekolah Koridor 01','Kursi Pelajar Koridor 01 berhasil dipesan (Gratis)!')">Pesan Kursi Gratis</button></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">LIVE · 9 MENIT LAGI</span><strong style="font-size:16px;">🚌 Koridor Pelajar 02</strong></div><div class="rich-body"><div class="rich-meta"><span>🗺️ Pasar Utama → SMPN 2 → RSUD</span><span>💺 18 Kursi Kosong</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('BUS_SEKOLAH','Pesan Kursi Bus Sekolah Koridor 02','Kursi Pelajar Koridor 02 berhasil dipesan (Gratis)!')">Pesan Kursi Gratis</button></div></div>`;
-  } else if (key === "trans_daerah") {
-    t.textContent = "🚍 Trans Daerah (TransJatim / Bus Kota)"; s.textContent = "Integrasi Park & Ride — Bayar bus pakai 1 Token Parkir";
-    b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#1d4ed8,#60a5fa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">1 TOKEN = 1 PERJALANAN</span><strong style="font-size:16px;">🚍 Koridor 1 — Terminal ↔ Alun-Alun</strong></div><div class="rich-body"><div class="rich-meta"><span>🕒 Setiap 10 Menit</span><span>❄️ Full AC · Cashless</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('TRANS_DAERAH','Tiket Trans Daerah Koridor 1','Tiket QR Trans Daerah Koridor 1 aktif! (-1 Token)', -1)">🎟️ Beli Tiket (1 Token)</button></div></div>`;
   } else if (key === "bazar") {
     t.textContent = "🎪 Kupon Bazar & Operasi Pasar Pemda"; s.textContent = "Program stabilisasi harga & dukungan UMKM daerah";
-    b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#e11d48,#fb7185);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">SUBSIDI PEMDA</span><strong style="font-size:16px;">🌾 Operasi Pasar Murah Sembako</strong></div><div class="rich-body"><div class="rich-meta"><span>📅 Sabtu, 08:00 WIB</span><span>📍 Lapangan Alun-Alun</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KUPON_BAZAR','Klaim Kupon Operasi Pasar Murah','Kupon Digital BZR-2026-841 berhasil diklaim!')">🎟️ Klaim Kupon Digital</button></div></div>`;
+    b.innerHTML = `<div class="rich-card"><div class="rich-banner" style="background-image:url('images/alun-alun.jpg');"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">SUBSIDI PEMDA</span><strong style="font-size:16px;">🌾 Operasi Pasar Murah Sembako</strong></div><div class="rich-body"><div class="rich-meta"><span>📅 Sabtu, 08:00 WIB</span><span>📍 Lapangan Alun-Alun</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KUPON_BAZAR','Klaim Kupon Operasi Pasar Murah','Kupon Digital BZR-2026-841 berhasil diklaim!')">🎟️ Klaim Kupon Digital</button></div></div>`;
   } else if (key === "kesehatan") {
     t.textContent = "🏥 Layanan Kesehatan Gratis Pemda"; s.textContent = "Antrean online Puskesmas & RSUD tanpa antre lama";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><label style="font-size:12px;font-weight:700;">Pilih Fasilitas Kesehatan:</label><select id="f-id" style="width:100%;padding:10px;border-radius:12px;margin:6px 0 10px;"><option>Puskesmas Pusat Kota</option><option>RSUD Daerah Dati II</option></select><label style="font-size:12px;font-weight:700;">Pilih Poli / Layanan:</label><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin:6px 0 14px;"><option>Poli Umum (Gratis KTP Daerah)</option><option>Poli Gigi</option><option>Cek Kesehatan / Posyandu</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('KESEHATAN_GRATIS','Antrean '+document.getElementById('f-id').value+' - '+document.getElementById('f-nom').value,'Nomor Antrean Anda: A-014 (Gratis).')">🏥 Ambil Nomor Antrean Gratis</button></div>`;
