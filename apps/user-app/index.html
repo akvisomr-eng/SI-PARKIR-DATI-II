@@ -74,7 +74,8 @@
     <!-- Vehicle & Dynamic QR -->
     <div class="card">
       <h2><span>🎟️ Token QR Dinamis</span><span class="pill pill-blue" id="qr-cd">30s</span></h2>
-      <div class="veh-grid">
+      <div class="veh-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <button class="veh-btn" id="v-SP" onclick="setVeh('SP')">🚲 Sepeda<br><small id="t-SP">0 Tkn</small></button>
         <button class="veh-btn active" id="v-R2" onclick="setVeh('R2')">🏍️ Roda 2<br><small id="t-R2">1 Tkn</small></button>
         <button class="veh-btn" id="v-R3" onclick="setVeh('R3')">🛺 Roda 3<br><small id="t-R3">2 Tkn</small></button>
         <button class="veh-btn" id="v-R4" onclick="setVeh('R4')">🚗 Roda 4<br><small id="t-R4">3 Tkn</small></button>
@@ -104,7 +105,7 @@
 <script>
 const USER_ID = "USR-001";
 let userData = null;
-let tariffs = { R2: 1, R3: 2, R4: 3 };
+let tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 };
 let qrSeed = 11, cd = 30;
 
 function toast(m) {
@@ -131,6 +132,7 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_sessions", `user_id=eq.${USER_ID}&order=checkin_at.desc&limit=10`)
     ]);
     tRes.forEach(t => { tariffs[t.vehicle_type] = t.token_cost; });
+    document.getElementById("t-SP").textContent = tariffs.SP === 0 ? "Gratis" : tariffs.SP + " Tkn";
     document.getElementById("t-R2").textContent = tariffs.R2 + " Tkn";
     document.getElementById("t-R3").textContent = tariffs.R3 + " Tkn";
     document.getElementById("t-R4").textContent = tariffs.R4 + " Tkn";
@@ -141,7 +143,7 @@ async function syncData() {
       document.getElementById("u-tokens").textContent = userData.token_balance;
       document.getElementById("u-rp").textContent = SIPARKIR_DB.formatRp(userData.token_balance * 2000);
       document.getElementById("u-card").textContent = userData.physical_card_id || "-";
-      ["R2","R3","R4"].forEach(v => document.getElementById("v-"+v).classList.toggle("active", userData.vehicle_type === v));
+      ["SP","R2","R3","R4"].forEach(v => document.getElementById("v-"+v).classList.toggle("active", userData.vehicle_type === v));
     }
 
     const active = sRes.find(s => s.status === "ACTIVE");

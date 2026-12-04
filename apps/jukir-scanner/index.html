@@ -71,16 +71,20 @@
       <h2>📷 Scan Check-In Token</h2>
       <button class="btn btn-emerald" style="margin-bottom:10px;" onclick="scanUserApp()">✅ Scan QR Aplikasi User (Budi Santoso)</button>
       <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
-        <div style="font-size:12px; font-weight:600; margin-bottom:6px;">Atau Check-In Kartu Fisik / Cetak Karcis:</div>
+        <div style="font-size:12px; font-weight:600; margin-bottom:6px;">Kartu Fisik Hybrid / Tamu Lupa HP (Cetak Karcis):</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-          <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat (coba: B 6666 XZZ)">
+          <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat / ID Sepeda">
           <select id="p-veh">
-            <option value="R2">Roda 2</option>
-            <option value="R3">Roda 3</option>
-            <option value="R4">Roda 4</option>
+            <option value="SP">🚲 Sepeda Kayuh (Gratis/0 Tkn)</option>
+            <option value="R2" selected>🏍️ Roda 2 (Motor)</option>
+            <option value="R3">🛺 Roda 3 (Bentor/Bajaj)</option>
+            <option value="R4">🚗 Roda 4 (Mobil)</option>
           </select>
         </div>
-        <button class="btn btn-primary" onclick="scanPhysical()">💳 Check-In &amp; Cetak Karcis</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="btn btn-primary" onclick="scanPhysical('Kartu Fisik')">💳 Kartu Fisik</button>
+          <button class="btn btn-outline" onclick="scanPhysical('Tamu / Lupa HP (QRIS)')">🎫 Tamu / Lupa HP</button>
+        </div>
       </div>
     </div>
 
@@ -115,7 +119,7 @@
 <script>
 const JUKIR_ID = "JK-042";
 let jukir = null, btDevice = null;
-let tariffs = { R2: 1, R3: 2, R4: 3 };
+let tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 };
 
 function toast(m) {
   const el = document.getElementById("toast");
@@ -218,21 +222,21 @@ async function scanUserApp() {
   syncData();
 }
 
-async function scanPhysical() {
+async function scanPhysical(mediaType = "Kartu Fisik") {
   if (jukir && !jukir.in_geofence) return toast("❌ DITOLAK: Anda di luar zona tugas!");
   const plate = (document.getElementById("p-plate").value.trim() || "D 8821 AB").toUpperCase();
   const veh = document.getElementById("p-veh").value;
-  const cost = tariffs[veh] || 1;
+  const cost = tariffs[veh] ?? 1;
   await checkWatchlist(plate);
   const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
   const payload = {
-    session_code: code, user_id: null, user_name: "Warga (Kartu Hybrid)", plate_number: plate,
-    vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
-    media_type: "Kartu Fisik", token_cost: cost, status: "ACTIVE"
+    session_code: code, user_id: null, user_name: mediaType === "Kartu Fisik" ? "Warga (Kartu Hybrid)" : "Tamu / Lupa HP",
+    plate_number: plate, vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
+    media_type: mediaType, token_cost: cost, status: "ACTIVE"
   };
   await SIPARKIR_DB.insert("siparkir_sessions", payload);
-  await SIPARKIR_DB.addAudit("CHECK_IN_FISIK", `${code} (${plate} · ${veh}) via Kartu Fisik + Cetak Thermal`);
-  toast(`💳 Check-In (${plate}) berhasil! Membuka cetak karcis thermal...`);
+  await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate} · ${veh}) via ${mediaType} + Cetak Thermal`);
+  toast(`🎫 Check-In (${plate}) via ${mediaType} berhasil! Membuka cetak karcis...`);
   syncData();
   setTimeout(() => printThermal(payload), 400);
 }
