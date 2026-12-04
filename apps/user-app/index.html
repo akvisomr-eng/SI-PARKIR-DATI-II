@@ -1000,16 +1000,6 @@ async function submitPungliForm() {
 }
 
 async function sendReport() { openProfMenu("report_pungli"); }
-  const desc = prompt("Jelaskan indikasi pungli di lokasi:", "Jukir meminta uang tunai di luar token");
-  if (!desc) return;
-  const code = "REP-" + Math.floor(100 + Math.random() * 900);
-  await SIPARKIR_DB.insert("siparkir_reports", {
-    report_code: code, zone_name: "Zona A — Alun-Alun Kota", report_type: "Indikasi Pungli",
-    description: desc, reporter_name: userData ? userData.full_name : "Warga", status: "Baru"
-  });
-  await SIPARKIR_DB.addAudit("ANTI_PUNGLI", `Laporan ${code}: ${desc}`);
-  toast("🚨 Laporan Pungli terkirim ke Admin & Dishub!");
-}
 
 document.getElementById("qr-svg").innerHTML = drawQR(qrSeed);
 setInterval(() => {
