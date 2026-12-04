@@ -346,6 +346,40 @@
         <div class="eco-card lav" onclick="toast('🔧 Layanan Bengkel, Tambal Ban & Cuci Kendaraan terdekat!')"><div class="ec-ico">🔧</div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
       </div>
 
+      <div class="sec-title"><span>✨ Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
+      <div class="eco-grid">
+        <div class="eco-card mint" onclick="redeemUMKM()">
+          <div class="ec-ico">🔄</div>
+          <div class="ec-t">Poin Kota: <span id="u-poin">250</span></div>
+          <div class="ec-s">Tukar 100 Poin → Voucher UMKM</div>
+        </div>
+        <div class="eco-card sky" onclick="bankSampah()">
+          <div class="ec-ico">♻️</div>
+          <div class="ec-t">Bank Sampah DLH</div>
+          <div class="ec-s">Setor Pilah → +2 Token Gratis</div>
+        </div>
+        <div class="eco-card lav" onclick="preBookSlot()">
+          <div class="ec-ico">🅿️</div>
+          <div class="ec-t">Pre-Book 15 Mnt</div>
+          <div class="ec-s">Kunci Slot Anti Muter-Muter</div>
+        </div>
+        <div class="eco-card peach" onclick="toast('👨‍👩‍👧‍👦 Dompet Keluarga Aktif: ' + (userData ? userData.family_members : '-'))">
+          <div class="ec-ico">👨‍👩‍👧‍👦</div>
+          <div class="ec-t">Dompet Keluarga</div>
+          <div class="ec-s">1 Saldo untuk 4 Anggota</div>
+        </div>
+        <div class="eco-card mint" onclick="toast('⚡ Green Mobility Bonus: Sepeda & Kendaraan Listrik dapat +50% Poin Kota!')">
+          <div class="ec-ico">⚡</div>
+          <div class="ec-t">Green &amp; EV Bonus</div>
+          <div class="ec-s">Insentif Ramah Lingkungan</div>
+        </div>
+        <div class="eco-card peach" onclick="sedekahBaznas()">
+          <div class="ec-ico">❤️</div>
+          <div class="ec-t">Infaq BAZNAS</div>
+          <div class="ec-s">Sedekah 1 Token untuk Warga</div>
+        </div>
+      </div>
+
       <div class="dark-banner" onclick="toast('🤝 Formulir Pendaftaran Mitra UMKM / Merchant dibuka!')" style="cursor:pointer;">
         <div>
           <div class="db-title">🤝 Gabung Mitra UMKM Daerah</div>
@@ -425,6 +459,8 @@ async function syncData() {
       userData = uRes[0];
       document.getElementById("u-fname").textContent = userData.full_name.split(" ")[0];
       document.getElementById("u-tokens").textContent = userData.token_balance;
+      const poinEl = document.getElementById("u-poin");
+      if (poinEl) poinEl.textContent = userData.poin_kota ?? 250;
       document.getElementById("u-rp").textContent = SIPARKIR_DB.formatRp(userData.token_balance * 2000) + " · DAK";
       document.getElementById("u-veh-lbl").textContent = userData.vehicle_type;
       document.getElementById("prof-sub").textContent = `${userData.full_name} · ${userData.plate_number}`;
@@ -453,6 +489,42 @@ async function topUp(n) {
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance + n });
   await SIPARKIR_DB.addAudit("TOP_UP", `User ${userData.full_name} Top-Up +${n} Token`);
   toast(`✅ Top-Up +${n} Token tersimpan di Supabase!`);
+  syncData();
+}
+
+async function redeemUMKM() {
+  if (!userData || (userData.poin_kota || 0) < 100) return toast("Poin Kota belum cukup (minimal 100 Poin).");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { poin_kota: userData.poin_kota - 100 });
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "UMKM_VOUCHER", description: "Tukar 100 Poin Kota -> Voucher Diskon Kuliner UMKM", poin_delta: -100 });
+  await SIPARKIR_DB.addAudit("CIRCULAR_UMKM", `${userData.full_name} menukar 100 Poin Kota untuk Voucher UMKM`);
+  toast("🎉 Berhasil! Voucher Diskon 20% Kuliner UMKM aktif!");
+  syncData();
+}
+
+async function bankSampah() {
+  if (!userData) return;
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance + 2, poin_kota: (userData.poin_kota || 0) + 50 });
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "BANK_SAMPAH", description: "Setor 1kg Plastik Pilah ke Bank Sampah DLH -> +2 Token & +50 Poin", token_delta: 2, poin_delta: 50 });
+  await SIPARKIR_DB.addAudit("BANK_SAMPAH", `${userData.full_name} setor sampah pilah (+2 Token Gratis)`);
+  toast("♻️ Terima kasih! +2 Token Parkir & +50 Poin Kota masuk dari Bank Sampah!");
+  syncData();
+}
+
+async function preBookSlot() {
+  if (!userData || userData.token_balance < 1) return toast("Saldo token kurang untuk Pre-Book!");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance - 1 });
+  await SIPARKIR_DB.insert("siparkir_bookings", { user_id: USER_ID, zone_name: "Zona A — Alun-Alun Kota", vehicle_type: userData.vehicle_type, status: "BOOKED_15M" });
+  await SIPARKIR_DB.addAudit("PRE_BOOK", `${userData.full_name} mengunci slot parkir 15 menit di Zona A`);
+  toast("🅿️ Slot Zona A dikunci selama 15 menit! Jukir telah dinotifikasi.");
+  syncData();
+}
+
+async function sedekahBaznas() {
+  if (!userData || userData.token_balance < 1) return toast("Saldo token kurang!");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance - 1, poin_kota: (userData.poin_kota || 0) + 30 });
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "INFAQ_BAZNAS", description: "Sedekah 1 Token (Rp 2.000) ke BAZNAS Daerah", token_delta: -1, poin_delta: 30 });
+  await SIPARKIR_DB.addAudit("INFAQ_BAZNAS", `${userData.full_name} bersedekah 1 Token ke BAZNAS Daerah`);
+  toast("❤️ Alhamdulillah! 1 Token disalurkan ke BAZNAS Daerah (+30 Poin Kota).");
   syncData();
 }
 
