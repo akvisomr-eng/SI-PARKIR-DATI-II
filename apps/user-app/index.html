@@ -441,30 +441,30 @@
           <div class="ec-t">Poin Kota: <span id="u-poin">250</span></div>
           <div class="ec-s">Tukar 100 Poin → Voucher UMKM</div>
         </div>
-        <div class="eco-card sky" onclick="bankSampah()">
+        <div class="eco-card sky" onclick="openFeature('bank_sampah')">
           <div class="ec-ico">♻️</div>
           <div class="ec-t">Bank Sampah DLH</div>
-          <div class="ec-s">Setor Pilah → +2 Token Gratis</div>
+          <div class="ec-s">Setor Pilah → Token Gratis</div>
         </div>
         <div class="eco-card lav" onclick="preBookSlot()">
           <div class="ec-ico">🅿️</div>
           <div class="ec-t">Pre-Book 15 Mnt</div>
           <div class="ec-s">Kunci Slot Anti Muter-Muter</div>
         </div>
-        <div class="eco-card peach" onclick="toast('👨‍👩‍👧‍👦 Dompet Keluarga Aktif: ' + (userData ? userData.family_members : '-'))">
+        <div class="eco-card peach" onclick="openProfMenu('family')">
           <div class="ec-ico">👨‍👩‍👧‍👦</div>
           <div class="ec-t">Dompet Keluarga</div>
           <div class="ec-s">1 Saldo untuk 4 Anggota</div>
         </div>
-        <div class="eco-card mint" onclick="toast('⚡ Green Mobility Bonus: Sepeda & Kendaraan Listrik dapat +50% Poin Kota!')">
+        <div class="eco-card mint" onclick="openFeature('green_ev')">
           <div class="ec-ico">⚡</div>
           <div class="ec-t">Green &amp; EV Bonus</div>
           <div class="ec-s">Insentif Ramah Lingkungan</div>
         </div>
-        <div class="eco-card peach" onclick="sedekahBaznas()">
+        <div class="eco-card peach" onclick="openFeature('infaq_baznas')">
           <div class="ec-ico">❤️</div>
           <div class="ec-t">Infaq BAZNAS</div>
-          <div class="ec-s">Sedekah 1 Token untuk Warga</div>
+          <div class="ec-s">Sedekah Token untuk Warga</div>
         </div>
       </div>
 
@@ -847,12 +847,56 @@ function openFeature(key) {
     t.textContent = labels[key][0]; s.textContent = "Pembayaran tagihan cepat & dapat +15 Poin Kota";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><input id="f-id" placeholder="${labels[key][1]}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;"><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin-bottom:14px;"><option>Nominal Rp 20.000</option><option>Nominal Rp 50.000</option><option>Nominal Rp 100.000</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_${key.toUpperCase()}','Transaksi ${labels[key][0]} '+(document.getElementById('f-id').value||'-'),'Transaksi ${labels[key][0]} Berhasil! (+15 Poin Kota)')">Bayar Sekarang</button></div>`;
   } else if (key === "warga_teladan") {
-    t.textContent = "🏅 Warga Teladan (Token Kebaikan)"; s.textContent = "Kuis, Game Edukasi & Aksi Positif Berhadiah Token";
+    const today = new Date().toISOString().slice(0, 10);
+    const quizBank = [
+      { q: "Jika jukir meminta uang tunai tanpa scan QR / karcis resmi, apa hak warga?", a: "Tetap bayar tunai", b: "Parkir Gratis & lapor 1-klik di SI-PARKIR" },
+      { q: "Berapa persen retribusi parkir SI-PARKIR yang langsung masuk ke PAD RKUD Pemda?", a: "10% saja", b: "60% otomatis masuk RKUD Pemda" },
+      { q: "Jenis kendaraan apa yang mendapat insentif tarif Gratis (0 Token) ramah lingkungan?", a: "Truk Kontainer", b: "Sepeda Kayuh (SP)" }
+    ];
+    const dayIdx = new Date().getDate() % quizBank.length;
+    const qToday = quizBank[dayIdx];
+    const doneToday = localStorage.getItem("siparkir_quiz_done_" + today);
+    t.textContent = "🏅 Warga Teladan (Token Kebaikan)"; s.textContent = "Kuis Harian (1x/Hari), Game & Aksi Positif";
     b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#2563eb,#60a5fa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · KUIS HARIAN</span><strong style="font-size:16px;">🧠 Kuis Edukasi Lalu Lintas &amp; Kota</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Pertanyaan:</strong> Jika jukir meminta uang tunai tanpa scan QR / karcis resmi, apa hak warga?</p><div style="display:flex;flex-direction:column;gap:6px;"><button class="pill-btn pill-white" style="text-align:left;" onclick="toast('❌ Kurang tepat! Coba jawaban lain.')">A. Tetap bayar tunai saja</button><button class="pill-btn pill-indigo" style="text-align:left;" onclick="submitFeature('CIVIC_QUIZ','Lulus Kuis Edukasi Lalu Lintas (+2 Token)','Benar! +2 Token Parkir & +30 Poin Kota masuk!', 2)">B. Parkir Gratis &amp; lapor 1-klik di SI-PARKIR ✅</button></div></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#2563eb,#60a5fa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · KUIS ${today}</span><strong style="font-size:16px;">🧠 Kuis Edukasi Harian</strong></div><div class="rich-body">
+        ${doneToday
+          ? `<div style="padding:10px;background:#ecfdf5;border-radius:10px;color:#065f46;font-size:12px;font-weight:700;">✅ Kuis hari ini (${today}) sudah selesai! Kembali besok untuk soal baru.</div>`
+          : `<p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Soal Hari Ini:</strong> ${qToday.q}</p><div style="display:flex;flex-direction:column;gap:6px;"><button class="pill-btn pill-white" style="text-align:left;" onclick="toast('❌ Kurang tepat! Coba lagi.')">A. ${qToday.a}</button><button class="pill-btn pill-indigo" style="text-align:left;" onclick="completeDailyQuiz('${today}')">B. ${qToday.b} ✅</button></div>`}
+      </div></div>
       <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · MINI-GAME</span><strong style="font-size:16px;">🎮 Game Pilah Sampah Cepat</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Misi:</strong> Botol Plastik &amp; Kaleng Minuman termasuk jenis sampah apa?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="pill-btn pill-white" onclick="toast('❌ Salah! Botol plastik bukan organik.')">🍃 Organik</button><button class="pill-btn pill-indigo" onclick="submitFeature('CIVIC_GAME','Menang Game Pilah Sampah (+2 Token)','Mantap! +2 Token Parkir hadiah Game Edukasi masuk!', 2)">♻️ Anorganik ✅</button></div></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · SMART QR</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR di tempat sampah pintar taman/alun-alun ber-GPS.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · BADGE TELADAN</span><strong style="font-size:16px;">🤝 Memberi Pertolongan &amp; Donor PMI</strong></div><div class="rich-body"><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_HELP','QR Apresiasi Pertolongan / Donor PMI','Luar biasa! +2 Token & Badge Warga Teladan!', 2)">🤝 Klaim QR Apresiasi (+2 Token)</button></div></div>`;
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · SMART QR</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>`;
+  } else if (key === "bank_sampah") {
+    t.textContent = "♻️ Bank Sampah DLH → Token"; s.textContent = "Konversi sampah terpilah menjadi Token Parkir Gratis (1 kg = 2 Token)";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Lokasi Bank Sampah Kelurahan</label>
+      <select id="bs-loc" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Bank Sampah Induk Alun-Alun</option><option>Bank Sampah Kel. Pasar Baru</option><option>Bank Sampah Kec. Timur</option></select>
+      <label style="font-size:12px;font-weight:700;">Jenis Sampah Terpilah</label>
+      <select id="bs-type" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Botol Plastik PET (2 Token / kg)</option><option>Kardus &amp; Kertas (2 Token / kg)</option><option>Kaleng Aluminium (3 Token / kg)</option></select>
+      <label style="font-size:12px;font-weight:700;">Perkiraan Berat (kg)</label>
+      <input id="bs-kg" type="number" min="1" max="20" value="2" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 10px;">
+      <label style="font-size:12px;font-weight:700;">Kode Verifikasi Petugas DLH</label>
+      <input id="bs-code" value="DLH-01" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 14px;">
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitBankSampah()">♻️ Setor &amp; Konversi ke Token Parkir</button>
+    </div>`;
+  } else if (key === "green_ev") {
+    t.textContent = "⚡ Green & EV Mobility Bonus"; s.textContent = "Insentif Pemda untuk Sepeda Kayuh & Kendaraan Listrik (EV)";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <div style="padding:10px;background:#ecfdf5;border-radius:12px;color:#065f46;font-size:12px;margin-bottom:12px;"><strong>🌿 Keuntungan Green Badge:</strong> Parkir Sepeda Gratis (0 Token), Bonus +50% Poin Kota, dan prioritas slot parkir teduh.</div>
+      <label style="font-size:12px;font-weight:700;">Jenis Kendaraan Ramah Lingkungan</label>
+      <select id="ev-type" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Motor Listrik (EV)</option><option>Mobil Listrik (EV)</option><option>Sepeda Kayuh / Sepeda Listrik</option></select>
+      <label style="font-size:12px;font-weight:700;">Plat Nomor / ID Rangka</label>
+      <input id="ev-plate" value="${userData ? userData.plate_number : 'B 4123 KDA'}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 14px;">
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('GREEN_EV','Registrasi Green/EV Badge: '+document.getElementById('ev-type').value+' ('+document.getElementById('ev-plate').value+')','Badge Green & EV Aktif! Bonus +1 Token diberikan.', 1)">⚡ Aktifkan Green &amp; EV Bonus (+1 Token)</button>
+    </div>`;
+  } else if (key === "infaq_baznas") {
+    t.textContent = "❤️ Infaq & Sedekah BAZNAS Daerah"; s.textContent = "Salurkan sebagian Token Parkir untuk bantuan sosial warga daerah";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Pilih Program BAZNAS Daerah</label>
+      <select id="bz-prog" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Bantuan Sembako Dhuafa Daerah</option><option>Beasiswa Yatim &amp; Pelajar</option><option>Dana Tanggap Bencana BPBD/BAZNAS</option></select>
+      <label style="font-size:12px;font-weight:700;">Jumlah Token Infaq (1 Token = Rp 2.000)</label>
+      <select id="bz-amt" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 14px;"><option value="1">1 Token (Rp 2.000)</option><option value="2">2 Token (Rp 4.000)</option><option value="5">5 Token (Rp 10.000)</option></select>
+      <button class="pill-btn" style="background:var(--coral);color:#fff;width:100%;padding:12px;" onclick="submitBaznasForm()">❤️ Salurkan Infaq Sekarang</button>
+    </div>`;
   } else if (key === "berita_kota") {
     openBeritaKota();
     return;
@@ -941,6 +985,27 @@ async function submitCitizenNews() {
   await SIPARKIR_DB.addAudit("CITIZEN_NEWS", `Berita warga "${title}" lolos AI (96/100) -> menunggu verifikasi Editor`);
   toast("✅ Lolos AI Filter (96/100)! Menunggu verifikasi Editor (+5 Token saat terbit).");
   openBeritaKota();
+}
+
+async function completeDailyQuiz(today) {
+  localStorage.setItem("siparkir_quiz_done_" + today, "1");
+  await submitFeature("CIVIC_QUIZ", `Lulus Kuis Harian (${today})`, "Benar! +2 Token Parkir & +30 Poin Kota masuk!", 2);
+  openFeature("warga_teladan");
+}
+
+async function submitBankSampah() {
+  const loc = document.getElementById("bs-loc").value;
+  const kg = Math.max(1, parseInt(document.getElementById("bs-kg").value) || 1);
+  const tkn = kg * 2;
+  await submitFeature("BANK_SAMPAH", `Setor ${kg}kg sampah di ${loc} (+${tkn} Token)`, `Berhasil! +${tkn} Token Parkir masuk dari Bank Sampah DLH!`, tkn);
+  switchNav("ppob");
+}
+
+async function submitBaznasForm() {
+  const prog = document.getElementById("bz-prog").value;
+  const amt = parseInt(document.getElementById("bz-amt").value) || 1;
+  await submitFeature("INFAQ_BAZNAS", `Infaq ${amt} Token untuk ${prog}`, `Alhamdulillah! ${amt} Token disalurkan ke BAZNAS (${prog}).`, -amt);
+  switchNav("ppob");
 }
 
 async function triggerSOS() {

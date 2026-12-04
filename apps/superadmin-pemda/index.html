@@ -51,6 +51,8 @@
   <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll se-Dati II</button>
   <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM Warga &amp; Subsidi Token</button>
   <button class="nav-btn" id="nav-curanmor" onclick="openTab('curanmor')">🚨 Watchlist Anti-Curanmor (DPK)</button>
+  <button class="nav-btn" id="nav-news" onclick="openTab('news')">📰 Redaksi Berita Warga (AI)</button>
+  <button class="nav-btn" id="nav-circular" onclick="openTab('circular')">♻️ Ekonomi Sirkular &amp; BAZNAS</button>
   <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
   <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
   <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
@@ -135,6 +137,28 @@
     </div>
   </section>
 
+  <!-- 5B. REDAKSI BERITA WARGA (AI + EDITOR VERIFICATION) -->
+  <section id="pane-news" class="tab-pane">
+    <div class="card">
+      <h2>📰 Redaksi &amp; Verifikasi Berita Warga (AI Filter + Keputusan Editor)</h2>
+      <table>
+        <thead><tr><th>Judul Berita</th><th>Penulis</th><th>Skor AI Etika</th><th>Status</th><th>Aksi Editor</th></tr></thead>
+        <tbody id="sa-news"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5C. EKONOMI SIRKULAR & BAZNAS -->
+  <section id="pane-circular" class="tab-pane">
+    <div class="card">
+      <h2>♻️ Log Ekonomi Sirkular (Bank Sampah DLH, BAZNAS, Kuis, UMKM, Layanan Pemda)</h2>
+      <table>
+        <thead><tr><th>Jam</th><th>Tipe Layanan</th><th>Keterangan</th><th>Delta Token</th><th>Delta Poin</th></tr></thead>
+        <tbody id="sa-circ"></tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
@@ -184,14 +208,16 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
       SIPARKIR_DB.select("siparkir_watchlist", "order=created_at.desc"),
       SIPARKIR_DB.select("siparkir_audit_logs", "order=created_at.desc&limit=30"),
       SIPARKIR_DB.select("siparkir_integrations", "order=id.asc"),
-      SIPARKIR_DB.select("siparkir_tariffs", "select=*")
+      SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
+      SIPARKIR_DB.select("siparkir_news", "order=created_at.desc&limit=20"),
+      SIPARKIR_DB.select("siparkir_circular_logs", "order=created_at.desc&limit=30")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
@@ -209,7 +235,18 @@ async function syncData() {
     document.getElementById("w-body").innerHTML = watchlist.map(w=>`<tr><td><strong style="color:#dc2626;">${w.plate_number}</strong></td><td>${w.reason}</td><td>${w.reported_by}</td><td><span class="pill p-red">${w.status}</span></td></tr>`).join("");
     document.getElementById("api-body").innerHTML = integrations.map(i=>`<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td><td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td><td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td></tr>`).join("");
     document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
+    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td>${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan (+${n.reward_tokens} Tkn)</button>`:'—'}</td></tr>`).join("");
+    document.getElementById("sa-circ").innerHTML = circular.map(c=>`<tr><td>${SIPARKIR_DB.formatTime(c.created_at)}</td><td><span class="pill p-blue">${c.feature_type}</span></td><td>${c.description}</td><td>${c.token_delta}</td><td>+${c.poin_delta}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada aktivitas sirkular.</td></tr>`;
   } catch (e) { console.error(e); }
+}
+
+async function publishNews(id, authorId, reward, title) {
+  await SIPARKIR_DB.update("siparkir_news", `id=eq.${id}`, { editor_status: "TERBIT" });
+  const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${authorId}`);
+  if (u) await SIPARKIR_DB.update("siparkir_users", `id=eq.${authorId}`, { token_balance: u.token_balance + reward });
+  await SIPARKIR_DB.addAudit("NEWS_PUBLISHED", `Editor menerbitkan berita "${title}" (+${reward} Token ke penulis)`);
+  toast(`📰 Berita diterbitkan & +${reward} Token dikirim ke penulis!`);
+  syncData();
 }
 
 async function grantSubsidy() {

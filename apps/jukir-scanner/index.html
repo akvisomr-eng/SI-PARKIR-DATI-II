@@ -368,13 +368,17 @@ async function scanUserApp() {
   if (u.token_balance < cost) return toast("❌ Saldo token user kurang!");
   await checkWatchlist(u.plate_number);
   const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
+  const rp = cost * 2000, pad = Math.round(rp * 0.60), comm = Math.round(rp * 0.25);
+  // AUTO-DEBET Token User langsung saat Scan Check-In dikonfirmasi Jukir!
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${u.id}`, { token_balance: Math.max(0, u.token_balance - cost) });
+  if (jukir) await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { commission_rp: jukir.commission_rp + comm });
   await SIPARKIR_DB.insert("siparkir_sessions", {
     session_code: code, user_id: u.id, user_name: u.full_name, plate_number: u.plate_number,
     vehicle_type: u.vehicle_type, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
-    media_type: "QR Dinamis", token_cost: cost, status: "ACTIVE"
+    media_type: "QR Dinamis (Auto-Debet)", token_cost: cost, pad_share_rp: pad, jukir_share_rp: comm, status: "ACTIVE"
   });
-  await SIPARKIR_DB.addAudit("CHECK_IN", `${code} (${u.plate_number}) via QR Dinamis`);
-  toast(`✅ Check-In ${u.plate_number} berhasil!`);
+  await SIPARKIR_DB.addAudit("AUTO_DEBET_CHECKIN", `${code} (${u.plate_number}) Auto-Debet ${cost} Token · PAD +${SIPARKIR_DB.formatRp(pad)}`);
+  toast(`✅ Auto-Debet ${cost} Token berhasil! Kendaraan ${u.plate_number} tercatat.`);
   syncData();
 }
 
@@ -398,17 +402,11 @@ async function scanPhysical(mediaType) {
 }
 
 async function checkOut(sessId, userId, cost, code) {
-  const rp = cost * 2000, pad = Math.round(rp * 0.60), comm = Math.round(rp * 0.25);
   await SIPARKIR_DB.update("siparkir_sessions", `id=eq.${sessId}`, {
-    status: "COMPLETED", pad_share_rp: pad, jukir_share_rp: comm, checkout_at: new Date().toISOString()
+    status: "COMPLETED", checkout_at: new Date().toISOString()
   });
-  if (userId) {
-    const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${userId}`);
-    if (u) await SIPARKIR_DB.update("siparkir_users", `id=eq.${userId}`, { token_balance: Math.max(0, u.token_balance - cost) });
-  }
-  if (jukir) await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { commission_rp: jukir.commission_rp + comm });
-  await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} selesai · PAD +${SIPARKIR_DB.formatRp(pad)}`);
-  toast(`🧾 Check-Out selesai! PAD +${SIPARKIR_DB.formatRp(pad)}`);
+  await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} kendaraan keluar zona parkir dengan aman.`);
+  toast(`🧾 Check-Out ${code} selesai!`);
   syncData();
 }
 
