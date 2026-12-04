@@ -515,33 +515,33 @@
             <div class="db-sub" id="prof-sub">B 4123 KDA · ✅ Subsidi DAK</div>
           </div>
         </div>
-        <button class="pill-btn pill-white" onclick="editProfile()">Edit</button>
+        <button class="pill-btn pill-white" onclick="openProfMenu('edit_profile')">Edit</button>
       </div>
 
       <!-- Menu Group: Akun & Kendaraan -->
       <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Akun &amp; Kendaraan</span></div>
       <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
-        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="editProfile()">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('edit_profile')">
           <span>👤 Edit Profil &amp; Plat Nomor</span><span style="color:var(--muted);">›</span>
         </div>
-        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="toast('👨‍👩‍👧‍👦 Dompet Keluarga: ' + (userData ? userData.family_members : '-'))">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('family')">
           <span>👨‍👩‍👧‍👦 Kendaraan &amp; Dompet Keluarga</span><span style="color:var(--muted);">›</span>
         </div>
-        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="toast('💳 Kartu Fisik Hybrid 6201-8842-0091: Status AKTIF (Bisa diblokir jika hilang)')">
-          <span>💳 Kartu Parkir Fisik Hybrid</span><span style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
+        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('hybrid_card')">
+          <span>💳 Kartu Parkir Fisik Hybrid</span><span id="hc-status-lbl" style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
         </div>
       </div>
 
       <!-- Menu Group: Keamanan & Preferensi -->
       <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Keamanan &amp; Preferensi</span></div>
       <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
-        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="toast('🔐 Keamanan PIN Transaksi & Biometrik Aktif')">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('security')">
           <span>🔐 PIN &amp; Keamanan Akun</span><span style="color:var(--muted);">›</span>
         </div>
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0;">
-          <span>🔔 Notifikasi Parkir &amp; Promo</span><input type="checkbox" checked style="width:auto; margin:0;" onchange="toast('Preferensi notifikasi diperbarui')">
+          <span>🔔 Notifikasi Parkir &amp; Promo</span><input type="checkbox" id="chk-notif" checked style="width:auto; margin:0;" onchange="toast(this.checked ? '🔔 Notifikasi Diaktifkan' : '🔕 Notifikasi Dimatikan')">
         </div>
-        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="toast('❓ Call Center Pemda 112 · Panduan SI-PARKIR v2.0')">
+        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('faq')">
           <span>❓ Pusat Bantuan &amp; FAQ Pemda</span><span style="color:var(--muted);">›</span>
         </div>
       </div>
@@ -550,10 +550,10 @@
       <div class="qr-card" style="text-align:left; border:1.5px solid #fecaca; background:#fef2f2;">
         <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px;">🚨 Pusat Pengaduan Anti-Pungli</div>
         <p style="font-size:11.5px; color:#b91c1c; margin-bottom:10px;">Laporkan 1-klik ke Dishub &amp; Bapenda jika ada jukir meminta uang tunai di luar token resmi.</p>
-        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:11px;" onclick="sendReport()">🚨 Laporkan Pungli Sekarang</button>
+        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:11px;" onclick="openProfMenu('report_pungli')">🚨 Laporkan Pungli Sekarang</button>
       </div>
 
-      <button class="pill-btn pill-white" style="width:100%; padding:12px; color:#dc2626;" onclick="toast('🚪 Anda keluar dari sesi (Demo Mode)')">🚪 Keluar dari Akun</button>
+      <button class="pill-btn pill-white" style="width:100%; padding:12px; color:#dc2626;" onclick="openProfMenu('logout')">🚪 Keluar dari Akun</button>
     </div>
   </div>
 
@@ -822,6 +822,7 @@ function openItemDetail(key, itemId) {
 }
 
 function openFeature(key) {
+  document.querySelector("#tv-detail .back-btn").setAttribute("onclick", "switchNav('ppob')");
   if (CATALOG[key]) return renderCatalog(key, "Semua");
   const t = document.getElementById("dp-title"), s = document.getElementById("dp-sub"), b = document.getElementById("dp-body");
   if (key === "otomotif") {
@@ -874,19 +875,131 @@ async function triggerSOS() {
   toast("🚑 S.O.S TERKIRIM! Ambulans Gratis PSC 119 & Call Center 112 segera menghubungi Anda.");
 }
 
-async function editProfile() {
-  if (!userData) return;
-  const newName = prompt("Nama Lengkap:", userData.full_name);
-  if (!newName) return;
-  const newPlate = prompt("Nomor Plat Kendaraan Utama:", userData.plate_number);
-  if (!newPlate) return;
-  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { full_name: newName.trim(), plate_number: newPlate.trim().toUpperCase() });
-  await SIPARKIR_DB.addAudit("PROFILE_UPDATE", `User memperbarui profil: ${newName.trim()} (${newPlate.trim().toUpperCase()})`);
-  toast("✅ Profil & Plat Nomor diperbarui di Supabase!");
-  syncData();
+let hybridCardActive = true;
+
+function openProfMenu(key) {
+  const t = document.getElementById("dp-title"), s = document.getElementById("dp-sub"), b = document.getElementById("dp-body");
+  document.querySelector("#tv-detail .back-btn").setAttribute("onclick", "switchNav('profile')");
+  if (key === "edit_profile") {
+    t.textContent = "👤 Edit Profil & Plat Nomor"; s.textContent = "Perubahan langsung tersinkron ke database Supabase";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Nama Lengkap</label>
+      <input id="ep-name" value="${userData ? userData.full_name : 'Budi Santoso'}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 10px;">
+      <label style="font-size:12px;font-weight:700;">Plat Nomor Kendaraan Utama</label>
+      <input id="ep-plate" value="${userData ? userData.plate_number : 'B 4123 KDA'}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 10px;">
+      <label style="font-size:12px;font-weight:700;">Jenis Kendaraan Default</label>
+      <select id="ep-veh" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 14px;">
+        <option value="SP" ${userData?.vehicle_type==='SP'?'selected':''}>🚲 Sepeda Kayuh</option>
+        <option value="R2" ${userData?.vehicle_type==='R2'?'selected':''}>🏍️ Roda 2 (Motor)</option>
+        <option value="R3" ${userData?.vehicle_type==='R3'?'selected':''}>🛺 Roda 3</option>
+        <option value="R4" ${userData?.vehicle_type==='R4'?'selected':''}>🚗 Roda 4 (Mobil)</option>
+      </select>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="saveProfileForm()">💾 Simpan Perubahan</button>
+    </div>`;
+  } else if (key === "family") {
+    t.textContent = "👨‍👩‍👧‍👦 Kendaraan & Dompet Keluarga"; s.textContent = "Berbagi 1 saldo token untuk hingga 4 anggota keluarga";
+    const list = (userData?.family_members || "Istri (B 9012 KDA)").split(",").map(x => `<div class="list-item"><span>🚗 ${x.trim()}</span><span style="color:var(--mint);font-weight:700;font-size:11px;">Tertaut</span></div>`).join("");
+    b.innerHTML = `${list}<div class="qr-card" style="text-align:left;margin-top:10px;">
+      <label style="font-size:12px;font-weight:700;">Tambah Anggota / Kendaraan Keluarga</label>
+      <input id="fam-new" placeholder="Contoh: Ayah (B 7711 KDA)" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:6px 0 10px;">
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="addFamilyMember()">➕ Tambahkan ke Dompet Keluarga</button>
+    </div>`;
+  } else if (key === "hybrid_card") {
+    t.textContent = "💳 Kartu Parkir Fisik Hybrid"; s.textContent = "Untuk warga tanpa HP / lansia — tertaut ke saldo Anda";
+    b.innerHTML = `<div class="dark-banner" style="display:block; margin-bottom:14px;">
+      <div style="font-size:11px; color:#a5b4fc; letter-spacing:1px;">PEMDA DATI II · KARTU HYBRID NFC/QR</div>
+      <div style="font-family:monospace; font-size:18px; font-weight:800; margin:10px 0;">6201 · 8842 · 0091</div>
+      <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${userData ? userData.full_name : 'BUDI SANTOSO'}</span><strong style="color:${hybridCardActive?'#6cb28e':'#fa6e5a'};">${hybridCardActive?'AKTIF':'DIBLOKIR'}</strong></div>
+    </div>
+    <button class="pill-btn" style="width:100%;padding:12px;background:${hybridCardActive?'var(--coral)':'var(--mint)'};color:#fff;" onclick="toggleHybridCard()">${hybridCardActive?'🔒 Blokir Sementara (Kartu Hilang)':'🔓 Aktifkan Kembali Kartu'}</button>`;
+  } else if (key === "security") {
+    t.textContent = "🔐 PIN & Keamanan Akun"; s.textContent = "Lindungi saldo token & transaksi Anda";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Ubah PIN Transaksi (6 Digit)</label>
+      <input id="sec-pin" type="password" maxlength="6" placeholder="••••••" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:6px 0 10px;">
+      <div class="list-item" style="background:transparent;padding:8px 0;"><span>👆 Login Biometrik (Sidik Jari/FaceID)</span><input type="checkbox" checked style="width:auto;margin:0;"></div>
+      <div class="list-item" style="background:transparent;padding:8px 0;"><span>📱 Verifikasi 2 Langkah (OTP WA)</span><input type="checkbox" checked style="width:auto;margin:0;"></div>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;margin-top:8px;" onclick="saveSecurity()">💾 Simpan Pengaturan Keamanan</button>
+    </div>`;
+  } else if (key === "faq") {
+    t.textContent = "❓ Pusat Bantuan & FAQ Pemda"; s.textContent = "Panduan cepat & kontak resmi Dishub Dati II";
+    b.innerHTML = `
+      <div class="qr-card" style="text-align:left;margin-bottom:10px;"><strong>Bagaimana jika lupa membawa HP?</strong><p style="font-size:12px;color:#64748b;margin-top:4px;">Gunakan Kartu Fisik Hybrid atau minta Jukir memilih "Mode Tamu / Lupa HP" untuk cetak karcis thermal resmi.</p></div>
+      <div class="qr-card" style="text-align:left;margin-bottom:10px;"><strong>Bagaimana cara Top-Up Non-Subsidi?</strong><p style="font-size:12px;color:#64748b;margin-top:4px;">Bisa melalui QRIS (semua m-Banking/e-Wallet), Bank Daerah (BPD), atau Koperasi Mitra.</p></div>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="toast('📞 Menghubungi Call Center Pemda 112...')">📞 Hubungi Call Center Pemda 112</button>`;
+  } else if (key === "report_pungli") {
+    t.textContent = "🚨 Lapor Indikasi Pungli"; s.textContent = "Laporan langsung masuk ke Admin Lahan & Super Admin Dishub";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Zona Parkir</label>
+      <select id="rp-zone" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Zona A — Alun-Alun Kota</option><option>Zona B — Pasar Utama</option><option>Zona C — RSUD Daerah</option></select>
+      <label style="font-size:12px;font-weight:700;">Jenis Pelanggaran</label>
+      <select id="rp-type" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Jukir meminta uang tunai di luar token</option><option>Tarif melebihi ketentuan Perda</option><option>Jukir tidak berseragam / tanpa ID</option></select>
+      <label style="font-size:12px;font-weight:700;">Keterangan Singkat</label>
+      <input id="rp-desc" placeholder="Contoh: Diminta Rp 5.000 tunai padahal sudah scan..." style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 14px;">
+      <button class="pill-btn" style="background:var(--coral);color:#fff;width:100%;padding:12px;" onclick="submitPungliForm()">🚨 Kirim Laporan ke Dishub</button>
+    </div>`;
+  } else if (key === "logout") {
+    t.textContent = "🚪 Keluar dari Akun"; s.textContent = "Sesi Anda aman tersimpan di cloud Supabase";
+    b.innerHTML = `<div class="qr-card">
+      <div style="font-size:40px;margin-bottom:8px;">👋</div>
+      <strong style="font-size:15px;">Anda telah keluar dari sesi</strong>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 16px;">Masuk kembali untuk menggunakan Token Parkir &amp; Layanan Pemda.</p>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="switchNav('home'); toast('✅ Berhasil masuk kembali sebagai Budi Santoso!')">🔑 Masuk Kembali (Budi Santoso)</button>
+    </div>`;
+  }
+  switchNav("detail");
 }
 
-async function sendReport() {
+async function saveProfileForm() {
+  const full_name = document.getElementById("ep-name").value.trim();
+  const plate_number = document.getElementById("ep-plate").value.trim().toUpperCase();
+  const vehicle_type = document.getElementById("ep-veh").value;
+  if (!full_name || !plate_number) return toast("Lengkapi Nama & Plat Nomor!");
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { full_name, plate_number, vehicle_type });
+  await SIPARKIR_DB.addAudit("PROFILE_UPDATE", `Profil diperbarui: ${full_name} (${plate_number})`);
+  toast("✅ Profil & Plat Nomor tersimpan di Supabase!");
+  syncData();
+  switchNav("profile");
+}
+
+async function addFamilyMember() {
+  const val = document.getElementById("fam-new").value.trim();
+  if (!val) return toast("Masukkan nama & plat anggota keluarga!");
+  const next = (userData?.family_members ? userData.family_members + ", " : "") + val;
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { family_members: next });
+  await SIPARKIR_DB.addAudit("FAMILY_POOL", `Tambah anggota Dompet Keluarga: ${val}`);
+  toast("👨‍👩‍👧‍👦 Anggota keluarga ditambahkan ke Dompet Keluarga!");
+  await syncData();
+  openProfMenu("family");
+}
+
+async function toggleHybridCard() {
+  hybridCardActive = !hybridCardActive;
+  document.getElementById("hc-status-lbl").textContent = hybridCardActive ? "Aktif ›" : "Diblokir ›";
+  document.getElementById("hc-status-lbl").style.color = hybridCardActive ? "var(--mint)" : "var(--coral)";
+  await SIPARKIR_DB.addAudit("HYBRID_CARD", `Kartu Fisik Hybrid diubah ke ${hybridCardActive ? 'AKTIF' : 'DIBLOKIR'}`);
+  toast(hybridCardActive ? "🔓 Kartu Fisik Hybrid diaktifkan kembali!" : "🔒 Kartu Fisik Hybrid berhasil diblokir sementara!");
+  openProfMenu("hybrid_card");
+}
+
+async function saveSecurity() {
+  await SIPARKIR_DB.addAudit("SECURITY_UPDATE", `User ${userData?.full_name || 'Budi'} memperbarui PIN & Keamanan Akun`);
+  toast("🔐 PIN & Keamanan Akun berhasil diperbarui!");
+  switchNav("profile");
+}
+
+async function submitPungliForm() {
+  const zone_name = document.getElementById("rp-zone").value;
+  const report_type = document.getElementById("rp-type").value;
+  const description = document.getElementById("rp-desc").value.trim() || "Dilaporkan langsung dari Aplikasi User.";
+  const report_code = "REP-" + Math.floor(100 + Math.random() * 900);
+  await SIPARKIR_DB.insert("siparkir_reports", { report_code, zone_name, report_type, description, reporter_name: userData ? userData.full_name : "Warga", status: "Baru" });
+  await SIPARKIR_DB.addAudit("ANTI_PUNGLI", `Laporan ${report_code} (${zone_name}): ${report_type}`);
+  toast("🚨 Laporan Pungli " + report_code + " terkirim ke Admin & Dishub!");
+  switchNav("profile");
+}
+
+async function sendReport() { openProfMenu("report_pungli"); }
   const desc = prompt("Jelaskan indikasi pungli di lokasi:", "Jukir meminta uang tunai di luar token");
   if (!desc) return;
   const code = "REP-" + Math.floor(100 + Math.random() * 900);
