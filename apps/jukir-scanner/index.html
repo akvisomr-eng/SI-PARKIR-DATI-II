@@ -3,151 +3,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SI-PARKIR — Aplikasi Scanner Jukir &amp; Cetak Thermal</title>
+<title>SI-PARKIR Jukir — Midnight Focus UI (Meditation App Dark Style)</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e2e8f0; color: #0f172a; padding: 16px; }
-  .app-shell { max-width: 440px; margin: 0 auto; background: #f8fafc; border-radius: 26px; border: 6px solid #064e3b; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,0.18); }
-  .app-header { background: #059669; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-  .app-header h1 { font-size: 15px; font-weight: 700; }
-  .body { padding: 16px; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .card h2 { font-size: 13.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .btn { border: none; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; }
-  .btn-sm { padding: 6px 9px; font-size: 11.5px; width: auto; }
-  .btn-emerald { background: #059669; color: #fff; }
-  .btn-primary { background: #0f4c81; color: #fff; }
-  .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
-  input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
-  .item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; gap: 6px; }
-  .alert-curanmor { background: #dc2626; color: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: 12.5px; display: none; }
-  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
-
-  /* Thermal 58mm Print Layout */
-  #thermal-receipt { display: none; font-family: monospace; width: 58mm; padding: 6px; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
-  @media print {
-    body { background: #fff; padding: 0; }
-    .app-shell, #toast { display: none !important; }
-    #thermal-receipt { display: block !important; margin: 0; }
+  :root {
+    --bg: #03174c;
+    --card: #1c2a5e;
+    --text: #e6e7f2;
+    --muted: #98a1bd;
+    --indigo: #8e97fd;
+    --mint: #6cb28e;
+    --amber: #ffc97e;
+    --coral: #fa6e5a;
+    --radius: 18px;
   }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0a1026;
+    color: var(--text);
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+  }
+  .phone {
+    width: 100%;
+    max-width: 414px;
+    background: var(--bg);
+    border-radius: 36px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    border: 8px solid #132048;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 780px;
+    position: relative;
+  }
+  .content { flex: 1; padding: 20px 18px 88px; overflow-y: auto; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .top-bar .badge { background: rgba(142,151,253,0.2); color: var(--indigo); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .greeting h1 { font-size: 22px; font-weight: 800; }
+  .greeting p { font-size: 13px; color: var(--muted); margin-top: 3px; margin-bottom: 16px; }
+
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .hero-card { border-radius: var(--radius); padding: 15px; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-card.indigo { background: var(--indigo); color: #fff; }
+  .hero-card.mint { background: var(--mint); color: #052e16; }
+
+  .card { background: var(--card); border-radius: var(--radius); padding: 15px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+  .pill-btn { border: none; border-radius: 999px; padding: 11px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn-indigo { background: var(--indigo); color: #fff; }
+  .btn-mint { background: var(--mint); color: #052e16; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; }
+
+  input, select { width: 100%; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: #0f1d45; color: #fff; font-size: 12.5px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f1d45; border-radius: 14px; margin-bottom: 8px; gap: 6px; }
+  .alert-box { background: var(--coral); color: #fff; padding: 12px; border-radius: 14px; margin-bottom: 12px; font-size: 12px; display: none; }
+
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: #03174c; border-top: 1px solid rgba(255,255,255,0.08);
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 6px 14px;
+  }
+  .bnav-btn { border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--muted); }
+  .bnav-btn.active { color: #fff; }
+  .bnav-btn .ico-wrap { width: 36px; height: 36px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .bnav-btn.active .ico-wrap { background: var(--indigo); color: #fff; }
+
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #fff; color: #03174c; padding: 10px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; display: none; z-index: 99; }
+
+  #thermal-receipt { display: none; font-family: monospace; width: 58mm; padding: 6px; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
+  @media print { body { background: #fff; padding: 0; } .phone, #toast { display: none !important; } #thermal-receipt { display: block !important; } }
 </style>
 </head>
 <body>
-<div class="app-shell">
-  <div class="app-header">
-    <div>
-      <h1>📷 Scanner Jukir &amp; EDC</h1>
-      <div style="font-size:11px; color:#d1fae5;" id="j-info">Memuat...</div>
-    </div>
-    <span id="bt-status" style="font-size:11px; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:99px;">🖨️ Siap</span>
-  </div>
-  <div class="body">
-    <div id="curanmor-alert" class="alert-curanmor">
-      🚨 <strong>PERINGATAN ANTI-CURANMOR (DPK):</strong> <span id="curanmor-msg"></span>
+<div class="phone">
+  <div class="content">
+    <div class="top-bar">
+      <span style="font-size:12px; font-weight:800; letter-spacing:1.5px;">SI-PARKIR JUKIR</span>
+      <span class="badge" id="bt-status">🖨️ Thermal Siap</span>
     </div>
 
-    <div class="card" style="background:#0f172a; color:#fff; border:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <div style="font-size:11px; color:#94a3b8;">KOMISI HARI INI (25%)</div>
-          <div style="font-size:22px; font-weight:800; color:#34d399;" id="j-comm">Rp 0</div>
+    <div id="curanmor-alert" class="alert-box">🚨 <strong>ALERT ANTI-CURANMOR:</strong> <span id="curanmor-msg"></span></div>
+
+    <!-- TAB 1: SCAN -->
+    <div id="tv-scan" class="tab-view active">
+      <div class="greeting">
+        <h1 id="j-name">Ahmad Yani</h1>
+        <p id="j-zone">Zona A — Alun-Alun Kota</p>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-card indigo">
+          <div style="font-size:11px; opacity:0.9;">Komisi Hari Ini</div>
+          <div style="font-size:20px; font-weight:800;" id="j-comm">Rp 0</div>
+          <div style="font-size:10.5px;">25% Cashless</div>
         </div>
-        <label style="font-size:11.5px; display:flex; align-items:center; gap:6px;">
-          <input type="checkbox" id="chk-geo" checked onchange="toggleGeo()"> Geo-Fence Valid
-        </label>
+        <div class="hero-card mint">
+          <div style="font-size:11px; font-weight:700;">Kendaraan Aktif</div>
+          <div style="font-size:26px; font-weight:800;" id="a-cnt">0</div>
+          <label style="font-size:10.5px; font-weight:700;"><input type="checkbox" id="chk-geo" checked onchange="toggleGeo()"> Geo-Fence</label>
+        </div>
       </div>
-    </div>
 
-    <!-- Printer Connection Bar -->
-    <div class="card">
-      <h2>🖨️ Koneksi Printer Thermal / EDC</h2>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button class="btn btn-outline" onclick="connectBluetooth()">📶 Hubung Bluetooth (ESC/POS)</button>
-        <button class="btn btn-outline" onclick="toast('🌐 Mode WiFi / System Print 58mm Aktif!')">🌐 Mode WiFi / EDC Print</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📷 Scan Check-In Token</h2>
-      <button class="btn btn-emerald" style="margin-bottom:10px;" onclick="scanUserApp()">✅ Scan QR Aplikasi User (Budi Santoso)</button>
-      <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
-        <div style="font-size:12px; font-weight:600; margin-bottom:6px;">Kartu Fisik Hybrid / Tamu Lupa HP (Cetak Karcis):</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+      <div class="card">
+        <h2>📷 Scan Check-In Cepat</h2>
+        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="scanUserApp()">✅ Scan QR Aplikasi User (Budi)</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat / ID Sepeda">
           <select id="p-veh">
-            <option value="SP">🚲 Sepeda Kayuh (Gratis/0 Tkn)</option>
-            <option value="R2" selected>🏍️ Roda 2 (Motor)</option>
-            <option value="R3">🛺 Roda 3 (Bentor/Bajaj)</option>
-            <option value="R4">🚗 Roda 4 (Mobil)</option>
+            <option value="SP">🚲 Sepeda (Gratis)</option>
+            <option value="R2" selected>🏍️ Roda 2</option>
+            <option value="R3">🛺 Roda 3</option>
+            <option value="R4">🚗 Roda 4</option>
           </select>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <button class="btn btn-primary" onclick="scanPhysical('Kartu Fisik')">💳 Kartu Fisik</button>
-          <button class="btn btn-outline" onclick="scanPhysical('Tamu / Lupa HP (QRIS)')">🎫 Tamu / Lupa HP</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="pill-btn btn-mint" onclick="scanPhysical('Kartu Fisik')">💳 Kartu Fisik</button>
+          <button class="pill-btn btn-ghost" onclick="scanPhysical('Tamu / Lupa HP')">🎫 Tamu / Lupa HP</button>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span>🚗 Kendaraan Aktif di Zona A</span><span id="a-cnt">0</span></h2>
+    <!-- TAB 2: KENDARAAN AKTIF -->
+    <div id="tv-active" class="tab-view">
+      <div class="greeting"><h1>Kendaraan Aktif</h1><p>Check-Out, Cetak Ulang, atau Update Posisi</p></div>
       <div id="active-list"></div>
     </div>
+
+    <!-- TAB 3: PRINTER -->
+    <div id="tv-printer" class="tab-view">
+      <div class="greeting"><h1>Printer &amp; EDC</h1><p>Koneksi Bluetooth ESC/POS &amp; WiFi 58mm</p></div>
+      <div class="card">
+        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="connectBluetooth()">📶 Hubungkan Printer Bluetooth</button>
+        <button class="pill-btn btn-ghost" onclick="toast('🌐 Mode WiFi / System Print 58mm aktif!')">🌐 Uji Mode WiFi / EDC Print</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROFIL -->
+    <div id="tv-me" class="tab-view">
+      <div class="greeting"><h1>Petugas Resmi</h1><p>ID Dishub: JK-042 · Shift Pagi</p></div>
+      <div class="card">
+        <div style="font-size:13px; margin-bottom:6px;">Status BPJS Ketenagakerjaan: <strong style="color:var(--mint);">Aktif</strong></div>
+        <div style="font-size:12px; color:var(--muted);">Komisi harian otomatis masuk ke rekening Anda tanpa potongan preman.</div>
+      </div>
+    </div>
   </div>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" id="bn-scan" onclick="switchNav('scan')"><span class="ico-wrap">📷</span>Scan</button>
+    <button class="bnav-btn" id="bn-active" onclick="switchNav('active')"><span class="ico-wrap">🚗</span>Aktif</button>
+    <button class="bnav-btn" id="bn-printer" onclick="switchNav('printer')"><span class="ico-wrap">🖨️</span>Printer</button>
+    <button class="bnav-btn" id="bn-me" onclick="switchNav('me')"><span class="ico-wrap">👷</span>Profil</button>
+  </nav>
 </div>
 
-<!-- Thermal 58mm Ticket Template -->
 <div id="thermal-receipt">
-  <div style="text-align:center; font-weight:bold; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
-    PEMERINTAH DATI II<br>SI-PARKIR RESMI DISHUB
-  </div>
+  <div style="text-align:center; font-weight:bold; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">PEMERINTAH DATI II<br>SI-PARKIR RESMI DISHUB</div>
   <div>Kode  : <span id="pr-code">-</span></div>
   <div>Zona  : <span id="pr-zone">-</span></div>
   <div>Plat  : <strong id="pr-plate">-</strong> (<span id="pr-veh">-</span>)</div>
   <div>Masuk : <span id="pr-time">-</span></div>
-  <div>Tarif : <span id="pr-cost">-</span> Token (Cashless)</div>
-  <div>Jukir : <span id="pr-jukir">JK-042</span></div>
-  <div style="text-align:center; border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:10px;">
-    [ QR VERIFIKASI RESMI ]<br>
-    TANPA SCAN = PARKIR GRATIS<br>
-    Lapor Pungli via App SI-PARKIR
-  </div>
+  <div>Tarif : <span id="pr-cost">-</span> Token</div>
+  <div style="text-align:center; border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:10px;">TANPA SCAN = PARKIR GRATIS</div>
 </div>
-
 <div id="toast"></div>
 
 <script src="../supabase-client.js"></script>
 <script>
 const JUKIR_ID = "JK-042";
-let jukir = null, btDevice = null;
-let tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 };
+let jukir = null, tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 };
 
 function toast(m) {
   const el = document.getElementById("toast");
   el.textContent = m; el.style.display = "block";
-  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3200);
+  clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3000);
+}
+
+function switchNav(tab) {
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tv-" + tab).classList.add("active");
+  document.getElementById("bn-" + tab).classList.add("active");
 }
 
 async function connectBluetooth() {
-  if (!navigator.bluetooth) {
-    return toast("ℹ️ Browser ini tidak mendukung Web Bluetooth. Gunakan Mode WiFi/Print 58mm.");
-  }
+  if (!navigator.bluetooth) return toast("ℹ️ Gunakan Mode WiFi/Print 58mm di browser ini.");
   try {
-    btDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-    document.getElementById("bt-status").textContent = "📶 BT: " + (btDevice.name || "Thermal");
-    toast("✅ Terhubung ke Printer Bluetooth: " + (btDevice.name || "Thermal Printer"));
-  } catch (e) {
-    toast("⚠️ Koneksi Bluetooth dibatalkan.");
-  }
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    document.getElementById("bt-status").textContent = "📶 " + (dev.name || "Thermal");
+    toast("✅ Terhubung ke Printer Bluetooth!");
+  } catch { toast("⚠️ Koneksi Bluetooth dibatalkan."); }
 }
 
-function printThermal(sess) {
-  document.getElementById("pr-code").textContent = sess.session_code;
-  document.getElementById("pr-zone").textContent = sess.zone_name;
-  document.getElementById("pr-plate").textContent = sess.plate_number;
-  document.getElementById("pr-veh").textContent = sess.vehicle_type;
+function printThermal(s) {
+  document.getElementById("pr-code").textContent = s.session_code;
+  document.getElementById("pr-zone").textContent = s.zone_name;
+  document.getElementById("pr-plate").textContent = s.plate_number;
+  document.getElementById("pr-veh").textContent = s.vehicle_type;
   document.getElementById("pr-time").textContent = new Date().toLocaleTimeString("id-ID");
-  document.getElementById("pr-cost").textContent = sess.token_cost;
-  document.getElementById("pr-jukir").textContent = JUKIR_ID;
+  document.getElementById("pr-cost").textContent = s.token_cost;
   window.print();
 }
 
@@ -156,11 +215,9 @@ async function checkWatchlist(plate) {
   const box = document.getElementById("curanmor-alert");
   if (list.length > 0) {
     box.style.display = "block";
-    document.getElementById("curanmor-msg").textContent = `Plat ${plate} tercatat dalam DPK (${list[0].reason})! Notifikasi darurat terkirim ke Dishub & Polres.`;
-    await SIPARKIR_DB.addAudit("ALERT_CURANMOR", `Plat Watchlist ${plate} terdeteksi di ${jukir.zone_name} oleh ${JUKIR_ID}`);
-  } else {
-    box.style.display = "none";
-  }
+    document.getElementById("curanmor-msg").textContent = `Plat ${plate} tercatat di DPK (${list[0].reason})!`;
+    await SIPARKIR_DB.addAudit("ALERT_CURANMOR", `Plat ${plate} terdeteksi oleh ${JUKIR_ID}`);
+  } else box.style.display = "none";
 }
 
 async function syncData() {
@@ -173,7 +230,8 @@ async function syncData() {
     tRes.forEach(t => { tariffs[t.vehicle_type] = t.token_cost; });
     if (jRes[0]) {
       jukir = jRes[0];
-      document.getElementById("j-info").textContent = `${jukir.full_name} (${jukir.id}) · ${jukir.zone_name}`;
+      document.getElementById("j-name").textContent = jukir.full_name;
+      document.getElementById("j-zone").textContent = `${jukir.id} · ${jukir.zone_name}`;
       document.getElementById("j-comm").textContent = SIPARKIR_DB.formatRp(jukir.commission_rp);
       document.getElementById("chk-geo").checked = jukir.in_geofence;
     }
@@ -182,69 +240,65 @@ async function syncData() {
       ? sRes.map(s => `
           <div class="item">
             <div>
-              <strong style="font-size:13px;">${s.plate_number} (${s.vehicle_type})</strong>
-              <div style="font-size:11px; color:#64748b;">${s.media_type} · ${s.token_cost} Tkn</div>
+              <strong>${s.plate_number} (${s.vehicle_type})</strong>
+              <div style="font-size:11px; color:var(--muted);">${s.media_type} · ${s.token_cost} Tkn</div>
             </div>
-            <div style="display:flex; gap:4px;">
-              <button class="btn btn-sm btn-outline" onclick='printThermal(${JSON.stringify(s)})'>🖨️</button>
-              <button class="btn btn-sm btn-primary" onclick="checkOut('${s.id}','${s.user_id||''}',${s.token_cost},'${s.session_code}')">Out</button>
+            <div style="display:flex; gap:5px;">
+              <button class="pill-btn btn-ghost btn-sm" onclick="toast('📍 Posisi GPS kendaraan diperbarui ke HP User!')">📍</button>
+              <button class="pill-btn btn-ghost btn-sm" onclick='printThermal(${JSON.stringify(s)})'>🖨️</button>
+              <button class="pill-btn btn-indigo btn-sm" onclick="checkOut('${s.id}','${s.user_id||''}',${s.token_cost},'${s.session_code}')">Out</button>
             </div>
           </div>
         `).join("")
-      : `<div style="font-size:12px; color:#64748b; text-align:center; padding:10px;">Belum ada kendaraan aktif.</div>`;
+      : `<div style="text-align:center; color:var(--muted); font-size:12.5px; padding:20px;">Belum ada kendaraan aktif.</div>`;
   } catch (e) { console.error(e); }
 }
 
 async function toggleGeo() {
   const val = document.getElementById("chk-geo").checked;
   await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { in_geofence: val });
-  if (!val) {
-    await SIPARKIR_DB.addAudit("ANOMALI_GEOFENCE", `Jukir ${JUKIR_ID} terdeteksi di luar zona tugas!`);
-    toast("⚠️ Geo-Fence di luar zona! Scanner diblokir.");
-  } else toast("📍 Geo-Fence kembali valid.");
+  toast(val ? "📍 Geo-Fence Valid" : "⚠️ Di Luar Zona (Scanner Diblokir)");
   syncData();
 }
 
 async function scanUserApp() {
-  if (jukir && !jukir.in_geofence) return toast("❌ DITOLAK: Anda di luar zona tugas!");
+  if (jukir && !jukir.in_geofence) return toast("❌ Di luar zona tugas!");
   const [u] = await SIPARKIR_DB.select("siparkir_users", "id=eq.USR-001");
-  const cost = tariffs[u.vehicle_type] || 1;
-  if (u.token_balance < cost) return toast("❌ Saldo token user tidak cukup!");
+  const cost = tariffs[u.vehicle_type] ?? 1;
+  if (u.token_balance < cost) return toast("❌ Saldo token user kurang!");
   await checkWatchlist(u.plate_number);
   const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
-  const [created] = await SIPARKIR_DB.insert("siparkir_sessions", {
+  await SIPARKIR_DB.insert("siparkir_sessions", {
     session_code: code, user_id: u.id, user_name: u.full_name, plate_number: u.plate_number,
     vehicle_type: u.vehicle_type, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
     media_type: "QR Dinamis", token_cost: cost, status: "ACTIVE"
   });
-  await SIPARKIR_DB.addAudit("CHECK_IN", `${code} (${u.plate_number} · ${u.vehicle_type}) via QR Dinamis`);
-  toast(`✅ Check-In ${u.plate_number} tersimpan!`);
+  await SIPARKIR_DB.addAudit("CHECK_IN", `${code} (${u.plate_number}) via QR Dinamis`);
+  toast(`✅ Check-In ${u.plate_number} berhasil!`);
   syncData();
 }
 
-async function scanPhysical(mediaType = "Kartu Fisik") {
-  if (jukir && !jukir.in_geofence) return toast("❌ DITOLAK: Anda di luar zona tugas!");
+async function scanPhysical(mediaType) {
+  if (jukir && !jukir.in_geofence) return toast("❌ Di luar zona tugas!");
   const plate = (document.getElementById("p-plate").value.trim() || "D 8821 AB").toUpperCase();
   const veh = document.getElementById("p-veh").value;
   const cost = tariffs[veh] ?? 1;
   await checkWatchlist(plate);
   const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
   const payload = {
-    session_code: code, user_id: null, user_name: mediaType === "Kartu Fisik" ? "Warga (Kartu Hybrid)" : "Tamu / Lupa HP",
-    plate_number: plate, vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
+    session_code: code, user_id: null, user_name: mediaType, plate_number: plate,
+    vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
     media_type: mediaType, token_cost: cost, status: "ACTIVE"
   };
   await SIPARKIR_DB.insert("siparkir_sessions", payload);
-  await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate} · ${veh}) via ${mediaType} + Cetak Thermal`);
-  toast(`🎫 Check-In (${plate}) via ${mediaType} berhasil! Membuka cetak karcis...`);
+  await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate}) via ${mediaType}`);
+  toast(`🎫 Check-In ${plate} berhasil! Membuka cetak karcis...`);
   syncData();
   setTimeout(() => printThermal(payload), 400);
 }
 
 async function checkOut(sessId, userId, cost, code) {
-  const rp = cost * 2000;
-  const pad = Math.round(rp * 0.60);
-  const comm = Math.round(rp * 0.25);
+  const rp = cost * 2000, pad = Math.round(rp * 0.60), comm = Math.round(rp * 0.25);
   await SIPARKIR_DB.update("siparkir_sessions", `id=eq.${sessId}`, {
     status: "COMPLETED", pad_share_rp: pad, jukir_share_rp: comm, checkout_at: new Date().toISOString()
   });
@@ -253,7 +307,7 @@ async function checkOut(sessId, userId, cost, code) {
     if (u) await SIPARKIR_DB.update("siparkir_users", `id=eq.${userId}`, { token_balance: Math.max(0, u.token_balance - cost) });
   }
   if (jukir) await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { commission_rp: jukir.commission_rp + comm });
-  await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} selesai (${cost} Tkn) · PAD +${SIPARKIR_DB.formatRp(pad)}`);
+  await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} selesai · PAD +${SIPARKIR_DB.formatRp(pad)}`);
   toast(`🧾 Check-Out selesai! PAD +${SIPARKIR_DB.formatRp(pad)}`);
   syncData();
 }
