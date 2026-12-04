@@ -196,6 +196,26 @@
     background: var(--text); color: #fff; padding: 10px 16px; border-radius: 99px;
     font-size: 12px; font-weight: 600; display: none; z-index: 99;
   }
+  .fmodal-bg {
+    position: absolute; inset: 0; background: rgba(43,45,60,0.55);
+    display: none; align-items: flex-end; justify-content: center; z-index: 50;
+  }
+  .fmodal-bg.open { display: flex; }
+  .fmodal {
+    background: #fff; width: 100%; border-radius: 26px 26px 0 0; padding: 20px 18px 24px;
+    max-height: 82%; overflow-y: auto; animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .fmodal h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+  .fmodal p.sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .fmodal input, .fmodal select {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #e6e7f2;
+    font-size: 13px; margin-bottom: 10px; background: var(--surface); color: var(--text);
+  }
+  .fmodal .list-item {
+    background: var(--surface); border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
+  }
 </style>
 </head>
 <body>
@@ -332,27 +352,27 @@
       </div>
       <div class="sec-title" style="margin-top:4px;"><span>Tagihan &amp; Layanan Publik</span></div>
       <div class="eco-grid">
-        <div class="eco-card mint" onclick="toast('⚡ Top-Up Token PLN Prabayar')"><div class="ec-ico">⚡</div><div class="ec-t">Token PLN</div><div class="ec-s">Listrik Prabayar</div></div>
-        <div class="eco-card sky" onclick="toast('💧 Pembayaran PDAM Daerah')"><div class="ec-ico">💧</div><div class="ec-t">Air / PDAM</div><div class="ec-s">Tagihan Bulanan</div></div>
-        <div class="eco-card lav" onclick="toast('📋 Cek Pajak e-Samsat')"><div class="ec-ico">📋</div><div class="ec-t">e-Samsat</div><div class="ec-s">Pajak STNK</div></div>
-        <div class="eco-card peach" onclick="toast('📶 Pulsa & Paket Data')"><div class="ec-ico">📶</div><div class="ec-t">Pulsa &amp; Data</div><div class="ec-s">Semua Operator</div></div>
+        <div class="eco-card mint" onclick="openFeature('pln')"><div class="ec-ico">⚡</div><div class="ec-t">Token PLN</div><div class="ec-s">Listrik Prabayar</div></div>
+        <div class="eco-card sky" onclick="openFeature('pdam')"><div class="ec-ico">💧</div><div class="ec-t">Air / PDAM</div><div class="ec-s">Tagihan Bulanan</div></div>
+        <div class="eco-card lav" onclick="openFeature('samsat')"><div class="ec-ico">📋</div><div class="ec-t">e-Samsat</div><div class="ec-s">Pajak STNK</div></div>
+        <div class="eco-card peach" onclick="openFeature('pulsa')"><div class="ec-ico">📶</div><div class="ec-t">Pulsa &amp; Data</div><div class="ec-s">Semua Operator</div></div>
       </div>
 
       <div class="sec-title"><span>Mitra Ekonomi &amp; UMKM</span></div>
       <div class="eco-grid">
-        <div class="eco-card peach" onclick="toast('🛍️ Direktori Retail & Promo Minimarket sekitar zona parkir!')"><div class="ec-ico">🛍️</div><div class="ec-t">Retail &amp; Toko</div><div class="ec-s">Belanja &amp; Voucher</div></div>
-        <div class="eco-card mint" onclick="toast('🍜 Direktori Kuliner Lokal & Promo Parkir Gratis!')"><div class="ec-ico">🍜</div><div class="ec-t">Kuliner Lokal</div><div class="ec-s">Kafe &amp; Resto UMKM</div></div>
-        <div class="eco-card sky" onclick="toast('🏝️ Info Wisata, Tiket & Event resmi Pemda Dati II!')"><div class="ec-ico">🏝️</div><div class="ec-t">Wisata Daerah</div><div class="ec-s">Tiket &amp; Destinasi</div></div>
-        <div class="eco-card lav" onclick="toast('🔧 Layanan Bengkel, Tambal Ban & Cuci Kendaraan terdekat!')"><div class="ec-ico">🔧</div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
+        <div class="eco-card peach" onclick="openFeature('retail')"><div class="ec-ico">🛍️</div><div class="ec-t">Retail &amp; Toko</div><div class="ec-s">Belanja &amp; Voucher</div></div>
+        <div class="eco-card mint" onclick="openFeature('kuliner')"><div class="ec-ico">🍜</div><div class="ec-t">Kuliner Lokal</div><div class="ec-s">Kafe &amp; Resto UMKM</div></div>
+        <div class="eco-card sky" onclick="openFeature('wisata')"><div class="ec-ico">🏝️</div><div class="ec-t">Wisata Daerah</div><div class="ec-s">Tiket &amp; Destinasi</div></div>
+        <div class="eco-card lav" onclick="openFeature('otomotif')"><div class="ec-ico">🔧</div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
       </div>
 
       <div class="sec-title"><span>🏛️ Program &amp; Layanan Publik Pemda</span></div>
       <div class="eco-grid">
-        <div class="eco-card sky" onclick="toast('🚌 Jadwal & Live Tracking Bus Angkutan Sekolah Gratis Pemda!')"><div class="ec-ico">🚌</div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
-        <div class="eco-card lav" onclick="toast('🚍 Integrasi TransJatim / TransJakarta / Bus Kota dengan Token!')"><div class="ec-ico">🚍</div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
-        <div class="eco-card peach" onclick="toast('🎪 Kupon Bazar Murah & Event Pemda berhasil diklaim!')"><div class="ec-ico">🎪</div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
-        <div class="eco-card mint" onclick="toast('🏥 Antrean Online Puskesmas & Cek Kesehatan Gratis Pemda!')"><div class="ec-ico">🏥</div><div class="ec-t">Kesehatan Gratis</div><div class="ec-s">Puskesmas &amp; RSUD</div></div>
-        <div class="eco-card lav" onclick="toast('📄 Layanan Cepat Disdukcapil (KTP/KK) & Info Bansos Daerah!')"><div class="ec-ico">📄</div><div class="ec-t">Disdukcapil</div><div class="ec-s">Adminduk &amp; Bansos</div></div>
+        <div class="eco-card sky" onclick="openFeature('bus_sekolah')"><div class="ec-ico">🚌</div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
+        <div class="eco-card lav" onclick="openFeature('trans_daerah')"><div class="ec-ico">🚍</div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
+        <div class="eco-card peach" onclick="openFeature('bazar')"><div class="ec-ico">🎪</div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
+        <div class="eco-card mint" onclick="openFeature('kesehatan')"><div class="ec-ico">🏥</div><div class="ec-t">Kesehatan Gratis</div><div class="ec-s">Puskesmas &amp; RSUD</div></div>
+        <div class="eco-card lav" onclick="openFeature('dukcapil')"><div class="ec-ico">📄</div><div class="ec-t">Disdukcapil</div><div class="ec-s">Adminduk &amp; Bansos</div></div>
         <div class="eco-card" style="background:#fee2e2;" onclick="triggerSOS()"><div class="ec-ico">🚑</div><div class="ec-t" style="color:#991b1b;">S.O.S Ambulans</div><div class="ec-s" style="color:#b91c1c;">Gratis 24 Jam · 112</div></div>
       </div>
 
@@ -390,7 +410,7 @@
         </div>
       </div>
 
-      <div class="dark-banner" onclick="toast('🤝 Formulir Pendaftaran Mitra UMKM / Merchant dibuka!')" style="cursor:pointer;">
+      <div class="dark-banner" onclick="openFeature('mitra_daftar')" style="cursor:pointer;">
         <div>
           <div class="db-title">🤝 Gabung Mitra UMKM Daerah</div>
           <div class="db-sub">Pasang promo usaha Anda &amp; dukung program Pemda</div>
@@ -421,6 +441,17 @@
     <button class="bnav-btn" id="bn-ppob" onclick="switchNav('ppob')"><span class="ico-wrap">⚡</span>Layanan</button>
     <button class="bnav-btn" id="bn-profile" onclick="switchNav('profile')"><span class="ico-wrap">👤</span>Profil</button>
   </nav>
+  <!-- Interactive Feature Bottom-Sheet Modal -->
+  <div class="fmodal-bg" id="fmodal-bg" onclick="if(event.target===this) closeFeature()">
+    <div class="fmodal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 id="fm-title">Layanan</h3>
+        <button class="pill-btn pill-white" onclick="closeFeature()">✕</button>
+      </div>
+      <p class="sub" id="fm-sub"></p>
+      <div id="fm-body"></div>
+    </div>
+  </div>
 </div>
 <div id="toast"></div>
 
@@ -535,6 +566,74 @@ async function sedekahBaznas() {
   await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "INFAQ_BAZNAS", description: "Sedekah 1 Token (Rp 2.000) ke BAZNAS Daerah", token_delta: -1, poin_delta: 30 });
   await SIPARKIR_DB.addAudit("INFAQ_BAZNAS", `${userData.full_name} bersedekah 1 Token ke BAZNAS Daerah`);
   toast("❤️ Alhamdulillah! 1 Token disalurkan ke BAZNAS Daerah (+30 Poin Kota).");
+  syncData();
+}
+
+function closeFeature() { document.getElementById("fmodal-bg").classList.remove("open"); }
+
+function openFeature(key) {
+  const t = document.getElementById("fm-title"), s = document.getElementById("fm-sub"), b = document.getElementById("fm-body");
+  if (key === "pln") {
+    t.textContent = "⚡ Beli Token Listrik PLN"; s.textContent = "Pembayaran instan via Saldo / QRIS & dapat +15 Poin Kota";
+    b.innerHTML = `<input id="f-id" placeholder="Nomor Meter / ID Pelanggan (mis. 53012284910)"><select id="f-nom"><option>Rp 20.000 (10 Token)</option><option>Rp 50.000 (25 Token)</option><option>Rp 100.000 (50 Token)</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_PLN','Beli Token PLN '+document.getElementById('f-nom').value,'Token PLN: 4821-9044-1182-7731-0092')">Bayar Sekarang</button>`;
+  } else if (key === "pdam") {
+    t.textContent = "💧 Bayar Tagihan Air PDAM"; s.textContent = "PDAM Tirta Daerah — Bebas antre";
+    b.innerHTML = `<input id="f-id" placeholder="No. Sambungan PDAM (mis. 00148291)"><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_PDAM','Pembayaran PDAM No. '+(document.getElementById('f-id').value||'00148291'),'Tagihan PDAM Lunas! Bukti tersimpan di Supabase.')">Bayar Tagihan PDAM</button>`;
+  } else if (key === "samsat") {
+    t.textContent = "📋 e-Samsat & Pajak Kendaraan"; s.textContent = "Bayar pajak STNK taat -> Bonus +3 Token Parkir Gratis!";
+    b.innerHTML = `<input id="f-id" value="${userData ? userData.plate_number : 'B 4123 KDA'}"><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('E_SAMSAT','Cek & Bayar Pajak STNK '+document.getElementById('f-id').value,'Pajak STNK Terverifikasi! Bonus +3 Token Parkir aktif.')">Verifikasi &amp; Bayar e-Samsat</button>`;
+  } else if (key === "pulsa") {
+    t.textContent = "📶 Pulsa & Paket Data"; s.textContent = "Semua operator nasional";
+    b.innerHTML = `<input id="f-id" placeholder="Nomor HP (0812xxxxxxxx)"><select id="f-nom"><option>Pulsa Rp 25.000</option><option>Paket Data 10GB</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_PULSA','Isi '+document.getElementById('f-nom').value,'Pulsa/Data berhasil dikirim!')">Beli Sekarang</button>`;
+  } else if (key === "bus_sekolah") {
+    t.textContent = "🚌 Angkutan Sekolah Gratis Pemda"; s.textContent = "Live jadwal & pendaftaran kursi pelajar";
+    b.innerHTML = `
+      <div class="list-item"><div><strong>Rute 1: Alun-Alun → SMAN 1</strong><br><small style="color:var(--muted);">Tiba 4 menit lagi · 12 kursi kosong</small></div><button class="pill-btn pill-indigo" onclick="submitFeature('BUS_SEKOLAH','Booking Kursi Bus Sekolah Rute 1','Kursi Bus Sekolah Gratis Rute 1 dipesan!')">Pesan</button></div>
+      <div class="list-item"><div><strong>Rute 2: Pasar → SMPN 2</strong><br><small style="color:var(--muted);">Tiba 9 menit lagi · 18 kursi kosong</small></div><button class="pill-btn pill-indigo" onclick="submitFeature('BUS_SEKOLAH','Booking Kursi Bus Sekolah Rute 2','Kursi Bus Sekolah Gratis Rute 2 dipesan!')">Pesan</button></div>`;
+  } else if (key === "trans_daerah") {
+    t.textContent = "🚍 Trans Daerah (TransJatim / Bus Kota)"; s.textContent = "Park & Ride: bayar tiket bus cukup pakai 1 Token Parkir";
+    b.innerHTML = `<select id="f-nom"><option>Koridor 1 — Terminal ↔ Alun-Alun (1 Token)</option><option>Koridor 2 — Stasiun ↔ RSUD (1 Token)</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('TRANS_DAERAH','Beli Tiket '+document.getElementById('f-nom').value,'Tiket QR Trans Daerah aktif! (-1 Token)', -1)">Beli Tiket Bus (1 Token)</button>`;
+  } else if (key === "bazar") {
+    t.textContent = "🎪 Kupon Bazar & Operasi Pasar Pemda"; s.textContent = "Klaim kupon digital resmi untuk warga ber-KTP daerah";
+    b.innerHTML = `
+      <div class="list-item"><div><strong>Operasi Pasar Murah Sembako</strong><br><small style="color:var(--muted);">Sabtu 08:00 · Lapangan Alun-Alun</small></div><button class="pill-btn pill-indigo" onclick="submitFeature('KUPON_BAZAR','Klaim Kupon Operasi Pasar Murah','Kupon Digital BZR-2026-841 berhasil diklaim!')">Klaim</button></div>
+      <div class="list-item"><div><strong>Bazar UMKM & Kuliner Daerah</strong><br><small style="color:var(--muted);">Voucher Belanja Rp 10.000</small></div><button class="pill-btn pill-indigo" onclick="submitFeature('KUPON_BAZAR','Klaim Voucher Bazar UMKM','Voucher BZR-UMKM-109 berhasil diklaim!')">Klaim</button></div>`;
+  } else if (key === "kesehatan") {
+    t.textContent = "🏥 Layanan Kesehatan Gratis Pemda"; s.textContent = "Ambil nomor antrean Puskesmas / RSUD dari HP";
+    b.innerHTML = `<select id="f-id"><option>Puskesmas Pusat Kota</option><option>RSUD Daerah Dati II</option></select><select id="f-nom"><option>Poli Umum (Gratis)</option><option>Poli Gigi</option><option>Cek Kesehatan / Posyandu</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('KESEHATAN_GRATIS','Antrean '+document.getElementById('f-id').value+' - '+document.getElementById('f-nom').value,'Nomor Antrean Anda: A-014 (Gratis). Silakan datang sesuai jadwal.')">Ambil Antrean Gratis</button>`;
+  } else if (key === "dukcapil") {
+    t.textContent = "📄 Disdukcapil & Info Bansos"; s.textContent = "Antrean online Adminduk tanpa calo";
+    b.innerHTML = `<input id="f-id" placeholder="Masukkan 16 Digit NIK"><select id="f-nom"><option>Cetak / Rekam KTP-el</option><option>Pembaruan Kartu Keluarga (KK)</option><option>Cek Status Bansos Daerah</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('DISDUKCAPIL','Pengajuan '+document.getElementById('f-nom').value,'Kode Antrean Disdukcapil: DUK-502 tersimpan!')">Ajukan Layanan</button>`;
+  } else if (["retail","kuliner","wisata","otomotif"].includes(key)) {
+    const map = {
+      retail: ["🛍️ Mitra Retail & Toko Lokal", "Minimarket Koperasi Daerah — Diskon 10%", "Toko Oleh-Oleh Khas — Gratis Parkir 1x"],
+      kuliner: ["🍜 Mitra Kuliner UMKM", "Kopi Alun-Alun — Diskon 20% pakai Poin Kota", "Soto Legendaris Bu Siti — Gratis Parkir R2"],
+      wisata: ["🏝️ Wisata & Destinasi Daerah", "Taman Kota & Museum Daerah — Tiket Gratis", "Air Terjun / Wisata Alam — Diskon 15%"],
+      otomotif: ["🔧 Mitra Bengkel & Cuci Kendaraan", "Cuci Motor Kilat Zona A — Rp 12.000", "Tambal Ban Darurat 24 Jam (Panggil ke Lokasi)"]
+    };
+    const [title, m1, m2] = map[key];
+    t.textContent = title; s.textContent = "Mendukung sirkulasi ekonomi UMKM daerah";
+    b.innerHTML = `
+      <div class="list-item"><div><strong>${m1}</strong></div><button class="pill-btn pill-indigo" onclick="submitFeature('MITRA_${key.toUpperCase()}','Klaim: ${m1}','Promo ${m1} berhasil diklaim!')">Klaim</button></div>
+      <div class="list-item"><div><strong>${m2}</strong></div><button class="pill-btn pill-indigo" onclick="submitFeature('MITRA_${key.toUpperCase()}','Klaim: ${m2}','Promo ${m2} berhasil diklaim!')">Klaim</button></div>`;
+  } else if (key === "mitra_daftar") {
+    t.textContent = "🤝 Daftar Mitra UMKM Daerah"; s.textContent = "Gratis pendaftaran bagi pelaku usaha lokal";
+    b.innerHTML = `<input id="f-id" placeholder="Nama Usaha / Toko / Warung"><select id="f-nom"><option>Kuliner / Kafe</option><option>Retail / Toko</option><option>Bengkel / Otomotif</option><option>Wisata / Jasa</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('MITRA_REGISTER','Pendaftaran Mitra UMKM: '+(document.getElementById('f-id').value||'UMKM Baru')+' ('+document.getElementById('f-nom').value+')','Pendaftaran Mitra UMKM berhasil dikirim ke Dinas Koperasi & Pemda!')">Kirim Pendaftaran</button>`;
+  }
+  document.getElementById("fmodal-bg").classList.add("open");
+}
+
+async function submitFeature(type, desc, successMsg, tokenDelta = 0) {
+  if (tokenDelta < 0 && userData && userData.token_balance < Math.abs(tokenDelta)) {
+    return toast("❌ Saldo token tidak mencukupi!");
+  }
+  if (tokenDelta !== 0 && userData) {
+    await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance + tokenDelta });
+  }
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: type, description: desc, token_delta: tokenDelta, poin_delta: 15 });
+  await SIPARKIR_DB.addAudit(type, `${userData ? userData.full_name : 'Warga'}: ${desc}`);
+  closeFeature();
+  toast("✅ " + successMsg);
   syncData();
 }
 
