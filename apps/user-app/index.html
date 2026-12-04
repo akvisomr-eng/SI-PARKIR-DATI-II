@@ -245,6 +245,27 @@
   .chip-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
   .chip { padding: 6px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--surface); color: var(--muted); border: none; cursor: pointer; white-space: nowrap; }
   .chip.active { background: var(--indigo); color: #fff; }
+  .carousel-wrap { position: relative; margin-bottom: 12px; border-radius: 18px; overflow: hidden; }
+  .carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+  .carousel-track::-webkit-scrollbar { display: none; }
+  .carousel-slide { min-width: 100%; height: 205px; object-fit: cover; scroll-snap-align: start; cursor: zoom-in; }
+  .car-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+    border-radius: 50%; border: none; background: rgba(15,23,42,0.55); color: #fff;
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .car-prev { left: 8px; }
+  .car-next { right: 8px; }
+  .car-hint {
+    position: absolute; bottom: 8px; right: 10px; background: rgba(15,23,42,0.65);
+    color: #fff; font-size: 10px; padding: 3px 8px; border-radius: 99px; pointer-events: none;
+  }
+  #lightbox {
+    position: fixed; inset: 0; background: rgba(10,14,28,0.94); z-index: 200;
+    display: none; align-items: center; justify-content: center; flex-direction: column; padding: 16px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 96%; max-height: 82vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
 </style>
 </head>
 <body>
@@ -407,6 +428,11 @@
 
       <div class="sec-title"><span>✨ Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
       <div class="eco-grid">
+        <div class="eco-card lav" onclick="openFeature('warga_teladan')">
+          <div class="ec-ico">🏅</div>
+          <div class="ec-t">Warga Teladan</div>
+          <div class="ec-s">Reward Buang Sampah &amp; Tolong</div>
+        </div>
         <div class="eco-card mint" onclick="redeemUMKM()">
           <div class="ec-ico">🔄</div>
           <div class="ec-t">Poin Kota: <span id="u-poin">250</span></div>
@@ -460,7 +486,7 @@
       <div id="dp-body"></div>
     </div>
 
-    <!-- TAB 7: ITEM DETAIL PAGE (HERO PHOTO + FULL INFO) -->
+    <!-- TAB 7: ITEM DETAIL PAGE (CAROUSEL + ZOOM LIGHTBOX + FULL INFO) -->
     <div id="tv-item-detail" class="tab-view">
       <div class="subpage-head">
         <button class="back-btn" onclick="switchNav('detail')">←</button>
@@ -469,7 +495,7 @@
           <div id="id-cat" style="font-size:11.5px; color:var(--muted);"></div>
         </div>
       </div>
-      <img id="id-img" class="detail-hero" src="" alt="Hero">
+      <div id="id-carousel"></div>
       <div id="id-body"></div>
     </div>
 
@@ -506,6 +532,10 @@
       <div id="fm-body"></div>
     </div>
   </div>
+</div>
+<div id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lb-img" src="" alt="Full View">
+  <div style="color:#cbd5e1; font-size:12px; margin-top:12px;">Ketuk di mana saja untuk menutup (Zoom Out)</div>
 </div>
 <div id="toast"></div>
 
@@ -634,7 +664,7 @@ const CATALOG = {
     items: [
       { id: "w1", cat: "Keluarga", name: "Alun-Alun & Taman Kota", badge: "⭐ 4.9 · GRATIS", img: "images/alun-alun.jpg", dist: "0.3 km", hours: "06:00–22:00", slot: "38 Slot Kosong", price: "Gratis", desc: "Ruang terbuka hijau ikon kota dengan area bermain anak, jogging track, air mancur menari, dan sentra kuliner malam UMKM.", fac: "Parkir Resmi SI-PARKIR, Mushola, Toilet Bersih, WiFi Pemda, Area Ramah Disabilitas", actionType: "WISATA", actionLabel: "🎟️ Pesan Tiket Gratis", tokenDelta: 0 },
       { id: "w2", cat: "Wisata Alam", name: "Air Terjun Lembah Hijau", badge: "⭐ 4.8 · DISKON 15%", img: "images/air-terjun.jpg", dist: "6.5 km", hours: "07:00–17:00", slot: "24 Slot Kosong", price: "Rp 12.000", desc: "Ekowisata alam pegunungan asri dengan udara sejuk, spot foto jembatan kayu, dan jalur trekking ramah keluarga.", fac: "Parkir Luas R2/R4, Gazebo, Warung UMKM, Pos Kesehatan", actionType: "WISATA", actionLabel: "🎟️ Beli Tiket (-15%)", tokenDelta: 0 },
-      { id: "w3", cat: "Sejarah", name: "Museum Sejarah Daerah", badge: "⭐ 4.7 · EDUKASI", img: "images/museum.webp", dist: "1.2 km", hours: "08:00–16:00", slot: "19 Slot Kosong", price: "Gratis Pelajar", desc: "Menjelajah sejarah berdirinya Kabupaten/Kota, artefak budaya asli, galeri foto tempo dulu, dan ruang pameran interaktif.", fac: "Ruang AC, Pemandu Wisata, Perpustakaan, Parkir Aman", actionType: "WISATA", actionLabel: "🎟️ Booking Kunjungan", tokenDelta: 0 }
+      { id: "w3", cat: "Sejarah", name: "Museum Sejarah Daerah", badge: "⭐ 4.7 · EDUKASI", img: "images/museum.webp", imgs: ["images/museum.webp", "images/museum2.webp", "images/alun-alun.jpg"], dist: "1.2 km", hours: "08:00–16:00", slot: "19 Slot Kosong", price: "Gratis Pelajar", desc: "Menjelajah sejarah berdirinya Kabupaten/Kota, artefak budaya asli, galeri foto tempo dulu, dan ruang pameran interaktif.", fac: "Ruang AC, Pemandu Wisata, Perpustakaan, Parkir Aman", actionType: "WISATA", actionLabel: "🎟️ Booking Kunjungan", tokenDelta: 0 }
     ]
   },
   kuliner: {
@@ -705,12 +735,32 @@ function renderCatalog(key, activeCat = "Semua") {
   switchNav("detail");
 }
 
+function openLightbox(src) {
+  document.getElementById("lb-img").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function slideCar(dir) {
+  const tr = document.getElementById("car-track");
+  if (tr) tr.scrollBy({ left: dir * tr.clientWidth, behavior: "smooth" });
+}
+
 function openItemDetail(key, itemId) {
   const item = CATALOG[key].items.find(i => i.id === itemId);
   if (!item) return;
   document.getElementById("id-title").textContent = item.name;
   document.getElementById("id-cat").textContent = `${item.cat} · ${item.badge}`;
-  document.getElementById("id-img").src = item.img;
+  const slides = item.imgs && item.imgs.length ? item.imgs : [item.img, "images/alun-alun.jpg"];
+  document.getElementById("id-carousel").innerHTML = `
+    <div class="carousel-wrap">
+      <div class="carousel-track" id="car-track">
+        ${slides.map(src => `<img class="carousel-slide" src="${src}" onclick="openLightbox('${src}')" alt="${item.name}">`).join("")}
+      </div>
+      <button class="car-btn car-prev" onclick="slideCar(-1)">‹</button>
+      <button class="car-btn car-next" onclick="slideCar(1)">›</button>
+      <span class="car-hint">🔍 Ketuk foto untuk Zoom (${slides.length} Foto)</span>
+    </div>
+  `;
   document.getElementById("id-body").innerHTML = `
     <div class="rich-meta" style="margin-bottom:10px;"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿️ ${item.slot}</span><span>💰 ${item.price}</span></div>
     <div class="qr-card" style="text-align:left; margin-bottom:12px;">
@@ -747,6 +797,12 @@ function openFeature(key) {
     const labels = { pln: ["⚡ Token Listrik PLN", "Nomor Meter / ID Pelanggan"], pdam: ["💧 Tagihan Air PDAM", "No. Sambungan PDAM"], samsat: ["📋 e-Samsat Pajak STNK", "Nomor Plat Kendaraan"], pulsa: ["📶 Pulsa & Paket Data", "Nomor HP (08xx)"] };
     t.textContent = labels[key][0]; s.textContent = "Pembayaran tagihan cepat & dapat +15 Poin Kota";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><input id="f-id" placeholder="${labels[key][1]}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;"><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin-bottom:14px;"><option>Nominal Rp 20.000</option><option>Nominal Rp 50.000</option><option>Nominal Rp 100.000</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_${key.toUpperCase()}','Transaksi ${labels[key][0]} '+(document.getElementById('f-id').value||'-'),'Transaksi ${labels[key][0]} Berhasil! (+15 Poin Kota)')">Bayar Sekarang</button></div>`;
+  } else if (key === "warga_teladan") {
+    t.textContent = "🏅 Warga Teladan (Token Kebaikan)"; s.textContent = "Dapatkan Token Parkir & Poin Kota dari aksi positif sehari-hari";
+    b.innerHTML = `
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · +25 POIN</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR di tempat sampah pintar taman/alun-alun &amp; verifikasi foto ber-GPS untuk klaim reward kebersihan kota.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Verifikasi Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir & +25 Poin Warga Teladan masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · BADGE TELADAN</span><strong style="font-size:16px;">🤝 Memberi Pertolongan &amp; Donor PMI</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR Apresiasi dari warga yang dibantu, petugas PMI, atau Ketua RT saat kerja bakti untuk validasi anti-curang.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_HELP','Verifikasi QR Apresiasi Pertolongan / Donor PMI','Luar biasa! +2 Token Parkir & Badge Warga Teladan diterima!', 2)">🤝 Klaim QR Apresiasi (+2 Token)</button></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#d97706,#fbbf24);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · CIVIC PATROL</span><strong style="font-size:16px;">🚧 Lapor Jalan Rusak / Lampu Mati</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Bantu Pemda menjaga fasilitas kota dengan foto laporan ber-GPS yang langsung diteruskan ke Dinas PU/Dishub.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_PATROL','Laporan Fasum Rusak ber-GPS ke Dinas PU/Dishub','Laporan diterima! +2 Token Parkir diberikan sebagai apresiasi.', 2)">📸 Kirim Laporan Fasum (+2 Token)</button></div></div>`;
   } else if (key === "mitra_daftar") {
     t.textContent = "🤝 Daftar Mitra UMKM Daerah"; s.textContent = "Gratis pendaftaran bagi pelaku usaha lokal";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><input id="f-id" placeholder="Nama Usaha / Toko / Warung" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;"><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin-bottom:14px;"><option>Kuliner / Kafe</option><option>Retail / Toko</option><option>Bengkel / Otomotif</option><option>Wisata / Jasa</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('MITRA_REGISTER','Pendaftaran Mitra UMKM: '+(document.getElementById('f-id').value||'UMKM Baru'),'Pendaftaran Mitra UMKM berhasil dikirim ke Pemda!')">Kirim Pendaftaran</button></div>`;
