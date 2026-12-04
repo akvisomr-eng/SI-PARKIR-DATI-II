@@ -40,7 +40,12 @@
     min-height: 780px;
     position: relative;
   }
-  .content { flex: 1; padding: 20px 18px 88px; overflow-y: auto; }
+  .content { flex: 1; padding: 36px 18px 88px; overflow-y: auto; }
+  @media (max-width: 520px) {
+    body { padding: 0; background: var(--bg); }
+    .phone { max-width: 100%; border: none; border-radius: 0; box-shadow: none; min-height: 100vh; }
+    .bottom-nav { position: fixed; }
+  }
   .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   .top-bar .badge { background: rgba(142,151,253,0.2); color: var(--indigo); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
   .greeting h1 { font-size: 22px; font-weight: 800; }

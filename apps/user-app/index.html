@@ -44,8 +44,13 @@
   }
   .content {
     flex: 1;
-    padding: 20px 18px 88px;
+    padding: 36px 18px 88px;
     overflow-y: auto;
+  }
+  @media (max-width: 520px) {
+    body { padding: 0; background: var(--bg); }
+    .phone { max-width: 100%; border: none; border-radius: 0; box-shadow: none; min-height: 100vh; }
+    .bottom-nav { position: fixed; }
   }
   .top-brand {
     display: flex;
