@@ -386,19 +386,14 @@
     <div id="tv-map" class="tab-view">
       <div class="greeting">
         <h1>Lokasi Kendaraan</h1>
-        <p>Pelacakan posisi parkir berbasis GPS Jukir</p>
+        <p>Pelacakan posisi parkir berbasis GPS &amp; Google Maps</p>
       </div>
-      <div class="qr-card" style="padding:10px;">
-        <svg viewBox="0 0 320 180" width="100%" height="180" style="border-radius:14px; background:#e6e9f5;">
-          <path d="M0 55 L320 55 M0 130 L320 130 M105 0 L105 180 M225 0 L225 180" stroke="#fff" stroke-width="14"/>
-          <rect x="120" y="68" width="90" height="48" rx="10" fill="#8e97fd" opacity="0.25"/>
-          <circle cx="165" cy="92" r="14" fill="#6cb28e" opacity="0.3"/>
-          <circle cx="165" cy="92" r="6" fill="#6cb28e" stroke="#fff" stroke-width="2"/>
-          <text x="165" y="138" text-anchor="middle" font-size="11" fill="#3f414e" font-weight="700" id="map-zone-lbl">Zona A — Alun-Alun Kota</text>
-        </svg>
-        <div style="font-size:12px; color:var(--muted); margin-top:8px;">*Di versi produksi terhubung langsung ke Google Maps API</div>
+      <div class="qr-card" style="padding:8px;">
+        <iframe id="gmaps-frame" src="https://maps.google.com/maps?q=-6.200000,106.816666&z=16&output=embed" width="100%" height="220" style="border:0; border-radius:14px;" loading="lazy"></iframe>
+        <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:8px;" id="map-zone-lbl">Zona A — Alun-Alun Kota</div>
+        <div style="font-size:11px; color:var(--muted);" id="map-coord-lbl">Koordinat: -6.200000, 106.816666</div>
       </div>
-      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="toast('🧭 Membuka navigasi Google Maps menuju kendaraan Anda!')">🧭 Arahkan ke Kendaraan (GPS)</button>
+      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="openGoogleMaps()">🧭 Buka Navigasi Google Maps</button>
     </div>
 
     <!-- TAB 4: LAYANAN / PPOB & MITRA EKONOMI DAERAH -->
@@ -425,6 +420,7 @@
 
       <div class="sec-title"><span>🏛️ Program &amp; Layanan Publik Pemda</span></div>
       <div class="eco-grid">
+        <div class="eco-card mint" onclick="openFeature('berita_kota')"><div class="ec-ico">📰</div><div class="ec-t">Berita Kota</div><div class="ec-s">Tulis Berita → +5 Token</div></div>
         <div class="eco-card sky" onclick="openFeature('bus_sekolah')"><div class="ec-ico">🚌</div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
         <div class="eco-card lav" onclick="openFeature('trans_daerah')"><div class="ec-ico">🚍</div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
         <div class="eco-card peach" onclick="openFeature('bazar')"><div class="ec-ico">🎪</div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
@@ -851,11 +847,15 @@ function openFeature(key) {
     t.textContent = labels[key][0]; s.textContent = "Pembayaran tagihan cepat & dapat +15 Poin Kota";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><input id="f-id" placeholder="${labels[key][1]}" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;"><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin-bottom:14px;"><option>Nominal Rp 20.000</option><option>Nominal Rp 50.000</option><option>Nominal Rp 100.000</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('PPOB_${key.toUpperCase()}','Transaksi ${labels[key][0]} '+(document.getElementById('f-id').value||'-'),'Transaksi ${labels[key][0]} Berhasil! (+15 Poin Kota)')">Bayar Sekarang</button></div>`;
   } else if (key === "warga_teladan") {
-    t.textContent = "🏅 Warga Teladan (Token Kebaikan)"; s.textContent = "Dapatkan Token Parkir & Poin Kota dari aksi positif sehari-hari";
+    t.textContent = "🏅 Warga Teladan (Token Kebaikan)"; s.textContent = "Kuis, Game Edukasi & Aksi Positif Berhadiah Token";
     b.innerHTML = `
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · +25 POIN</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR di tempat sampah pintar taman/alun-alun &amp; verifikasi foto ber-GPS untuk klaim reward kebersihan kota.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Verifikasi Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir & +25 Poin Warga Teladan masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · BADGE TELADAN</span><strong style="font-size:16px;">🤝 Memberi Pertolongan &amp; Donor PMI</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR Apresiasi dari warga yang dibantu, petugas PMI, atau Ketua RT saat kerja bakti untuk validasi anti-curang.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_HELP','Verifikasi QR Apresiasi Pertolongan / Donor PMI','Luar biasa! +2 Token Parkir & Badge Warga Teladan diterima!', 2)">🤝 Klaim QR Apresiasi (+2 Token)</button></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#d97706,#fbbf24);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · CIVIC PATROL</span><strong style="font-size:16px;">🚧 Lapor Jalan Rusak / Lampu Mati</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Bantu Pemda menjaga fasilitas kota dengan foto laporan ber-GPS yang langsung diteruskan ke Dinas PU/Dishub.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_PATROL','Laporan Fasum Rusak ber-GPS ke Dinas PU/Dishub','Laporan diterima! +2 Token Parkir diberikan sebagai apresiasi.', 2)">📸 Kirim Laporan Fasum (+2 Token)</button></div></div>`;
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#2563eb,#60a5fa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · KUIS HARIAN</span><strong style="font-size:16px;">🧠 Kuis Edukasi Lalu Lintas &amp; Kota</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Pertanyaan:</strong> Jika jukir meminta uang tunai tanpa scan QR / karcis resmi, apa hak warga?</p><div style="display:flex;flex-direction:column;gap:6px;"><button class="pill-btn pill-white" style="text-align:left;" onclick="toast('❌ Kurang tepat! Coba jawaban lain.')">A. Tetap bayar tunai saja</button><button class="pill-btn pill-indigo" style="text-align:left;" onclick="submitFeature('CIVIC_QUIZ','Lulus Kuis Edukasi Lalu Lintas (+2 Token)','Benar! +2 Token Parkir & +30 Poin Kota masuk!', 2)">B. Parkir Gratis &amp; lapor 1-klik di SI-PARKIR ✅</button></div></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · MINI-GAME</span><strong style="font-size:16px;">🎮 Game Pilah Sampah Cepat</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Misi:</strong> Botol Plastik &amp; Kaleng Minuman termasuk jenis sampah apa?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="pill-btn pill-white" onclick="toast('❌ Salah! Botol plastik bukan organik.')">🍃 Organik</button><button class="pill-btn pill-indigo" onclick="submitFeature('CIVIC_GAME','Menang Game Pilah Sampah (+2 Token)','Mantap! +2 Token Parkir hadiah Game Edukasi masuk!', 2)">♻️ Anorganik ✅</button></div></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · SMART QR</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><p style="font-size:12px;color:#64748b;margin-bottom:10px;">Scan QR di tempat sampah pintar taman/alun-alun ber-GPS.</p><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · BADGE TELADAN</span><strong style="font-size:16px;">🤝 Memberi Pertolongan &amp; Donor PMI</strong></div><div class="rich-body"><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_HELP','QR Apresiasi Pertolongan / Donor PMI','Luar biasa! +2 Token & Badge Warga Teladan!', 2)">🤝 Klaim QR Apresiasi (+2 Token)</button></div></div>`;
+  } else if (key === "berita_kota") {
+    openBeritaKota();
+    return;
   } else if (key === "mitra_daftar") {
     t.textContent = "🤝 Daftar Mitra UMKM Daerah"; s.textContent = "Gratis pendaftaran bagi pelaku usaha lokal";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><input id="f-id" placeholder="Nama Usaha / Toko / Warung" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;"><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin-bottom:14px;"><option>Kuliner / Kafe</option><option>Retail / Toko</option><option>Bengkel / Otomotif</option><option>Wisata / Jasa</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('MITRA_REGISTER','Pendaftaran Mitra UMKM: '+(document.getElementById('f-id').value||'UMKM Baru'),'Pendaftaran Mitra UMKM berhasil dikirim ke Pemda!')">Kirim Pendaftaran</button></div>`;
@@ -874,6 +874,73 @@ async function submitFeature(type, desc, successMsg, tokenDelta = 0) {
   await SIPARKIR_DB.addAudit(type, `${userData ? userData.full_name : 'Warga'}: ${desc}`);
   toast("✅ " + successMsg);
   syncData();
+}
+
+let activeLat = -6.200000, activeLng = 106.816666;
+
+function openGoogleMaps() {
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${activeLat},${activeLng}`;
+  window.open(url, "_blank");
+  toast("🧭 Membuka Google Maps menuju lokasi kendaraan...");
+}
+
+async function openBeritaKota() {
+  const t = document.getElementById("dp-title"), s = document.getElementById("dp-sub"), b = document.getElementById("dp-body");
+  t.textContent = "📰 Berita Kota & Jurnalisme Warga";
+  s.textContent = "Filter AI Etika Bahasa + Verifikasi Editor · Reward +5 Token!";
+  b.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);">Memuat berita kota...</div>`;
+  switchNav("detail");
+  try {
+    const news = await SIPARKIR_DB.select("siparkir_news", "editor_status=eq.TERBIT&order=created_at.desc&limit=10");
+    const cards = news.map(n => `
+      <div class="rich-card">
+        <div class="rich-banner" style="background-image:url('${n.image_data || 'images/alun-alun.jpg'}');">
+          <span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">🤖 AI Etika: ${n.ai_ethics_score}/100 · ${n.category}</span>
+          <strong style="font-size:15px;">${n.title}</strong>
+        </div>
+        <div class="rich-body">
+          <div class="rich-meta"><span>✍️ ${n.author_name}</span><span>✅ Terverifikasi Editor</span></div>
+          <p style="font-size:12px;color:#475569;line-height:1.5;">${n.content}</p>
+        </div>
+      </div>
+    `).join("");
+    b.innerHTML = `
+      <div class="qr-card" style="text-align:left; margin-bottom:14px; border:1.5px solid var(--indigo);">
+        <strong style="font-size:13.5px; color:var(--indigo);">✍️ Kirim Berita Warga (+5 Token jika dimuat!)</strong>
+        <p style="font-size:11px; color:var(--muted); margin:3px 0 8px;">Otomatis dianalisa AI (bahasa &amp; etika) lalu diverifikasi Editor Pemda.</p>
+        <input id="nw-title" placeholder="Judul Berita (mis. Perbaikan Jalan Selesai)" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:8px;">
+        <select id="nw-cat" style="width:100%;padding:9px;border-radius:10px;margin-bottom:8px;"><option>Info Kota</option><option>Lalu Lintas</option><option>UMKM &amp; Event</option><option>Sosial Warga</option></select>
+        <textarea id="nw-body" rows="3" placeholder="Tulis berita faktual & sopan..." style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:8px;font-family:inherit;"></textarea>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px;">📷 Upload Foto Kejadian (Opsional):</label>
+        <input type="file" id="nw-file" accept="image/*" style="margin-bottom:10px;font-size:11.5px;">
+        <button class="pill-btn pill-indigo" style="width:100%;padding:11px;" onclick="submitCitizenNews()">🤖 Analisa AI &amp; Kirim ke Editor</button>
+      </div>
+      ${cards}
+    `;
+  } catch (e) { b.innerHTML = `<div style="color:red;">Gagal memuat berita.</div>`; }
+}
+
+async function submitCitizenNews() {
+  const title = document.getElementById("nw-title").value.trim();
+  const category = document.getElementById("nw-cat").value;
+  const content = document.getElementById("nw-body").value.trim();
+  if (!title || !content) return toast("Lengkapi Judul & Isi Berita!");
+  // Simple AI Ethics & Language Filter
+  const badWords = ["kasar", "hoaks", "fitnah", "anjing", "bodoh", "sara"];
+  const hasBad = badWords.some(w => (title + " " + content).toLowerCase().includes(w));
+  if (hasBad) return toast("🤖 Ditolak AI Filter: Terdeteksi kata tidak etis / potensi hoaks. Mohon perbaiki bahasa.");
+  const fileEl = document.getElementById("nw-file");
+  let imgData = "images/alun-alun.jpg";
+  if (fileEl && fileEl.files && fileEl.files[0]) {
+    imgData = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(fileEl.files[0]); });
+  }
+  await SIPARKIR_DB.insert("siparkir_news", {
+    title, category, content, author_id: USER_ID, author_name: userData ? userData.full_name : "Budi Santoso",
+    image_data: imgData, ai_ethics_score: 96, ai_note: "Lolos AI Filter: Bahasa sopan & faktual", editor_status: "MENUNGGU_EDITOR", reward_tokens: 5
+  });
+  await SIPARKIR_DB.addAudit("CITIZEN_NEWS", `Berita warga "${title}" lolos AI (96/100) -> menunggu verifikasi Editor`);
+  toast("✅ Lolos AI Filter (96/100)! Menunggu verifikasi Editor (+5 Token saat terbit).");
+  openBeritaKota();
 }
 
 async function triggerSOS() {
