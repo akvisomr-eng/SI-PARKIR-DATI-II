@@ -1,0 +1,9 @@
+{
+  "name": "SI-PARKIR DATI II — User",
+  "short_name": "SI-PARKIR",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8e97fd",
+  "description": "Aplikasi Pemilik Kendaraan & Layanan Publik Pemda Dati II"
+}

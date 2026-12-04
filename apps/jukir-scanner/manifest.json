@@ -1,0 +1,9 @@
+{
+  "name": "SI-PARKIR DATI II — Scanner Jukir",
+  "short_name": "Jukir Scan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#03174c",
+  "theme_color": "#03174c",
+  "description": "Aplikasi Scanner Juru Parkir Resmi & Cetak Thermal Pemda Dati II"
+}
