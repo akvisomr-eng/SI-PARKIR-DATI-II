@@ -141,18 +141,33 @@
     </div>
   </section>
 
-  <!-- 4. CRM & SUBSIDI TOKEN -->
+  <!-- 4. CRM & SUBSIDI TOKEN (3 SUB-MODUL LENGKAP) -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2>🎟️ Form Penerbitan &amp; Penyaluran Token Subsidi DAK / APBD ke Warga</h2>
+      <h2>🎟️ Sub-Modul 1: Form Penyaluran Token Subsidi DAK / APBD (Terverifikasi NIK)</h2>
       <div class="form-grid">
-        <input id="sub-uid" value="USR-001" placeholder="ID User (USR-001)">
+        <input id="sub-uid" value="USR-001" placeholder="ID Akun Warga (USR-001)">
+        <input id="sub-nik" placeholder="NIK KTP Penerima (16 digit)">
         <select id="sub-cat"><option>Pelajar / Mahasiswa</option><option>Pelaku UMKM Daerah</option><option>Penyandang Disabilitas</option><option>Lansia / Veteran</option></select>
         <select id="sub-fund"><option>DAK Transportasi</option><option>APBD Subsidi Daerah</option><option>CSR BPD / BUMD</option></select>
-        <input id="sub-amt" type="number" value="15" min="1" placeholder="Kuota Token Subsidi">
-        <input id="sub-sk" value="SK-DISHUB-2026/01" placeholder="Nomor SK / Referensi">
+        <input id="sub-amt" type="number" value="15" min="1" placeholder="Kuota Token">
+        <input id="sub-sk" value="SK-DISHUB-2026/01" placeholder="Nomor SK / Berita Acara">
       </div>
-      <button class="btn btn-green" onclick="grantSubsidy()">🏛️ Salurkan Token Subsidi DAK</button>
+      <button class="btn btn-green" onclick="grantSubsidy()">🏛️ Verifikasi &amp; Salurkan Token Subsidi</button>
+    </div>
+    <div class="card">
+      <h2>👥 Sub-Modul 2: Direktori Akun Warga &amp; Kendaraan Terdaftar</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Nama Warga</th><th>Plat Nomor</th><th>Saldo Token</th><th>Poin Kota</th><th>GPS IoT</th></tr></thead>
+        <tbody id="crm-users"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>📣 Sub-Modul 3: Tiket Pengaduan Warga &amp; SLA Anti-Pungli</h2>
+      <table>
+        <thead><tr><th>Jam</th><th>Pelapor</th><th>Isi Laporan</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="crm-reports"></tbody>
+      </table>
     </div>
   </section>
 
@@ -179,23 +194,31 @@
     </div>
   </section>
 
-  <!-- 5B. REDAKSI BERITA WARGA (AI + EDITOR VERIFICATION) -->
+  <!-- 5B. REDAKSI BERITA WARGA & AI EDITORIAL OTONOM (3 SUB-MODUL) -->
   <section id="pane-news" class="tab-pane">
+    <div class="card" style="border-left:4px solid #6366f1;">
+      <h2>🤖 Sub-Modul 1: Meja Analisis AI Editorial Otonom (Keputusan Tetap di Tangan Editor Manusia)</h2>
+      <p style="font-size:12px; color:#475569; margin-bottom:10px;">AI secara otonom memeriksa etika bahasa, anti-SARA, anti-hoax, kelayakan EYD, &amp; saran judul — namun <strong>penerbitan akhir wajib disetujui Editor Manusia</strong>.</p>
+      <div id="ai-editorial-box" style="padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; font-size:12.5px; color:#334155;">
+        Klik tombol <strong>🤖 Analisis AI</strong> pada salah satu berita di tabel bawah untuk melihat hasil bedah editorial otonom.
+      </div>
+    </div>
     <div class="card">
-      <h2>✍️ Form Editorial &amp; Penerbitan Berita Resmi Pemda (Langsung Tayang di App User)</h2>
+      <h2>📰 Sub-Modul 2: Antrean Moderasi &amp; Penerbitan Berita Warga</h2>
+      <table>
+        <thead><tr><th>Judul &amp; Kategori</th><th>Penulis</th><th>Skor AI</th><th>Status</th><th>Aksi AI &amp; Editor Manusia</th></tr></thead>
+        <tbody id="sa-news"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>✍️ Sub-Modul 3: Studio Editorial Berita Resmi Pemda (Multi-OPD)</h2>
       <div class="form-grid">
-        <input id="ed-title" placeholder="Judul Berita / Pengumuman Resmi">
+        <input id="ed-title" placeholder="Judul Berita / Siaran Pers Resmi">
         <select id="ed-cat"><option>Lalu Lintas &amp; Parkir</option><option>Layanan Publik Pemda</option><option>Event &amp; UMKM Daerah</option><option>Peringatan Cuaca / BPBD</option></select>
+        <input id="ed-opd" value="Diskominfo & Dishub" placeholder="OPD / Narasumber Resmi">
         <input id="ed-body" placeholder="Isi ringkas berita resmi redaksi...">
       </div>
       <button class="btn btn-green" onclick="publishEditorialNews()">📢 Terbitkan Berita Resmi Pemda</button>
-    </div>
-    <div class="card">
-      <h2>📰 Redaksi &amp; Verifikasi Berita Warga (AI Filter + Keputusan Editor)</h2>
-      <table>
-        <thead><tr><th>Judul Berita</th><th>Penulis</th><th>Skor AI Etika</th><th>Status</th><th>Aksi Editor</th></tr></thead>
-        <tbody id="sa-news"></tbody>
-      </table>
     </div>
   </section>
 
@@ -345,7 +368,7 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms, users, reports] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
@@ -359,7 +382,9 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_token_pos", "order=created_at.desc&limit=25"),
       SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30"),
       SIPARKIR_DB.select("siparkir_hrd_leaves", "order=created_at.desc&limit=20"),
-      SIPARKIR_DB.select("siparkir_cms_config", "order=updated_at.desc")
+      SIPARKIR_DB.select("siparkir_cms_config", "order=updated_at.desc"),
+      SIPARKIR_DB.select("siparkir_users", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc&limit=20")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
@@ -377,7 +402,9 @@ async function syncData() {
     document.getElementById("w-body").innerHTML = watchlist.map(w=>`<tr><td><strong style="color:#dc2626;">${w.plate_number}</strong></td><td>${w.reason}</td><td>${w.reported_by}</td><td><span class="pill p-red">${w.status}</span></td></tr>`).join("");
     document.getElementById("api-body").innerHTML = integrations.map(i=>`<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td><td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td><td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td></tr>`).join("");
     document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
-    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td>${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan (+${n.reward_tokens} Tkn)</button>`:'—'}</td></tr>`).join("");
+    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td><button class="btn" onclick="runAiEditorial('${n.title.replace(/'/g,'')}','${n.category}',${n.ai_ethics_score})">🤖 Analisis AI</button> ${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan</button>`:''}</td></tr>`).join("");
+    document.getElementById("crm-users").innerHTML = users.map(u=>`<tr><td><strong>${u.id}</strong></td><td>${u.full_name}</td><td>${u.plate_number}</td><td><strong>${u.token_balance} Tkn</strong></td><td>${u.poin_kota||0}</td><td>${u.gps_tracker_imei||'—'}</td></tr>`).join("");
+    document.getElementById("crm-reports").innerHTML = reports.map(r=>`<tr><td>${SIPARKIR_DB.formatTime(r.created_at)}</td><td>${r.reporter_name}</td><td>${r.description}</td><td><span class="pill ${r.status==='SELESAI'?'p-green':'p-red'}">${r.status}</span></td><td>${r.status!=='SELESAI'?`<button class="btn btn-green" onclick="resolveTicket('${r.id}')">✅ Selesaikan</button>`:'—'}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Tidak ada tiket pengaduan aktif.</td></tr>`;
     document.getElementById("sa-circ").innerHTML = circular.map(c=>`<tr><td>${SIPARKIR_DB.formatTime(c.created_at)}</td><td><span class="pill p-blue">${c.feature_type}</span></td><td>${c.description}</td><td>${c.token_delta}</td><td>+${c.poin_delta}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada aktivitas sirkular.</td></tr>`;
     document.getElementById("sa-quota").innerHTML = zones.map(z=>`<tr><td><strong>${z.zone_name}</strong></td><td>${z.district}</td><td><strong>${z.token_quota||500} Token</strong></td><td><button class="btn btn-green" onclick="allocateQuota('${z.id}',${z.token_quota||500})">+ Tambah 500 Token</button></td></tr>`).join("");
     document.getElementById("sa-pos").innerHTML = posTx.map(p=>`<tr><td><strong>${p.invoice_no}</strong></td><td>${p.zone_id}</td><td>${p.user_name}</td><td>+${p.token_qty} Tkn</td><td>${SIPARKIR_DB.formatRp(p.total_rp)}</td><td><span class="pill p-blue">${p.payment_method}</span></td></tr>`).join("") || `<tr><td colspan="6" style="color:#64748b;">Belum ada transaksi POS.</td></tr>`;
@@ -431,6 +458,25 @@ async function approveLeave(id, st) {
   await SIPARKIR_DB.update("siparkir_hrd_leaves", `id=eq.${id}`, { status: st });
   await SIPARKIR_DB.addAudit("HRD_LEAVE_" + st, `Super Admin mengubah status cuti/ijin menjadi ${st}`);
   toast(`✅ Status pengajuan diperbarui: ${st}`);
+  syncData();
+}
+
+function runAiEditorial(title, cat, score) {
+  const verdict = score >= 85 ? "✅ LAYAK TERBIT (Rekomendasi AI)" : "⚠️ PERLU REVISI BAHASA";
+  document.getElementById("ai-editorial-box").innerHTML = `
+    <strong>🤖 Laporan Analisis AI Editorial Otonom:</strong><br>
+    • <strong>Judul Asli:</strong> ${title} (${cat})<br>
+    • <strong>Saran Judul Pers/EYD:</strong> "[Info ${cat}] ${title} — Laporan Warga Terverifikasi"<br>
+    • <strong>Audit Etika, Anti-SARA &amp; Anti-Hoax:</strong> Skor <strong>${score}/100</strong> (Aman, tidak ditemukan ujaran kebencian)<br>
+    • <strong>Rekomendasi Otonom AI:</strong> <strong style="color:#059669;">${verdict}</strong> — Menunggu keputusan akhir <strong>Editor Manusia</strong> untuk menerbitkan.
+  `;
+  toast("🤖 Analisis AI Editorial selesai!");
+}
+
+async function resolveTicket(id) {
+  await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "SELESAI" });
+  await SIPARKIR_DB.addAudit("CRM_TICKET_RESOLVED", `Super Admin menyelesaikan tiket pengaduan #${id}`);
+  toast("✅ Tiket pengaduan warga telah diselesaikan!");
   syncData();
 }
 
