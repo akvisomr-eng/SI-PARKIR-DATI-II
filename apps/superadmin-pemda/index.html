@@ -57,6 +57,7 @@
   <button class="nav-btn" id="nav-forecast" onclick="openTab('forecast')">🚀 Simulator APBD &amp; Riset Pemda</button>
   <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 GPS Nasional (Retensi 7 Hari)</button>
   <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
+  <button class="nav-btn" id="nav-cms" onclick="openTab('cms')">🎛️ Enterprise CMS (3 Aplikasi)</button>
   <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
   <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
     🟢 Enterprise Live Supabase
@@ -143,10 +144,13 @@
   <!-- 4. CRM & SUBSIDI TOKEN -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2>🎟️ Penerbitan Kuota Token Subsidi DAK ke Warga</h2>
+      <h2>🎟️ Form Penerbitan &amp; Penyaluran Token Subsidi DAK / APBD ke Warga</h2>
       <div class="form-grid">
-        <input id="sub-uid" value="USR-001" placeholder="ID User">
-        <input id="sub-amt" type="number" value="15" placeholder="Kuota Token Subsidi">
+        <input id="sub-uid" value="USR-001" placeholder="ID User (USR-001)">
+        <select id="sub-cat"><option>Pelajar / Mahasiswa</option><option>Pelaku UMKM Daerah</option><option>Penyandang Disabilitas</option><option>Lansia / Veteran</option></select>
+        <select id="sub-fund"><option>DAK Transportasi</option><option>APBD Subsidi Daerah</option><option>CSR BPD / BUMD</option></select>
+        <input id="sub-amt" type="number" value="15" min="1" placeholder="Kuota Token Subsidi">
+        <input id="sub-sk" value="SK-DISHUB-2026/01" placeholder="Nomor SK / Referensi">
       </div>
       <button class="btn btn-green" onclick="grantSubsidy()">🏛️ Salurkan Token Subsidi DAK</button>
     </div>
@@ -155,18 +159,21 @@
   <!-- 5. WATCHLIST ANTI-CURANMOR (DPK) -->
   <section id="pane-curanmor" class="tab-pane">
     <div class="card no-print" style="border-top:4px solid #dc2626;">
-      <h2>🚨 Tambah Plat ke Daftar Pencarian Kendaraan (DPK / Anti-Curanmor)</h2>
+      <h2>🚨 Form Detil Daftar Pencarian Kendaraan (DPK / Anti-Curanmor)</h2>
       <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Jika plat ini masuk ke area parkir mana pun, Scanner Jukir otomatis berbunyi peringatan merah &amp; melapor ke Polres/Dishub!</p>
       <div class="form-grid">
         <input id="w-plate" placeholder="Plat Nomor (mis. B 1234 XYZ)">
-        <input id="w-reason" placeholder="Keterangan" value="Laporan Curanmor Polres">
+        <input id="w-ciri" placeholder="Ciri Kendaraan (Merk, Warna, Stiker, Lecet)">
+        <input id="w-loc" placeholder="Lokasi Terakhir Terlihat (mis. Alun-Alun)">
+        <input id="w-lp" placeholder="No. Laporan Polisi (LP/Polres)">
+        <input id="w-reason" placeholder="Keterangan Tambahan" value="Laporan Curanmor Polres">
       </div>
       <button class="btn btn-red" onclick="addWatchlist()">🚨 Tambahkan ke Watchlist Nasional/Daerah</button>
     </div>
     <div class="card">
       <h2>📋 Daftar Watchlist Kendaraan Aktif</h2>
       <table>
-        <thead><tr><th>Plat Nomor</th><th>Alasan</th><th>Pelapor</th><th>Status</th></tr></thead>
+        <thead><tr><th>Plat Nomor</th><th>Alasan &amp; Ciri-Ciri</th><th>Pelapor</th><th>Status</th></tr></thead>
         <tbody id="w-body"></tbody>
       </table>
     </div>
@@ -174,6 +181,15 @@
 
   <!-- 5B. REDAKSI BERITA WARGA (AI + EDITOR VERIFICATION) -->
   <section id="pane-news" class="tab-pane">
+    <div class="card">
+      <h2>✍️ Form Editorial &amp; Penerbitan Berita Resmi Pemda (Langsung Tayang di App User)</h2>
+      <div class="form-grid">
+        <input id="ed-title" placeholder="Judul Berita / Pengumuman Resmi">
+        <select id="ed-cat"><option>Lalu Lintas &amp; Parkir</option><option>Layanan Publik Pemda</option><option>Event &amp; UMKM Daerah</option><option>Peringatan Cuaca / BPBD</option></select>
+        <input id="ed-body" placeholder="Isi ringkas berita resmi redaksi...">
+      </div>
+      <button class="btn btn-green" onclick="publishEditorialNews()">📢 Terbitkan Berita Resmi Pemda</button>
+    </div>
     <div class="card">
       <h2>📰 Redaksi &amp; Verifikasi Berita Warga (AI Filter + Keputusan Editor)</h2>
       <table>
@@ -186,7 +202,16 @@
   <!-- 5C. EKONOMI SIRKULAR & BAZNAS -->
   <section id="pane-circular" class="tab-pane">
     <div class="card">
-      <h2>♻️ Log Ekonomi Sirkular (Bank Sampah DLH, BAZNAS, Kuis, UMKM, Layanan Pemda)</h2>
+      <h2>♻️ Form Pencatatan &amp; Penyaluran Program Sirkular / BAZNAS Daerah</h2>
+      <div class="form-grid">
+        <select id="cir-type"><option value="BAZNAS_DIST">Penyaluran BAZNAS</option><option value="DLH_SAMPAH">Verifikasi Bank Sampah DLH</option><option value="UMKM_SUBSIDI">Subsidi Voucher UMKM</option></select>
+        <input id="cir-desc" placeholder="Keterangan program / penerima manfaat">
+        <input id="cir-tkn" type="number" value="10" placeholder="Jumlah Token">
+      </div>
+      <button class="btn btn-green" onclick="addCircularEntry()">💾 Catat ke Buku Besar Sirkular</button>
+    </div>
+    <div class="card">
+      <h2>📊 Log Ekonomi Sirkular (Bank Sampah DLH, BAZNAS, Kuis, UMKM, Layanan Pemda)</h2>
       <table>
         <thead><tr><th>Jam</th><th>Tipe Layanan</th><th>Keterangan</th><th>Delta Token</th><th>Delta Poin</th></tr></thead>
         <tbody id="sa-circ"></tbody>
@@ -197,9 +222,18 @@
   <!-- 5D. ENTERPRISE TOKEN TREASURY & ALOKASI KUOTA LAHAN -->
   <section id="pane-treasury" class="tab-pane">
     <div class="card">
-      <h2>🏦 Alokasi Kuota Token per Lahan Parkir (Supply &amp; Demand Forecast)</h2>
+      <h2>🏦 Form Alokasi Kuota Token Custom per Lahan Parkir</h2>
+      <div class="form-grid">
+        <select id="tr-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option></select>
+        <input id="tr-qty" type="number" value="250" min="10" placeholder="Jumlah Token Alokasi">
+        <input id="tr-note" placeholder="Catatan Treasury / No. Berita Acara">
+      </div>
+      <button class="btn btn-green" onclick="allocateCustomQuota()">🏦 Distribusikan Kuota Token</button>
+    </div>
+    <div class="card">
+      <h2>📊 Status Kuota Token per Lahan Parkir (Supply &amp; Demand Forecast)</h2>
       <table>
-        <thead><tr><th>Zona</th><th>Wilayah</th><th>Sisa Kuota Token</th><th>Aksi Alokasi Pemda</th></tr></thead>
+        <thead><tr><th>Zona</th><th>Wilayah</th><th>Sisa Kuota Token</th><th>Aksi Cepat</th></tr></thead>
         <tbody id="sa-quota"></tbody>
       </table>
     </div>
@@ -254,6 +288,27 @@
     </div>
   </section>
 
+  <!-- 6B. ENTERPRISE CMS CONTROL CENTER (USER, JUKIR, ADMIN LAHAN) -->
+  <section id="pane-cms" class="tab-pane">
+    <div class="card">
+      <h2>🎛️ Enterprise CMS — Atur Konten, Banner &amp; Modul untuk 3 Aplikasi</h2>
+      <div class="form-grid">
+        <select id="cms-app"><option value="USER_APP">📱 Aplikasi User (Warga)</option><option value="JUKIR_APP">👷 Aplikasi Jukir (Scanner)</option><option value="ADMIN_LAHAN">🅿️ Dashboard Admin Lahan</option></select>
+        <input id="cms-key" placeholder="Kode Section (mis. PROMO_BANNER)">
+        <input id="cms-title" placeholder="Judul Konten / Pengumuman">
+        <input id="cms-body" placeholder="Isi konten / pesan untuk aplikasi target">
+      </div>
+      <button class="btn btn-green" onclick="addCmsItem()">➕ Tambah &amp; Terbitkan Konten CMS</button>
+    </div>
+    <div class="card">
+      <h2>📋 Daftar Konten &amp; Pengaturan CMS Aktif (Real-Time ke Semua Aplikasi)</h2>
+      <table>
+        <thead><tr><th>Aplikasi Target</th><th>Section</th><th>Judul &amp; Konten</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="sa-cms"></tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- 7. AUDIT & API HUB -->
   <section id="pane-audit" class="tab-pane">
     <div class="card">
@@ -290,7 +345,7 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
@@ -303,7 +358,8 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_token_pos", "order=created_at.desc&limit=25"),
       SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30"),
-      SIPARKIR_DB.select("siparkir_hrd_leaves", "order=created_at.desc&limit=20")
+      SIPARKIR_DB.select("siparkir_hrd_leaves", "order=created_at.desc&limit=20"),
+      SIPARKIR_DB.select("siparkir_cms_config", "order=updated_at.desc")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
@@ -335,6 +391,7 @@ async function syncData() {
     document.getElementById("sa-leaves").innerHTML = leaves.map(lv => `<tr><td><strong>${lv.attendant_name}</strong></td><td><span class="pill p-blue">${lv.leave_type}</span></td><td>${lv.leave_date}</td><td>${lv.reason}</td><td>${lv.status==='PENDING'?`<button class="btn btn-green" onclick="approveLeave('${lv.id}','DISETUJUI')">✅ Setujui</button> <button class="btn btn-red" onclick="approveLeave('${lv.id}','DITOLAK')">❌ Tolak</button>`:`<span class="pill ${lv.status==='DISETUJUI'?'p-green':'p-red'}">${lv.status}</span>`}</td></tr>`).join("");
     const absenLogs = logs.filter(l => (l.action_type||"").includes("ABSEN"));
     document.getElementById("sa-absen").innerHTML = absenLogs.length ? absenLogs.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : "Belum ada log absensi jukir hari ini.";
+    document.getElementById("sa-cms").innerHTML = cms.map(c=>`<tr><td><span class="pill p-blue">${c.target_app}</span></td><td><strong>${c.section_key}</strong></td><td><strong>${c.title}</strong><br><small style="color:#64748b;">${c.content}</small></td><td><span class="pill ${c.is_active?'p-green':'p-red'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></td><td><button class="btn" onclick="toggleCms('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join("");
     runSim();
   } catch (e) { console.error(e); }
 }
@@ -374,6 +431,52 @@ async function approveLeave(id, st) {
   await SIPARKIR_DB.update("siparkir_hrd_leaves", `id=eq.${id}`, { status: st });
   await SIPARKIR_DB.addAudit("HRD_LEAVE_" + st, `Super Admin mengubah status cuti/ijin menjadi ${st}`);
   toast(`✅ Status pengajuan diperbarui: ${st}`);
+  syncData();
+}
+
+async function addCmsItem() {
+  const target_app = document.getElementById("cms-app").value;
+  const section_key = document.getElementById("cms-key").value.trim() || "BANNER_INFO";
+  const title = document.getElementById("cms-title").value.trim() || "Pengumuman Pemda";
+  const content = document.getElementById("cms-body").value.trim() || "Informasi resmi SI-PARKIR DATI II.";
+  await SIPARKIR_DB.insert("siparkir_cms_config", { target_app, section_key, title, content, is_active: true });
+  await SIPARKIR_DB.addAudit("CMS_PUBLISH", `CMS menerbitkan "${title}" ke ${target_app}`);
+  toast(`🎛️ Konten CMS diterbitkan ke ${target_app}!`);
+  syncData();
+}
+
+async function toggleCms(id, state) {
+  await SIPARKIR_DB.update("siparkir_cms_config", `id=eq.${id}`, { is_active: state });
+  toast("🎛️ Status CMS diperbarui!");
+  syncData();
+}
+
+async function publishEditorialNews() {
+  const title = document.getElementById("ed-title").value.trim();
+  const category = document.getElementById("ed-cat").value;
+  const body = document.getElementById("ed-body").value.trim() || "Informasi resmi dari Pemerintah Daerah.";
+  if (!title) return toast("Isi judul berita resmi!");
+  await SIPARKIR_DB.insert("siparkir_news", { author_id: "PEMDA", author_name: "Redaksi Pemda", title, category, body, ai_ethics_score: 100, editor_status: "TERBIT", reward_tokens: 0 });
+  toast("📢 Berita resmi Pemda langsung tayang di Aplikasi User!");
+  syncData();
+}
+
+async function addCircularEntry() {
+  const feature_type = document.getElementById("cir-type").value;
+  const description = document.getElementById("cir-desc").value.trim() || "Penyaluran program daerah";
+  const token_delta = parseInt(document.getElementById("cir-tkn").value) || 10;
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: "PEMDA", feature_type, description, token_delta, poin_delta: 0 });
+  toast("♻️ Dicatat ke Buku Besar Ekonomi Sirkular!");
+  syncData();
+}
+
+async function allocateCustomQuota() {
+  const zoneId = document.getElementById("tr-zone").value;
+  const qty = parseInt(document.getElementById("tr-qty").value) || 250;
+  const [z] = await SIPARKIR_DB.select("siparkir_zones", `id=eq.${zoneId}`);
+  if (z) await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zoneId}`, { token_quota: (z.token_quota || 500) + qty });
+  await SIPARKIR_DB.addAudit("TOKEN_TREASURY", `Alokasi custom +${qty} Token ke ${zoneId}`);
+  toast(`🏦 +${qty} Token dialokasikan ke ${zoneId}!`);
   syncData();
 }
 
