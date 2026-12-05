@@ -91,10 +91,26 @@
     </div>
   </section>
 
-  <!-- 2. ERP -->
+  <!-- 2. ERP (FULL CRUD ENTERPRISE) -->
   <section id="pane-erp" class="tab-pane">
     <div class="card">
-      <h2>📦 Enterprise ERP — Aset &amp; Logistik Perangkat se-Kabupaten/Kota</h2>
+      <h2>📦 Form Insert / Update Aset &amp; Logistik Perangkat Daerah</h2>
+      <div class="form-grid">
+        <input id="erp-id" placeholder="Kode Aset (mis. AST-09)">
+        <input id="erp-name" placeholder="Nama Perangkat (EDC, Printer 58mm, Rambu)">
+        <select id="erp-cat"><option>Perangkat EDC / Printer</option><option>Rambu &amp; Marka Parkir</option><option>CCTV / IoT Sensor</option><option>Kendaraan Patroli Dishub</option></select>
+        <input id="erp-loc" value="Zona A — Alun-Alun" placeholder="Lokasi Penempatan">
+        <input id="erp-qty" type="number" value="5" min="1" placeholder="Jumlah Unit">
+        <select id="erp-cond"><option>BAIK</option><option>PERLU SERVIS</option><option>RUSAK RINGAN</option></select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="addErpAsset()">➕ Insert Aset Baru</button>
+        <button class="btn" onclick="syncData()">🔄 Refresh Data</button>
+        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Daftar Aset</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📋 Daftar Aset ERP Daerah (Terintegrasi dengan Admin Lahan)</h2>
       <table>
         <thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th></tr></thead>
         <tbody id="sa-erp"></tbody>
@@ -287,10 +303,24 @@
     </div>
   </section>
 
-  <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI) -->
+  <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI + FORM UPDATE) -->
   <section id="pane-gps" class="tab-pane">
     <div class="card">
-      <h2>📡 Posisi Terakhir Kendaraan — Federasi Multi-Pemda Nasional (Retensi 7 Hari)</h2>
+      <h2>📡 Form Update / Sinkronisasi Posisi Kendaraan Lintas Daerah (Federasi Nasional)</h2>
+      <div class="form-grid">
+        <input id="g-plate" placeholder="Plat Nomor (mis. B 4123 KDA)">
+        <input id="g-reg" value="ID-DATI2-01" placeholder="Kode Daerah (ID-DATI2-01)">
+        <input id="g-zone" value="Zona A — Alun-Alun Kota" placeholder="Zona Terakhir">
+        <input id="g-lat" value="-6.200000" placeholder="Latitude">
+        <input id="g-lng" value="106.816666" placeholder="Longitude">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="upsertGpsLoc()">➕ Simpan / Update Posisi GPS</button>
+        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Laporan GPS</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🗺️ Posisi Terakhir Kendaraan — Federasi Multi-Pemda Nasional (Retensi 7 Hari)</h2>
       <table>
         <thead><tr><th>Plat Nomor</th><th>Kode Daerah</th><th>Zona Terakhir</th><th>Koordinat</th><th>Sumber GPS</th></tr></thead>
         <tbody id="sa-gps"></tbody>
@@ -301,13 +331,17 @@
   <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
-      <h2>⚖️ Master Tarif Perda (R2 / R3 / R4)</h2>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
-        <div><label style="font-size:12px;">Roda 2</label><input type="number" id="r2" value="1"></div>
-        <div><label style="font-size:12px;">Roda 3</label><input type="number" id="r3" value="2"></div>
-        <div><label style="font-size:12px;">Roda 4</label><input type="number" id="r4" value="3"></div>
+      <h2>⚖️ Master Tarif Perda (R2 / R3 / R4) &amp; Kebijakan Bagi Hasil RKUD</h2>
+      <div class="form-grid">
+        <div><label style="font-size:12px;">Roda 2 (Token)</label><input type="number" id="r2" value="1"></div>
+        <div><label style="font-size:12px;">Roda 3 (Token)</label><input type="number" id="r3" value="2"></div>
+        <div><label style="font-size:12px;">Roda 4 (Token)</label><input type="number" id="r4" value="3"></div>
+        <div><label style="font-size:12px;">Nomor Perda Retribusi</label><input id="perda-no" value="Perda No. 12 Tahun 2026"></div>
       </div>
-      <button class="btn" onclick="saveTariffs()">💾 Terapkan Tarif Perda</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveTariffs()">💾 Update &amp; Terapkan Tarif Perda</button>
+        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak SK Tarif</button>
+      </div>
     </div>
   </section>
 
@@ -334,6 +368,15 @@
 
   <!-- 7. AUDIT & API HUB -->
   <section id="pane-audit" class="tab-pane">
+    <div class="card">
+      <h2>➕ Form Tambah Integrasi Open API Pemda / Nasional</h2>
+      <div class="form-grid">
+        <input id="api-mod" placeholder="Nama Modul (mis. e-Samsat Provinsi)">
+        <select id="api-cat"><option>Perbankan / RKUD</option><option>Kepolisian / E-Tilang</option><option>Smart City / OPD</option></select>
+        <input id="api-url" placeholder="Endpoint URL (https://api.pemda.go.id/...)">
+      </div>
+      <button class="btn btn-green" onclick="addApiIntegration()">➕ Daftarkan Endpoint Open API</button>
+    </div>
     <div class="card">
       <h2>🔌 Open API &amp; Smart City Integration Hub</h2>
       <table>
@@ -458,6 +501,41 @@ async function approveLeave(id, st) {
   await SIPARKIR_DB.update("siparkir_hrd_leaves", `id=eq.${id}`, { status: st });
   await SIPARKIR_DB.addAudit("HRD_LEAVE_" + st, `Super Admin mengubah status cuti/ijin menjadi ${st}`);
   toast(`✅ Status pengajuan diperbarui: ${st}`);
+  syncData();
+}
+
+async function addErpAsset() {
+  const id = document.getElementById("erp-id").value.trim() || ("AST-" + Math.floor(10 + Math.random()*89));
+  const asset_name = document.getElementById("erp-name").value.trim() || "EDC Thermal 58mm";
+  const category = document.getElementById("erp-cat").value;
+  const location = document.getElementById("erp-loc").value.trim() || "Zona A";
+  const qty = parseInt(document.getElementById("erp-qty").value) || 1;
+  const condition = document.getElementById("erp-cond").value;
+  await SIPARKIR_DB.insert("siparkir_assets", { id, asset_name, category, location, qty, condition });
+  await SIPARKIR_DB.addAudit("ERP_INSERT", `Aset baru ${id} (${asset_name} x${qty}) di ${location}`);
+  toast(`📦 Aset ${asset_name} (${id}) berhasil disimpan!`);
+  syncData();
+}
+
+async function upsertGpsLoc() {
+  const plate_number = document.getElementById("g-plate").value.trim().toUpperCase();
+  if (!plate_number) return toast("Isi plat nomor kendaraan!");
+  const region_code = document.getElementById("g-reg").value.trim() || "ID-DATI2-01";
+  const zone_name = document.getElementById("g-zone").value.trim() || "Zona A";
+  const lat = parseFloat(document.getElementById("g-lat").value) || -6.2;
+  const lng = parseFloat(document.getElementById("g-lng").value) || 106.816666;
+  await SIPARKIR_DB.insert("siparkir_vehicle_locations", { plate_number, region_code, zone_name, lat, lng, gps_source: "Manual Command Center" });
+  toast(`📡 Posisi GPS ${plate_number} tersimpan!`);
+  syncData();
+}
+
+async function addApiIntegration() {
+  const module_name = document.getElementById("api-mod").value.trim();
+  const category = document.getElementById("api-cat").value;
+  const endpoint_url = document.getElementById("api-url").value.trim() || "https://api.pemda.go.id/v1";
+  if (!module_name) return toast("Isi nama modul API!");
+  await SIPARKIR_DB.insert("siparkir_integrations", { module_name, category, endpoint_url, status: "ACTIVE" });
+  toast(`🔌 Integrasi Open API ${module_name} berhasil didaftarkan!`);
   syncData();
 }
 
