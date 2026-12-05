@@ -530,8 +530,11 @@
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('family')">
           <span>👨‍👩‍👧‍👦 Kendaraan &amp; Dompet Keluarga</span><span style="color:var(--muted);">›</span>
         </div>
-        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('hybrid_card')">
+        <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('hybrid_card')">
           <span>💳 Kartu Parkir Fisik Hybrid</span><span id="hc-status-lbl" style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
+        </div>
+        <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('gps_iot')">
+          <span>📡 Integrasi GPS Kendaraan (IoT)</span><span style="color:var(--indigo); font-weight:700; font-size:11px;">Atur ›</span>
         </div>
       </div>
 
@@ -1051,6 +1054,14 @@ function openProfMenu(key) {
       <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${userData ? userData.full_name : 'BUDI SANTOSO'}</span><strong style="color:${hybridCardActive?'#6cb28e':'#fa6e5a'};">${hybridCardActive?'AKTIF':'DIBLOKIR'}</strong></div>
     </div>
     <button class="pill-btn" style="width:100%;padding:12px;background:${hybridCardActive?'var(--coral)':'var(--mint)'};color:#fff;" onclick="toggleHybridCard()">${hybridCardActive?'🔒 Blokir Sementara (Kartu Hilang)':'🔓 Aktifkan Kembali Kartu'}</button>`;
+  } else if (key === "gps_iot") {
+    t.textContent = "📡 Integrasi GPS Kendaraan (IoT)"; s.textContent = "Tautkan GPS Tracker kendaraan Anda untuk pelacakan anti-curanmor 24 jam";
+    b.innerHTML = `<div class="qr-card" style="text-align:left;">
+      <label style="font-size:12px;font-weight:700;">Nomor IMEI / ID Perangkat GPS Tracker</label>
+      <input id="gps-imei" value="${userData?.gps_tracker_imei || ''}" placeholder="Contoh: GT06-864512049981" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 10px;">
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Lokasi terakhir kendaraan otomatis tersinkron ke Dashboard Admin Lahan &amp; Pemda (retensi aman 7 hari / auto-update saat pindah lokasi).</p>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="saveGpsTracker()">📡 Tautkan &amp; Sinkronkan GPS</button>
+    </div>`;
   } else if (key === "security") {
     t.textContent = "🔐 PIN & Keamanan Akun"; s.textContent = "Lindungi saldo token & transaksi Anda";
     b.innerHTML = `<div class="qr-card" style="text-align:left;">
@@ -1119,6 +1130,15 @@ async function toggleHybridCard() {
   await SIPARKIR_DB.addAudit("HYBRID_CARD", `Kartu Fisik Hybrid diubah ke ${hybridCardActive ? 'AKTIF' : 'DIBLOKIR'}`);
   toast(hybridCardActive ? "🔓 Kartu Fisik Hybrid diaktifkan kembali!" : "🔒 Kartu Fisik Hybrid berhasil diblokir sementara!");
   openProfMenu("hybrid_card");
+}
+
+async function saveGpsTracker() {
+  const imei = document.getElementById("gps-imei").value.trim() || "GT06-864512049981";
+  await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { gps_tracker_imei: imei });
+  await SIPARKIR_DB.addAudit("GPS_IOT_LINK", `User menautkan GPS Tracker IMEI: ${imei}`);
+  toast("📡 GPS Tracker " + imei + " berhasil ditautkan ke SI-PARKIR!");
+  syncData();
+  switchNav("profile");
 }
 
 async function saveSecurity() {

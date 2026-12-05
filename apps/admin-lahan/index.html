@@ -50,7 +50,8 @@
   <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM &amp; Pengaduan <span class="pill p-red" id="b-rep">0</span></button>
   <button class="nav-btn" id="nav-erp" onclick="openTab('erp')">📦 ERP &amp; Aset Perangkat</button>
   <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll Jukir</button>
-  <button class="nav-btn" id="nav-token" onclick="openTab('token')">🎟️ Manajemen Token &amp; Top-Up</button>
+  <button class="nav-btn" id="nav-token" onclick="openTab('token')">🛒 POS Top-Up &amp; Faktur</button>
+  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 Lokasi Terakhir (7 Hari)</button>
   <button class="nav-btn" id="nav-master" onclick="openTab('master')">🗂️ Master Data (Zona/Tarif)</button>
   <button class="nav-btn" id="nav-invoice" onclick="openTab('invoice')">🧾 Cetak Invoice &amp; Karcis</button>
   <div style="margin-top:auto; font-size:11px; color:#fde68a; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
@@ -139,15 +140,33 @@
     </div>
   </section>
 
-  <!-- 5. MANAJEMEN TOKEN -->
+  <!-- 5. POS TOP-UP TOKEN & CETAK FAKTUR -->
   <section id="pane-token" class="tab-pane">
-    <div class="card">
-      <h2>🎟️ Top-Up Token &amp; Distribusi Kuota Warga</h2>
+    <div class="card no-print">
+      <h2>🛒 POS Kasir Top-Up Token Parkir (Real-Time ke Super Admin)</h2>
       <div class="form-grid">
+        <select id="pos-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option></select>
         <input id="tk-uid" value="USR-001" placeholder="ID User (USR-001)">
-        <input id="tk-amt" type="number" value="10" placeholder="Jumlah Token">
+        <input id="tk-amt" type="number" value="10" min="1" placeholder="Jumlah Token">
+        <select id="pos-pay"><option>TUNAI</option><option>QRIS</option><option>DEBIT BPD</option></select>
       </div>
-      <button class="btn btn-green" onclick="adminTopUp()">⚡ Proses Top-Up Token ke Akun User</button>
+      <button class="btn btn-green" onclick="adminTopUp()">⚡ Proses POS Top-Up &amp; Cetak Faktur</button>
+    </div>
+    <div class="card" id="pos-receipt" style="display:none; border:2px dashed #059669;">
+      <h2>🧾 FAKTUR RESMI TOP-UP TOKEN PARKIR</h2>
+      <div id="pos-receipt-body" style="font-size:13px; line-height:1.6;"></div>
+      <button class="btn btn-amber no-print" style="margin-top:10px;" onclick="window.print()">🖨️ Cetak Faktur Top-Up</button>
+    </div>
+  </section>
+
+  <!-- 5B. PELACAKAN POSISI TERAKHIR KENDARAAN (RETENSI 7 HARI) -->
+  <section id="pane-gps" class="tab-pane">
+    <div class="card">
+      <h2>📡 Posisi Terakhir Kendaraan (Acuan Anti-Curanmor · Auto-Hapus 7 Hari)</h2>
+      <table>
+        <thead><tr><th>Plat Nomor</th><th>Wilayah (Nasional)</th><th>Zona Terakhir</th><th>Koordinat GPS</th><th>Sumber GPS</th><th>Update</th></tr></thead>
+        <tbody id="adm-gps-body"></tbody>
+      </table>
     </div>
   </section>
 
@@ -201,16 +220,17 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [users, sessions, zones, attendants, reports, assets, payroll] = await Promise.all([
+    const [users, sessions, zones, attendants, reports, assets, payroll, locs] = await Promise.all([
       SIPARKIR_DB.select("siparkir_users", "select=*"),
       SIPARKIR_DB.select("siparkir_sessions", "order=checkin_at.desc&limit=50"),
       SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_attendants", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
-      SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc")
+      SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
+      SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30")
     ]);
-    cache = { users, sessions, zones, attendants, reports, assets, payroll };
+    cache = { users, sessions, zones, attendants, reports, assets, payroll, locs };
     render();
   } catch (e) { console.error(e); }
 }
@@ -256,7 +276,11 @@ function render() {
   `).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada payroll yang dicairkan.</td></tr>`;
 
   document.getElementById("m-zones").innerHTML = zones.map(z => `
-    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4}</td><td><span class="pill p-green">${z.status}</span></td></tr>
+    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4} · Kuota: ${z.token_quota||500} Tkn</td><td><span class="pill p-green">${z.status}</span></td></tr>
+  `).join("");
+  const gpsBody = document.getElementById("adm-gps-body");
+  if (gpsBody) gpsBody.innerHTML = (cache.locs || []).map(l => `
+    <tr><td><strong>${l.plate_number}</strong></td><td>${l.region_code}</td><td>${l.zone_name}</td><td style="font-family:monospace;">${l.lat}, ${l.lng}</td><td>${l.gps_source}</td><td>${SIPARKIR_DB.formatTime(l.updated_at)}</td></tr>
   `).join("");
 
   document.getElementById("inv-date").textContent = new Date().toLocaleDateString("id-ID");
@@ -289,13 +313,22 @@ async function runPayroll(id, name, comm) {
 }
 
 async function adminTopUp() {
+  const zoneId = document.getElementById("pos-zone").value;
   const uid = document.getElementById("tk-uid").value.trim();
   const amt = parseInt(document.getElementById("tk-amt").value) || 10;
+  const pay = document.getElementById("pos-pay").value;
   const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${uid}`);
   if (!u) return toast("User tidak ditemukan!");
+  const inv = "POS-" + Math.floor(10000 + Math.random() * 90000);
+  const totalRp = amt * 2000;
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${uid}`, { token_balance: u.token_balance + amt });
-  await SIPARKIR_DB.addAudit("TOKEN_TOPUP", `Admin Top-Up +${amt} Token untuk ${u.full_name}`);
-  toast(`✅ Top-Up +${amt} Token berhasil untuk ${u.full_name}!`);
+  const [z] = await SIPARKIR_DB.select("siparkir_zones", `id=eq.${zoneId}`);
+  if (z) await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zoneId}`, { token_quota: Math.max(0, (z.token_quota || 500) - amt) });
+  await SIPARKIR_DB.insert("siparkir_token_pos", { invoice_no: inv, zone_id: zoneId, user_id: uid, user_name: u.full_name, token_qty: amt, total_rp: totalRp, payment_method: pay });
+  await SIPARKIR_DB.addAudit("POS_TOPUP", `Faktur ${inv}: Top-Up +${amt} Token (${SIPARKIR_DB.formatRp(totalRp)}) via ${pay} di ${zoneId}`);
+  document.getElementById("pos-receipt").style.display = "block";
+  document.getElementById("pos-receipt-body").innerHTML = `No. Faktur: <strong>${inv}</strong><br>Pelanggan: <strong>${u.full_name}</strong> (${u.plate_number})<br>Jumlah: <strong>+${amt} Token</strong> · Total: <strong>${SIPARKIR_DB.formatRp(totalRp)}</strong> (${pay})<br>Lahan: ${zoneId} · Tanggal: ${new Date().toLocaleString("id-ID")}`;
+  toast(`✅ POS Top-Up +${amt} Token berhasil! Faktur ${inv} siap cetak.`);
   syncData();
 }
 

@@ -53,6 +53,8 @@
   <button class="nav-btn" id="nav-curanmor" onclick="openTab('curanmor')">🚨 Watchlist Anti-Curanmor (DPK)</button>
   <button class="nav-btn" id="nav-news" onclick="openTab('news')">📰 Redaksi Berita Warga (AI)</button>
   <button class="nav-btn" id="nav-circular" onclick="openTab('circular')">♻️ Ekonomi Sirkular &amp; BAZNAS</button>
+  <button class="nav-btn" id="nav-treasury" onclick="openTab('treasury')">🏦 Token Treasury &amp; Kuota Lahan</button>
+  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 GPS Nasional (Retensi 7 Hari)</button>
   <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
   <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
   <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
@@ -159,6 +161,35 @@
     </div>
   </section>
 
+  <!-- 5D. ENTERPRISE TOKEN TREASURY & ALOKASI KUOTA LAHAN -->
+  <section id="pane-treasury" class="tab-pane">
+    <div class="card">
+      <h2>🏦 Alokasi Kuota Token per Lahan Parkir (Supply &amp; Demand Forecast)</h2>
+      <table>
+        <thead><tr><th>Zona</th><th>Wilayah</th><th>Sisa Kuota Token</th><th>Aksi Alokasi Pemda</th></tr></thead>
+        <tbody id="sa-quota"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>🛒 Log Transaksi POS Top-Up Real-Time dari Seluruh Lahan</h2>
+      <table>
+        <thead><tr><th>No. Faktur</th><th>Lahan</th><th>Pelanggan</th><th>Qty Token</th><th>Total</th><th>Metode</th></tr></thead>
+        <tbody id="sa-pos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI) -->
+  <section id="pane-gps" class="tab-pane">
+    <div class="card">
+      <h2>📡 Posisi Terakhir Kendaraan — Federasi Multi-Pemda Nasional (Retensi 7 Hari)</h2>
+      <table>
+        <thead><tr><th>Plat Nomor</th><th>Kode Daerah</th><th>Zona Terakhir</th><th>Koordinat</th><th>Sumber GPS</th></tr></thead>
+        <tbody id="sa-gps"></tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
@@ -238,6 +269,13 @@ async function syncData() {
     document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td>${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan (+${n.reward_tokens} Tkn)</button>`:'—'}</td></tr>`).join("");
     document.getElementById("sa-circ").innerHTML = circular.map(c=>`<tr><td>${SIPARKIR_DB.formatTime(c.created_at)}</td><td><span class="pill p-blue">${c.feature_type}</span></td><td>${c.description}</td><td>${c.token_delta}</td><td>+${c.poin_delta}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada aktivitas sirkular.</td></tr>`;
   } catch (e) { console.error(e); }
+}
+
+async function allocateQuota(zoneId, cur) {
+  await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zoneId}`, { token_quota: cur + 500 });
+  await SIPARKIR_DB.addAudit("TOKEN_ALLOCATION", `Super Admin mengalokasikan +500 Kuota Token ke ${zoneId}`);
+  toast(`🏦 +500 Kuota Token berhasil dialokasikan ke ${zoneId}!`);
+  syncData();
 }
 
 async function publishNews(id, authorId, reward, title) {
