@@ -54,6 +54,7 @@
   <button class="nav-btn" id="nav-news" onclick="openTab('news')">📰 Redaksi Berita Warga (AI)</button>
   <button class="nav-btn" id="nav-circular" onclick="openTab('circular')">♻️ Ekonomi Sirkular &amp; BAZNAS</button>
   <button class="nav-btn" id="nav-treasury" onclick="openTab('treasury')">🏦 Token Treasury &amp; Kuota Lahan</button>
+  <button class="nav-btn" id="nav-forecast" onclick="openTab('forecast')">🚀 Simulator APBD &amp; Riset Pemda</button>
   <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 GPS Nasional (Retensi 7 Hari)</button>
   <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
   <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
@@ -79,9 +80,13 @@
       <div class="kpi"><div class="lbl">Total Aset ERP Daerah</div><div class="val" id="e-ast">0</div></div>
       <div class="kpi"><div class="lbl">Indeks Zona Bersih Pungli</div><div class="val" style="color:#0f4c81;">98.5%</div></div>
     </div>
+    <div class="card">
+      <h2>📊 Rekap Volume Kendaraan per Lahan &amp; Analisa Ekonomi UMKM</h2>
+      <div id="sa-zone-recap" style="display:grid; gap:10px;"></div>
+    </div>
     <div class="card" style="border-left:4px solid #059669;">
-      <h2>🛰️ Early Warning Radar Kebocoran PAD &amp; Peringkat Kecamatan</h2>
-      <p style="font-size:12.5px; color:#475569;">Sistem otomatis memantau rasio okupansi vs transaksi, pelanggaran Geo-Fence, dan skor kepatuhan per kecamatan untuk evaluasi Kepala Daerah.</p>
+      <h2>🛰️ Early Warning Radar Kebocoran PAD &amp; Dampak Ekonomi Daerah</h2>
+      <p style="font-size:12.5px; color:#475569;">Sistem otomatis memantau rasio okupansi vs transaksi, pelanggaran Geo-Fence, dan skor kepatuhan per kecamatan. Estimasi Perputaran Ekonomi UMKM sekitar zona parkir: <strong id="sa-umkm-est">Rp 0</strong>.</p>
     </div>
   </section>
 
@@ -98,6 +103,34 @@
 
   <!-- 3. HRD & PAYROLL -->
   <section id="pane-hrd" class="tab-pane">
+    <div class="card">
+      <h2>➕ Registrasi Karyawan / Jukir Resmi Dishub (Real-Time ke Aplikasi Jukir)</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin-bottom:10px;">
+        <input id="hr-id" placeholder="ID Jukir (mis. JK-045)">
+        <input id="hr-name" placeholder="Nama Lengkap">
+        <select id="hr-zone"><option>Zona A — Alun-Alun Kota</option><option>Zona B — Pasar Utama</option><option>Zona C — RSUD Daerah</option></select>
+        <input id="hr-bank" placeholder="No. Rekening BPD">
+      </div>
+      <button class="btn btn-green" onclick="addAttendant()">➕ Daftarkan Jukir Resmi</button>
+    </div>
+    <div class="card">
+      <h2>🗓️ Manajemen Cuti, Ijin &amp; Sakit Pegawai / Jukir (Terintegrasi Real-Time)</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:10px;">
+        <input id="lv-name" value="Ahmad Yani" placeholder="Nama Pegawai">
+        <select id="lv-type"><option>CUTI</option><option>IJIN</option><option>SAKIT</option></select>
+        <input id="lv-date" type="date" value="2026-12-07">
+        <input id="lv-reason" placeholder="Alasan Cuti / Ijin">
+      </div>
+      <button class="btn btn-green" style="margin-bottom:12px;" onclick="submitLeave()">📝 Catat Pengajuan Cuti/Ijin</button>
+      <table>
+        <thead><tr><th>Nama</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Status &amp; Aksi</th></tr></thead>
+        <tbody id="sa-leaves"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>⏱️ Monitor Absensi Harian Jukir (Check-In &amp; Check-Out Real-Time)</h2>
+      <div id="sa-absen" style="font-size:12px; color:#334155;"></div>
+    </div>
     <div class="card">
       <h2>👷 Rekapitulasi HRD &amp; Payroll Jukir Resmi (BPJS Terintegrasi)</h2>
       <table>
@@ -179,6 +212,24 @@
     </div>
   </section>
 
+  <!-- 5D2. SIMULATOR APBD & RISET PEMDA (KEJUTAN ENTERPRISE) -->
+  <section id="pane-forecast" class="tab-pane">
+    <div class="card">
+      <h2>🚀 Simulator Proyeksi PAD APBD &amp; Dampak Ekonomi UMKM (Presentasi Kepala Daerah / DPRD)</h2>
+      <p style="font-size:12.5px; color:#475569; margin-bottom:14px;">Geser parameter di bawah untuk menyimulasikan potensi PAD tahunan &amp; perputaran ekonomi UMKM apabila SI-PARKIR diterapkan penuh di seluruh wilayah Pemda:</p>
+      <div style="display:grid; gap:12px; margin-bottom:16px;">
+        <div><label style="font-size:12px; font-weight:700;">Jumlah Titik Lahan Parkir Aktif: <span id="sim-z-val">50</span> Titik</label><input id="sim-zones" type="range" min="10" max="300" value="50" style="width:100%;" oninput="runSim()"></div>
+        <div><label style="font-size:12px; font-weight:700;">Rata-Rata Kendaraan / Lahan / Hari: <span id="sim-v-val">120</span> Kendaraan</label><input id="sim-veh" type="range" min="30" max="500" value="120" style="width:100%;" oninput="runSim()"></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="l">Proyeksi PAD RKUD / Tahun (60%)</div><div class="v" id="sim-pad" style="color:#059669;">Rp 0</div></div>
+        <div class="kpi"><div class="l">Kesejahteraan Jukir / Tahun (25%)</div><div class="v" id="sim-jukir" style="color:#2563eb;">Rp 0</div></div>
+        <div class="kpi"><div class="l">Dampak Ekonomi UMKM / Tahun</div><div class="v" id="sim-umkm" style="color:#d97706;">Rp 0</div></div>
+      </div>
+      <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Laporan Eksekutif Bappeda / DPRD</button>
+    </div>
+  </section>
+
   <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI) -->
   <section id="pane-gps" class="tab-pane">
     <div class="card">
@@ -239,7 +290,7 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
@@ -248,7 +299,11 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_integrations", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
       SIPARKIR_DB.select("siparkir_news", "order=created_at.desc&limit=20"),
-      SIPARKIR_DB.select("siparkir_circular_logs", "order=created_at.desc&limit=30")
+      SIPARKIR_DB.select("siparkir_circular_logs", "order=created_at.desc&limit=30"),
+      SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
+      SIPARKIR_DB.select("siparkir_token_pos", "order=created_at.desc&limit=25"),
+      SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30"),
+      SIPARKIR_DB.select("siparkir_hrd_leaves", "order=created_at.desc&limit=20")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
@@ -268,7 +323,58 @@ async function syncData() {
     document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
     document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td>${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan (+${n.reward_tokens} Tkn)</button>`:'—'}</td></tr>`).join("");
     document.getElementById("sa-circ").innerHTML = circular.map(c=>`<tr><td>${SIPARKIR_DB.formatTime(c.created_at)}</td><td><span class="pill p-blue">${c.feature_type}</span></td><td>${c.description}</td><td>${c.token_delta}</td><td>+${c.poin_delta}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada aktivitas sirkular.</td></tr>`;
+    document.getElementById("sa-quota").innerHTML = zones.map(z=>`<tr><td><strong>${z.zone_name}</strong></td><td>${z.district}</td><td><strong>${z.token_quota||500} Token</strong></td><td><button class="btn btn-green" onclick="allocateQuota('${z.id}',${z.token_quota||500})">+ Tambah 500 Token</button></td></tr>`).join("");
+    document.getElementById("sa-pos").innerHTML = posTx.map(p=>`<tr><td><strong>${p.invoice_no}</strong></td><td>${p.zone_id}</td><td>${p.user_name}</td><td>+${p.token_qty} Tkn</td><td>${SIPARKIR_DB.formatRp(p.total_rp)}</td><td><span class="pill p-blue">${p.payment_method}</span></td></tr>`).join("") || `<tr><td colspan="6" style="color:#64748b;">Belum ada transaksi POS.</td></tr>`;
+    document.getElementById("sa-gps").innerHTML = locs.map(l=>`<tr><td><strong>${l.plate_number}</strong></td><td>${l.region_code}</td><td>${l.zone_name}</td><td style="font-family:monospace;">${l.lat}, ${l.lng}</td><td>${l.gps_source}</td></tr>`).join("");
+    document.getElementById("sa-umkm-est").textContent = SIPARKIR_DB.formatRp(sessions.length * 35000);
+    document.getElementById("sa-zone-recap").innerHTML = zones.map(z => {
+      const cnt = sessions.filter(s => (s.zone_name || "").includes(z.zone_name.split("—")[0].trim())).length;
+      const pct = Math.min(100, Math.max(12, cnt * 15));
+      return `<div style="font-size:12.5px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>${z.zone_name}</strong><span>${cnt} Kendaraan · Kuota ${z.token_quota||500} Tkn</span></div><div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#1e3a8a;"></div></div></div>`;
+    }).join("");
+    document.getElementById("sa-leaves").innerHTML = leaves.map(lv => `<tr><td><strong>${lv.attendant_name}</strong></td><td><span class="pill p-blue">${lv.leave_type}</span></td><td>${lv.leave_date}</td><td>${lv.reason}</td><td>${lv.status==='PENDING'?`<button class="btn btn-green" onclick="approveLeave('${lv.id}','DISETUJUI')">✅ Setujui</button> <button class="btn btn-red" onclick="approveLeave('${lv.id}','DITOLAK')">❌ Tolak</button>`:`<span class="pill ${lv.status==='DISETUJUI'?'p-green':'p-red'}">${lv.status}</span>`}</td></tr>`).join("");
+    const absenLogs = logs.filter(l => (l.action_type||"").includes("ABSEN"));
+    document.getElementById("sa-absen").innerHTML = absenLogs.length ? absenLogs.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : "Belum ada log absensi jukir hari ini.";
+    runSim();
   } catch (e) { console.error(e); }
+}
+
+function runSim() {
+  const z = parseInt(document.getElementById("sim-zones").value) || 50;
+  const v = parseInt(document.getElementById("sim-veh").value) || 120;
+  document.getElementById("sim-z-val").textContent = z;
+  document.getElementById("sim-v-val").textContent = v;
+  const grossYear = z * v * 2500 * 365;
+  document.getElementById("sim-pad").textContent = SIPARKIR_DB.formatRp(Math.round(grossYear * 0.60));
+  document.getElementById("sim-jukir").textContent = SIPARKIR_DB.formatRp(Math.round(grossYear * 0.25));
+  document.getElementById("sim-umkm").textContent = SIPARKIR_DB.formatRp(Math.round(z * v * 25000 * 365));
+}
+
+async function addAttendant() {
+  const id = document.getElementById("hr-id").value.trim() || ("JK-" + Math.floor(100 + Math.random()*899));
+  const name = document.getElementById("hr-name").value.trim() || "Petugas Baru";
+  const zone = document.getElementById("hr-zone").value;
+  await SIPARKIR_DB.insert("siparkir_attendants", { id, full_name: name, zone_name: zone, in_geofence: true, commission_rp: 0 });
+  await SIPARKIR_DB.addAudit("HRD_NEW_STAFF", `Super Admin mendaftarkan Jukir ${name} (${id}) di ${zone}`);
+  toast(`✅ Jukir ${name} (${id}) terdaftar resmi!`);
+  syncData();
+}
+
+async function submitLeave() {
+  const name = document.getElementById("lv-name").value.trim() || "Ahmad Yani";
+  const type = document.getElementById("lv-type").value;
+  const date = document.getElementById("lv-date").value;
+  const reason = document.getElementById("lv-reason").value.trim() || "Keperluan pribadi";
+  await SIPARKIR_DB.insert("siparkir_hrd_leaves", { attendant_id: "JK-042", attendant_name: name, leave_type: type, leave_date: date, reason, status: "PENDING" });
+  toast("📝 Pengajuan cuti/ijin berhasil dicatat!");
+  syncData();
+}
+
+async function approveLeave(id, st) {
+  await SIPARKIR_DB.update("siparkir_hrd_leaves", `id=eq.${id}`, { status: st });
+  await SIPARKIR_DB.addAudit("HRD_LEAVE_" + st, `Super Admin mengubah status cuti/ijin menjadi ${st}`);
+  toast(`✅ Status pengajuan diperbarui: ${st}`);
+  syncData();
 }
 
 async function allocateQuota(zoneId, cur) {
