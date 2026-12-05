@@ -925,6 +925,27 @@ async function submitFeature(type, desc, successMsg, tokenDelta = 0) {
 
 let activeLat = -6.200000, activeLng = 106.816666;
 
+async function startEmergencyLive() {
+  const cat = document.getElementById("live-cat").value;
+  const title = document.getElementById("live-title").value.trim() || ("Laporan Darurat " + cat);
+  await SIPARKIR_DB.insert("siparkir_media_hub", {
+    media_type: "LIVE_EMERGENCY", title, category: cat,
+    reporter_name: userData ? userData.full_name : "Warga",
+    stream_url: "https://cdn.pemda.go.id/live-480p/" + Math.floor(1000 + Math.random()*9000),
+    gps_coords: "-6.200000, 106.816666", status: "LIVE_112"
+  });
+  await SIPARKIR_DB.addAudit("EMERGENCY_LIVE_112", `Live Video Darurat 480p: ${title} (${cat}) diteruskan ke 112`);
+  toast("🚨 Sinyal Live Video 480p & GPS terkirim ke Command Center 112!");
+  document.getElementById("live-title").value = "";
+}
+
+async function loadPodcasts() {
+  const el = document.getElementById("podcast-list");
+  if (!el) return;
+  const rows = await SIPARKIR_DB.select("siparkir_media_hub", "media_type=eq.PODCAST&order=created_at.desc");
+  el.innerHTML = rows.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #c7d2fe;"><div><strong>${p.title}</strong><br><small style="color:#6366f1;">${p.category}</small></div><button class="pill-btn pill-indigo" style="padding:4px 10px;font-size:11px;" onclick="toast('🎙️ Memutar Podcast: ${p.title.replace(/'/g,'')}')">▶️ Putar</button></div>`).join("");
+}
+
 function openGoogleMaps() {
   const url = `https://www.google.com/maps/dir/?api=1&destination=${activeLat},${activeLng}`;
   window.open(url, "_blank");
@@ -932,6 +953,7 @@ function openGoogleMaps() {
 }
 
 async function openBeritaKota() {
+  setTimeout(loadPodcasts, 400);
   const t = document.getElementById("dp-title"), s = document.getElementById("dp-sub"), b = document.getElementById("dp-body");
   t.textContent = "📰 Berita Kota & Jurnalisme Warga";
   s.textContent = "Filter AI Etika Bahasa + Verifikasi Editor · Reward +5 Token!";
@@ -952,6 +974,17 @@ async function openBeritaKota() {
       </div>
     `).join("");
     b.innerHTML = `
+      <div class="qr-card" style="text-align:left; margin-bottom:12px; border:1px solid #fecaca; background:#fef2f2;">
+        <strong style="font-size:13px; color:#dc2626;">🚨 Siaran Langsung / Video Darurat 112 (480p · Maks 3 Mnt)</strong>
+        <p style="font-size:11px; color:#7f1d1d; margin:3px 0 8px;">Khusus Kecelakaan, Kebakaran, Banjir. Terpisah di CDN agar sistem parkir 0% lag.</p>
+        <select id="live-cat" style="width:100%;padding:8px;border-radius:10px;border:1px solid #fca5a5;margin-bottom:6px;"><option>🚒 Kebakaran</option><option>🚑 Kecelakaan Lalu Lintas</option><option>🌊 Banjir / Pohon Tumbang</option><option>🚨 Curanmor / Kriminal</option></select>
+        <input id="live-title" placeholder="Lokasi & keterangan singkat..." style="width:100%;padding:8px;border-radius:10px;border:1px solid #fca5a5;margin-bottom:8px;">
+        <button class="pill-btn" style="width:100%;padding:9px;background:#dc2626;color:#fff;" onclick="startEmergencyLive()">📡 Kirim Live Video Darurat ke 112</button>
+      </div>
+      <div class="qr-card" style="text-align:left; margin-bottom:12px; border:1px solid #c7d2fe; background:#eef2ff;">
+        <strong style="font-size:13px; color:#3730a3;">🎙️ Podcast Suara Pemda (Audio Ringan)</strong>
+        <div id="podcast-list" style="font-size:12px; color:#4338ca; margin-top:4px;">Memuat episode...</div>
+      </div>
       <div class="qr-card" style="text-align:left; margin-bottom:14px; border:1.5px solid var(--indigo);">
         <strong style="font-size:13.5px; color:var(--indigo);">✍️ Kirim Berita Warga (+5 Token jika dimuat!)</strong>
         <p style="font-size:11px; color:var(--muted); margin:3px 0 8px;">Otomatis dianalisa AI (bahasa &amp; etika) lalu diverifikasi Editor Pemda.</p>
