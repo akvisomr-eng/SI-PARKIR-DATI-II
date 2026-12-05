@@ -939,11 +939,36 @@ async function startEmergencyLive() {
   document.getElementById("live-title").value = "";
 }
 
+const PODCAST_SCRIPTS = {
+  "Eps. 01": "Selamat datang di Podcast Suara Kota bersama Diskominfo dan Dinas Perhubungan! Hari ini kita membahas SI-PARKIR DATI II: sistem token parkir digital dan kartu fisik yang membuat parkir kita seratus persen bebas pungli. Enam puluh persen retribusi langsung masuk ke Kas Daerah untuk membangun jalan dan fasilitas publik, sementara dua puluh lima persen langsung menyejahterakan juru parkir resmi beserta BPJS Ketenagakerjaan. Mari gunakan SI-PARKIR demi kota yang transparan!",
+  "Eps. 02": "Halo warga hebat! Selamat datang di Podcast Suara Kota Episode Dua bersama Dinas Koperasi dan Dinas Lingkungan Hidup. Tahukah Anda, setiap kali Anda parkir resmi atau menyetor sampah terpilah di Bank Sampah DLH, Anda mendapatkan Token Parkir gratis dan Poin Kota? Poin ini bisa langsung ditukar dengan Voucher belanja UMKM lokal dan kuliner khas daerah kita. Parkir tertib, lingkungan bersih, ekonomi warga makin tumbuh!"
+};
+
+function playPodcast(title) {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const key = title.includes("Eps. 02") ? "Eps. 02" : "Eps. 01";
+    const text = PODCAST_SCRIPTS[key] || ("Anda sedang mendengarkan Podcast Suara Pemda: " + title);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "id-ID";
+    u.rate = 0.98;
+    window.speechSynthesis.speak(u);
+    toast("🎙️ Memutar Audio Podcast: " + title);
+  } else {
+    toast("🎙️ Memutar Podcast: " + title);
+  }
+}
+
+function stopPodcast() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  toast("⏹️ Podcast dihentikan.");
+}
+
 async function loadPodcasts() {
   const el = document.getElementById("podcast-list");
   if (!el) return;
   const rows = await SIPARKIR_DB.select("siparkir_media_hub", "media_type=eq.PODCAST&order=created_at.desc");
-  el.innerHTML = rows.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #c7d2fe;"><div><strong>${p.title}</strong><br><small style="color:#6366f1;">${p.category}</small></div><button class="pill-btn pill-indigo" style="padding:4px 10px;font-size:11px;" onclick="toast('🎙️ Memutar Podcast: ${p.title.replace(/'/g,'')}')">▶️ Putar</button></div>`).join("");
+  el.innerHTML = rows.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #c7d2fe;"><div><strong>${p.title}</strong><br><small style="color:#6366f1;">${p.category}</small></div><div style="display:flex;gap:4px;"><button class="pill-btn pill-indigo" style="padding:5px 10px;font-size:11px;" onclick="playPodcast('${p.title.replace(/'/g,'')}')">▶️ Putar</button><button class="pill-btn pill-white" style="padding:5px 8px;font-size:11px;" onclick="stopPodcast()">⏹️</button></div></div>`).join("");
 }
 
 function openGoogleMaps() {
