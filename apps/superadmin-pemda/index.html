@@ -160,7 +160,7 @@
       </table>
     </div>
     <div class="card">
-      <h2>⏱ Monitor Absensi Harian Jukir (Check-In &amp; Check-Out Real-Time)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Monitor Absensi Jukir via Sidik Jari (Real-Time)</h2>
       <div id="sa-absen" style="font-size:12px; color:#334155;"></div>
     </div>
     <div class="card">
@@ -442,7 +442,7 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms, users, reports, mediaHub] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms, users, reports, mediaHub, attendance] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
@@ -459,7 +459,8 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_cms_config", "order=updated_at.desc"),
       SIPARKIR_DB.select("siparkir_users", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc&limit=20"),
-      SIPARKIR_DB.select("siparkir_media_hub", "order=created_at.desc&limit=20")
+      SIPARKIR_DB.select("siparkir_media_hub", "order=created_at.desc&limit=20"),
+      SIPARKIR_DB.select("siparkir_attendance", "order=work_date.desc,created_at.desc&limit=30")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
 
@@ -493,7 +494,9 @@ async function syncData() {
     }).join("");
     document.getElementById("sa-leaves").innerHTML = leaves.map(lv => `<tr><td><strong>${lv.attendant_name}</strong></td><td><span class="pill p-blue">${lv.leave_type}</span></td><td>${lv.leave_date}</td><td>${lv.reason}</td><td>${lv.status==='PENDING'?`<button class="btn btn-green" onclick="approveLeave('${lv.id}','DISETUJUI')">• Setujui</button> <button class="btn btn-red" onclick="approveLeave('${lv.id}','DITOLAK')">❌ Tolak</button>`:`<span class="pill ${lv.status==='DISETUJUI'?'p-green':'p-red'}">${lv.status}</span>`}</td></tr>`).join("");
     const absenLogs = logs.filter(l => (l.action_type||"").includes("ABSEN"));
-    document.getElementById("sa-absen").innerHTML = absenLogs.length ? absenLogs.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : "Belum ada log absensi jukir hari ini.";
+    const todayId = new Date().toISOString().slice(0, 10);
+    const absenToday = (attendance || []).filter(a => a.work_date === todayId);
+    document.getElementById("sa-absen").innerHTML = (absenToday.length ? absenToday.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;"><strong>${a.attendant_name || a.attendant_id}</strong> · Masuk ${a.check_in || '-'} · Pulang ${a.check_out || '-'} · <span class="pill ${a.status==='HADIR'?'p-green':'p-amber'}">${a.status}</span> <span style="font-size:10.5px;color:#64748b;">${a.note || ''}</span></div>`).join("") : "") + (absenLogs.length ? '<div style="font-size:10.5px;color:#64748b;margin-top:6px;">Log audit absensi:</div>' + absenLogs.slice(0,5).map(a=>`<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:11.5px;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : (absenToday.length ? "" : "Belum ada absensi jukir hari ini."));
     document.getElementById("sa-cms").innerHTML = cms.map(c=>`<tr><td><span class="pill p-blue">${c.target_app}</span></td><td><strong>${c.section_key}</strong></td><td><strong>${c.title}</strong><br><small style="color:#64748b;">${c.content}</small></td><td><span class="pill ${c.is_active?'p-green':'p-red'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></td><td><button class="btn" onclick="toggleCms('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join("");
     runSim();
   } catch (e) { console.error(e); }

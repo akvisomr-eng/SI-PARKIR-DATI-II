@@ -30,6 +30,7 @@ window.SIPARKIR_DB = (function () {
     select: (table, query = "") => req(`${table}?${query}`),
     insert: (table, payload) => req(table, { method: "POST", body: JSON.stringify(payload) }),
     update: (table, matchQuery, payload) => req(`${table}?${matchQuery}`, { method: "PATCH", body: JSON.stringify(payload) }),
+    del: (table, matchQuery) => req(`${table}?${matchQuery}`, { method: "DELETE" }),
     addAudit: async (action_type, message) => {
       const tx_hash = Math.random().toString(16).slice(2, 10);
       return req("siparkir_audit_logs", {

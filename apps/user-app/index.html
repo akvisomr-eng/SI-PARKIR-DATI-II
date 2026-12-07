@@ -328,6 +328,11 @@
 
 </style>
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
+
+  @page { size: 58mm auto; margin: 2mm; }
+  #user-slip { display:none; font-family: monospace; color:#000; background:#fff; padding:8px; font-size:10px; line-height:1.5; }
+  #user-slip.a4 { font-family: Georgia, serif; font-size:11pt; padding:0; }
+  @media print { body { background:#fff !important; } .phone, #toast { display:none !important; } #user-slip { display:block !important; } }
 </head>
 <body>
 <div class="phone">
@@ -445,6 +450,12 @@
       <div class="greeting" style="padding-top:2px;">
         <h1>Reservasi Saya</h1>
         <p>Pemesanan slot parkir (maks. 15 menit sebelum tiba)</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;background:#eef4f6;border-radius:99px;padding:4px 6px;margin-bottom:10px;">
+        <span style="font-size:10px;font-weight:800;color:#0E5F6B;text-transform:uppercase;">Cetak Bukti:</span>
+        <button class="sub-tab" id="usz-edc" onclick="setUserPrintSize('edc')" style="border:1px solid #0E5F6B;background:#fff;color:#0E5F6B;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">EDC</button>
+        <button class="sub-tab active" id="usz-thermal" onclick="setUserPrintSize('thermal')" style="border:1px solid #0E5F6B;background:#0E5F6B;color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">Thermal 58mm</button>
+        <button class="sub-tab" id="usz-a4" onclick="setUserPrintSize('a4')" style="border:1px solid #0E5F6B;background:#fff;color:#0E5F6B;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">A4</button>
       </div>
       <div id="reservasi-list"><div class="qr-card" style="text-align:center;color:var(--muted);">Memuat reservasi...</div></div>
       <button class="pill-btn pill-indigo" style="width:100%; padding:12px;" onclick="switchNav('home')">+ Pesan Zona Parkir Baru</button>
@@ -745,6 +756,7 @@
   <img id="lb-img" src="" alt="Full View">
   <div style="color:#cbd5e1; font-size:12px; margin-top:12px;">Ketuk di mana saja untuk menutup (Zoom Out)</div>
 </div>
+<div id="user-slip"></div>
 <div id="toast"></div>
 
 <script src="../supabase-client.js"></script>
@@ -911,6 +923,45 @@ async function confirmBooking() {
   syncData();
 }
 
+
+/* ===== Cetak Bukti Reservasi: EDC 58×90 / Thermal 58mm / A4 ===== */
+const USZ_PAGE = { edc: 'size:58mm 90mm; margin:2mm;', thermal: 'size:58mm auto; margin:2mm;', a4: 'size:A4; margin:14mm;' };
+function setUserPrintSize(sz) {
+  localStorage.setItem('user_print_size', sz);
+  let st = document.getElementById('user-print-style');
+  if (!st) { st = document.createElement('style'); st.id = 'user-print-style'; document.head.appendChild(st); }
+  st.textContent = '@page { ' + USZ_PAGE[sz] + ' }';
+  ['edc', 'thermal', 'a4'].forEach(k => {
+    const b = document.getElementById('usz-' + k); if (!b) return;
+    b.style.background = k === sz ? '#0E5F6B' : '#fff'; b.style.color = k === sz ? '#fff' : '#0E5F6B';
+  });
+  toast('Ukuran kertas: ' + (sz === 'a4' ? 'A4' : (sz === 'edc' ? 'EDC 58×90mm' : 'Thermal 58mm')));
+}
+window._bookingsCache = [];
+async function printBuktiReservasi(id) {
+  const rows = await SIPARKIR_DB.select('siparkir_bookings', `id=eq.${id}`);
+  const r = rows[0]; if (!r) return toast('Data reservasi tidak ditemukan.');
+  const FAC = { DEKAT_PINTU: 'Dekat pintu/lift', TITIP_KUNCI: 'Titip kunci', BANTUAN_LANSIA: 'Bantuan lansia', PRIORITAS_EV: 'Prioritas EV' };
+  const fac = Array.isArray(r.facilities) ? r.facilities.map(f => FAC[f] || f).join(', ') : '-';
+  const sz = localStorage.getItem('user_print_size') || 'thermal';
+  const slip = document.getElementById('user-slip');
+  slip.classList.toggle('a4', sz === 'a4');
+  const isi = `
+  <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;"><strong>SI-PARKIR DATI II</strong><br>BUKTI RESERVASI LAHAN<br><small>Tunjukkan ke petugas Jukir saat tiba</small></div>
+  Kode&nbsp;&nbsp;: <strong>${r.booking_code || '-'}</strong><br>
+  Nama&nbsp;&nbsp;: ${userData ? userData.full_name : '-'}<br>
+  Plat&nbsp;&nbsp;&nbsp;: <strong>${r.vehicle_plate || '-'}</strong> (${r.vehicle_type || '-'})<br>
+  Zona&nbsp;&nbsp;: ${r.zone_name}<br>
+  Jadwal: ${r.slot_date || '-'} ${(r.slot_time || '').slice(0,5)} · ${r.duration_min || 60} mnt<br>
+  Fasilitas: <strong>${fac}</strong><br>
+  Status: ${r.status} · Berlaku 15 menit sejak pemesanan<br>
+  <div style="text-align:center;border-top:1px dashed #000;margin-top:6px;padding-top:4px;font-size:9px;">DISHUB DATI II · TANPA RESERVASI = PARKIR REGULER</div>`;
+  slip.innerHTML = sz === 'a4'
+    ? `<div style="text-align:center;letter-spacing:3px;font-size:8pt;">PEMERINTAH KABUPATEN DATI II</div><div style="text-align:center;font-size:13pt;font-weight:bold;">DINAS PERHUBUNGAN</div><div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px;">SI-PARKIR — BUKTI RESERVASI LAHAN PARKIR</div><div style="line-height:2;">${isi}</div><div style="margin-top:36px;text-align:right;">Dati II, ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}<br><br><br><br><strong>( Pemohon )</strong></div>`
+    : isi;
+  window.print();
+}
+
 async function loadReservasi() {
   const el = document.getElementById('reservasi-list');
   if (!el) return;
@@ -928,7 +979,8 @@ async function loadReservasi() {
         ${fac ? `<div style="font-size:10.5px;color:#12836F;margin-top:3px;">Fasilitas: ${fac}</div>` : ''}</div>
         <span class="pill ${r.status === 'BOOKED_15M' ? 'p-amber' : r.status === 'CANCELLED' || r.status === 'NO_SHOW' || r.status === 'EXPIRED' ? 'p-red' : 'p-green'}">${r.status === 'BOOKED_15M' ? 'AKTIF' : r.status}</span>
       </div>
-      ${r.status === 'BOOKED_15M' ? `<button class="pill-btn pill-white" style="width:100%;margin-top:9px;padding:9px;color:#b91c1c;font-size:11.5px;" onclick="cancelReservasi('${r.id}')">Batalkan Reservasi (Refund 1 Token)</button>` : ''}
+      <button class="pill-btn pill-white" style="width:100%;margin-top:9px;padding:9px;font-size:11.5px;" onclick='printBuktiReservasi(${JSON.stringify(r.id)})'>🖨️ Cetak Bukti Reservasi</button>
+      ${r.status === 'BOOKED_15M' ? `<button class="pill-btn pill-white" style="width:100%;margin-top:6px;padding:9px;color:#b91c1c;font-size:11.5px;" onclick="cancelReservasi('${r.id}')">Batalkan Reservasi (Refund 1 Token)</button>` : ''}
     </div>`; }).join('');
 }
 async function cancelReservasi(id) {

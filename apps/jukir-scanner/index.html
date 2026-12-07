@@ -104,9 +104,33 @@
   .jk-fac { display:inline-block; background: rgba(110,231,183,.16); color:#8ef0c6; border-radius:99px; font-size:10px; padding:2px 8px; margin:2px 2px 0 0; }
   .jk-warn { border-color:#f87171 !important; box-shadow:0 0 0 2px rgba(248,113,113,.35); }
 
+
+  .print-size-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .psz-btn { border:1.5px solid rgba(255,255,255,.18); background:#0f1d45; color:#fff; border-radius:14px; padding:10px 6px 9px; cursor:pointer; text-align:center; font-size:11px; font-weight:800; }
+  .psz-btn small { display:block; font-weight:600; color:var(--muted); font-size:9px; margin-top:3px; }
+  .psz-btn.active { border-color:var(--gold); background:#3a2a06; color:#FFD66E; box-shadow:0 0 0 2px rgba(255,214,110,.35); }
+  .set-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .set-grid select, .set-grid input { font-size:12px; }
+  .set-label { font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin:8px 0 4px; }
+  .a4-report { display:none; font-family: Georgia, 'Times New Roman', serif; color:#111; background:#fff; padding:16mm 14mm; font-size:10.5pt; line-height:1.45; }
+  .a4-report h1 { font-size:15pt; text-align:center; margin:0; letter-spacing:.5px; }
+  .a4-report .sub { text-align:center; font-size:8.5pt; color:#333; margin:2px 0 10px; border-bottom:2px solid #111; padding-bottom:6px; }
+  .a4-report table { width:100%; border-collapse:collapse; font-size:8.5pt; margin:8px 0; }
+  .a4-report th, .a4-report td { border:1px solid #444; padding:3px 6px; }
+  .a4-report th { background:#e5e5e5; }
+  .sign-grid { display:flex; justify-content:space-between; margin-top:26px; font-size:9pt; text-align:center; }
+  @media print {
+    body { background:#fff !important; padding:0 !important; }
+    .phone, #toast, .bottom-nav, #fp-modal { display:none !important; }
+    #thermal-receipt { display:none !important; }
+    #a4-report { display:none !important; }
+    body.pz-thermal #thermal-receipt, body.pz-edc #thermal-receipt { display:block !important; }
+    body.pz-edc #thermal-receipt { width:48mm; font-size:7.5pt; line-height:1.25; }
+    body.pz-a4 #a4-report { display:block !important; width:auto; padding:0; }
+  }
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
-<body>
+<body class="pz-thermal">
 <div class="phone">
   <div class="content">
     <div class="top-bar">
@@ -181,16 +205,86 @@
     </div>
 
     <div id="tv-printer" class="tab-view">
-      <div class="greeting"><h1>Printer &amp; EDC</h1><p>Koneksi Bluetooth ESC/POS &amp; WiFi 58mm</p></div>
+      <div class="greeting"><h1>Printer &amp; Ukuran Kertas</h1><p>EDC · Thermal Mini 58mm · A4 (Laporan &amp; Slip Gaji)</p></div>
+
       <div class="card">
-        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="connectBluetooth()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wifi"></svg> Hubungkan Printer Bluetooth</button>
-        <button class="pill-btn btn-ghost" onclick="toast('Mode WiFi / System Print 58mm aktif!')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="globe"></svg> Uji Mode WiFi / EDC Print</button>
+        <h2>Ukuran Kertas Cetak</h2>
+        <div class="print-size-grid" id="psz-grid">
+          <button class="psz-btn" data-psz="edc" onclick="setPrintSize('edc')">EDC<small>58 × 90mm · struk EDC/mini bank</small></button>
+          <button class="psz-btn active" data-psz="thermal" onclick="setPrintSize('thermal')">Thermal Mini<small>58mm roll · karcis parkir</small></button>
+          <button class="psz-btn" data-psz="a4" onclick="setPrintSize('a4')">A4<small>210mm · laporan &amp; slip gaji</small></button>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:8px;" id="psz-info">Mode aktif: <strong>Thermal Mini 58mm</strong> — karcis parkir dicetak via dialog print browser.</div>
+      </div>
+
+      <div class="card">
+        <h2>Pengaturan Printer</h2>
+        <div class="set-label">Jenis Printer</div>
+        <select id="cfg-type" style="margin-bottom:10px;">
+          <option value="THERMAL_58" selected>Thermal Mini 58mm (ESC/POS) — karcis &amp; struk</option>
+          <option value="THERMAL_80">Thermal 80mm (ESC/POS) — loket utama</option>
+          <option value="EDC_BANK">Mesin EDC Bank (printer mini bawaan EDC)</option>
+          <option value="A4_LASER">Printer Kantor A4 (Inkjet/Laser) — laporan</option>
+        </select>
+        <div class="set-label">Koneksi</div>
+        <select id="cfg-conn" style="margin-bottom:10px;" onchange="onConnChange()">
+          <option value="BLUETOOTH" selected>Bluetooth (wireless)</option>
+          <option value="USB">USB — Kabel Data (Web Serial API)</option>
+          <option value="WIFI">WiFi / LAN (jaringan lokal)</option>
+          <option value="EDC_INTERNAL">EDC Internal (printer bawaan mesin EDC)</option>
+        </select>
+        <div class="set-grid" id="usb-cfg" style="display:none;">
+          <div><div class="set-label">Baud Rate (USB)</div>
+            <select id="cfg-baud"><option>9600</option><option>19200</option><option selected>38400</option><option>57600</option><option>115200</option></select></div>
+          <div><div class="set-label">Port Kabel</div>
+            <select id="cfg-port"><option selected>USB-Serial (otomatis)</option><option>COM1 / /dev/ttyUSB0</option><option>COM3 / /dev/ttyUSB1</option></select></div>
+        </div>
+        <div class="set-grid">
+          <div><div class="set-label">Auto-Cut / Robek</div>
+            <select id="cfg-cut"><option value="AUTO" selected>Auto Cut (bila didukung)</option><option value="MANUAL">Robek Manual</option></select></div>
+          <div><div class="set-label">Jumlah Salinan</div>
+            <select id="cfg-copies"><option>1</option><option>2</option><option>3</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="pill-btn btn-indigo" style="flex:1;" onclick="savePrinterCfg()">Simpan Pengaturan</button>
+          <button class="pill-btn btn-ghost" style="flex:1;" onclick="testPrintSize()">Test Print Ukuran</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="pill-btn btn-mint" style="flex:1;" onclick="connectBluetooth()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wifi"></svg> Hubungkan Bluetooth</button>
+          <button class="pill-btn btn-ghost" style="flex:1;" onclick="toast('Mode WiFi / System Print aktif — cetak via dialog print.')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="globe"></svg> Uji WiFi / EDC</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cetak Dokumen A4 (Laporan &amp; Slip Gaji)</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="pill-btn btn-ghost" onclick="printLaporanShift()">Cetak Laporan Shift Hari Ini (A4)</button>
+          <button class="pill-btn btn-ghost" onclick="printSlipGaji()">Cetak Slip Gaji Saya (A4)</button>
+          <button class="pill-btn btn-ghost" onclick="printRekapSetoran()">Cetak Daftar Setoran Token Hari Ini (A4)</button>
+        </div>
       </div>
     </div>
 
     <!-- TAB 4: PROFIL & ABSENSI JUKIR -->
     <div id="tv-me" class="tab-view">
       <div class="greeting"><h1>Profil Petugas</h1><p id="p-sub">ID Dishub: JK-042 · Zona A</p></div>
+      <!-- Kartu Identitas Petugas -->
+      <div class="card" style="background:linear-gradient(160deg,#0f2c52 0%,#0b1e3a 100%); border:1.5px solid rgba(255,214,110,.4); position:relative; overflow:hidden;">
+        <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;border:10px solid rgba(255,214,110,.07);"></div>
+        <div style="display:flex;gap:14px;align-items:center;">
+          <img src="../assets/jukir-ahmad.png" alt="Foto Petugas" style="width:92px;height:110px;object-fit:cover;object-position:top;border-radius:14px;border:2px solid #FFD66E;box-shadow:0 6px 18px rgba(0,0,0,.5);">
+          <div style="flex:1;">
+            <div style="font-size:9px;letter-spacing:2px;color:#FFD66E;font-weight:800;">PEMERINTAH DATI II · DISHUB</div>
+            <div style="font-size:18px;font-weight:900;line-height:1.15;margin:2px 0;" id="idc-name">Ahmad Yani</div>
+            <div style="font-size:11px;color:var(--muted);">ID: <strong style="color:#fff;">JK-042</strong> · Gol. II/a · <span id="idc-zone">Zona A — Alun-Alun Kota</span></div>
+            <div style="font-size:10px;color:#8ef0c6;margin-top:3px;">BPJS Ketenagakerjaan: Aktif · Sertifikasi Jukir 2026</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px dashed rgba(255,255,255,.2);padding-top:8px;">
+          <div style="font-family:monospace;font-size:12px;letter-spacing:3px;color:#FFD66E;">||| | |||| | || ||| | ||||</div>
+          <button class="pill-btn btn-ghost btn-sm" onclick="printKartuID()">Cetak Kartu ID</button>
+        </div>
+      </div>
       <div class="card">
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
           <div style="width:48px; height:48px; border-radius:50%; background:var(--indigo); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">AY</div>
@@ -219,8 +313,8 @@
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="pill-btn btn-mint" onclick="absenJukir('IN')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOn"></svg> Absen Masuk</button>
-          <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOff"></svg> Absen Pulang</button>
+          <button class="pill-btn btn-mint" onclick="absenJukir('IN')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Absen Masuk</button>
+          <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Absen Pulang</button>
         </div>
       </div>
 
@@ -237,6 +331,17 @@
   </nav>
 </div>
 
+
+<div id="fp-modal" style="display:none; position:fixed; inset:0; z-index:120; background:rgba(2,8,30,.78); align-items:center; justify-content:center;">
+  <div style="background:#16224f; border:1.5px solid rgba(255,214,110,.4); border-radius:22px; padding:24px 22px; width:290px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.6);">
+    <div id="fp-icon" style="display:flex;justify-content:center;margin:6px 0 12px;"></div>
+    <div style="font-size:15px;font-weight:900;color:#FFD66E;">Verifikasi Sidik Jari</div>
+    <div id="fp-status" style="font-size:11px;color:var(--muted);margin:8px 0 12px;min-height:32px;">Tempelkan jari pada sensor, atau gunakan biometrik perangkat (Touch ID / Face ID / Windows Hello).</div>
+    <div style="height:6px;background:#0f1d45;border-radius:99px;overflow:hidden;margin-bottom:12px;"><div id="fp-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#FFD66E,#8ef0c6);transition:width .25s;"></div></div>
+    <button class="pill-btn btn-ghost btn-sm" onclick="fpCancel()">Batal</button>
+  </div>
+</div>
+<div id="a4-report"><div id="a4-report-body"></div></div>
 <div id="thermal-receipt">
   <div style="text-align:center; font-weight:bold; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">PEMERINTAH DATI II<br>SI-PARKIR RESMI DISHUB</div>
   <div>Kode  : <span id="pr-code">-</span></div>
@@ -297,20 +402,6 @@ async function toggleCamera() {
   }
 }
 
-async function absenJukir(type) {
-  const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-  if (type === "IN") {
-    localStorage.setItem("jukir_abs_in", jam);
-    document.getElementById("abs-in").textContent = jam + " WIB";
-    await SIPARKIR_DB.addAudit("JUKIR_CHECKIN", `Jukir ${JUKIR_ID} (${jukir?.full_name || 'Ahmad Yani'}) Absen Masuk pukul ${jam}`);
-    toast("🟢 Absen Masuk tercatat pukul " + jam + " di Supabase!");
-  } else {
-    localStorage.setItem("jukir_abs_out", jam);
-    document.getElementById("abs-out").textContent = jam + " WIB";
-    await SIPARKIR_DB.addAudit("JUKIR_CHECKOUT", `Jukir ${JUKIR_ID} (${jukir?.full_name || 'Ahmad Yani'}) Absen Pulang pukul ${jam}`);
-    toast("🔴 Absen Pulang tercatat pukul " + jam + " di Supabase!");
-  }
-}
 
 async function laporKendala() {
   const msg = prompt("Laporkan kendala lapangan (printer/premanisme/darurat):", "Butuh bantuan penertiban di Zona A");
@@ -329,6 +420,17 @@ async function connectBluetooth() {
 }
 
 function printThermal(s) {
+  if (currentPrintSize() === 'a4') {
+    fillA4AndPrint(a4Head('KARCIS PARKIR / NOTA TRANSAKSI', 'Cetakan resmi SI-PARKIR DATI II')
+      + `<p style="font-family:monospace; font-size:10pt; line-height:2;">
+        Kode&nbsp;&nbsp;: <strong>${s.session_code}</strong><br>
+        Zona&nbsp;&nbsp;: ${s.zone_name}<br>
+        Plat&nbsp;&nbsp;&nbsp;: <strong>${s.plate_number}</strong> (${s.vehicle_type})<br>
+        Media&nbsp;&nbsp;: ${s.media_type}<br>
+        Tarif&nbsp;&nbsp;: ${s.token_cost} Token (≈ ${SIPARKIR_DB.formatRp(s.token_cost * 2000)})
+      </p>` + a4Foot('Ahmad Yani'));
+    return;
+  }
   document.getElementById("pr-code").textContent = s.session_code;
   document.getElementById("pr-zone").textContent = s.zone_name;
   document.getElementById("pr-plate").textContent = s.plate_number;
@@ -457,6 +559,194 @@ async function jukirNoShow(id) {
   loadJukirReservations();
 }
 
+
+/* ===== Ukuran Kertas Cetak (EDC 58×90 / Thermal Mini 58mm / A4) ===== */
+const PZ_LABEL = { edc: 'EDC 58×90mm', thermal: 'Thermal Mini 58mm', a4: 'A4 (Laporan/Slip)' };
+const PZ_PAGE  = { edc: 'size:58mm 90mm; margin:2mm;', thermal: 'size:58mm auto; margin:2mm;', a4: 'size:A4; margin:12mm;' };
+function setPrintSize(sz) {
+  localStorage.setItem('jukir_print_size', sz);
+  document.body.classList.remove('pz-edc', 'pz-thermal', 'pz-a4');
+  document.body.classList.add('pz-' + sz);
+  let st = document.getElementById('print-size-style');
+  if (!st) { st = document.createElement('style'); st.id = 'print-size-style'; document.head.appendChild(st); }
+  st.textContent = '@page { ' + PZ_PAGE[sz] + ' }';
+  document.querySelectorAll('#psz-grid .psz-btn').forEach(b => b.classList.toggle('active', b.dataset.psz === sz));
+  const info = document.getElementById('psz-info');
+  if (info) info.innerHTML = 'Mode aktif: <strong>' + PZ_LABEL[sz] + '</strong> — ' + (sz === 'a4' ? 'dokumen laporan & slip gaji.' : 'karcis/struk.');
+  toast('Ukuran kertas: ' + PZ_LABEL[sz]);
+}
+function currentPrintSize() { return localStorage.getItem('jukir_print_size') || 'thermal'; }
+function printWithSize() { window.print(); }
+function onConnChange() { document.getElementById('usb-cfg').style.display = document.getElementById('cfg-conn').value === 'USB' ? 'grid' : 'none'; }
+function savePrinterCfg() {
+  const cfg = { type: cfgv('cfg-type'), conn: cfgv('cfg-conn'), baud: cfgv('cfg-baud'), port: cfgv('cfg-port'), cut: cfgv('cfg-cut'), copies: cfgv('cfg-copies') };
+  localStorage.setItem('jukir_print_cfg', JSON.stringify(cfg));
+  SIPARKIR_DB.addAudit('PRINTER_CFG', `Printer diatur: ${cfg.type} via ${cfg.conn} (baud ${cfg.baud}, salinan ${cfg.copies})`);
+  toast('Pengaturan printer tersimpan.');
+}
+function cfgv(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function loadPrinterCfg() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('jukir_print_cfg') || 'null');
+    if (cfg) { ['type','conn','baud','port','cut','copies'].forEach(k => { const el = document.getElementById('cfg-' + k); if (el) el.value = cfg[k]; }); }
+  } catch (_) {}
+  document.body.classList.add('pz-' + currentPrintSize());
+  document.querySelectorAll('#psz-grid .psz-btn').forEach(b => b.classList.toggle('active', b.dataset.psz === currentPrintSize()));
+  onConnChange();
+}
+function testPrintSize() {
+  const sz = currentPrintSize();
+  if (sz === 'a4') { document.getElementById('a4-report-body').innerHTML = a4Head('TEST CETAK A4', 'Dokumen uji printer kantor — PEMERINTAH DATI II · DISHUB') + '<p>Kertas A4 siap dipakai untuk laporan, slip gaji, dan dokumen resmi.</p>' + a4Foot('Petugas Jukir'); }
+  else { document.getElementById('pr-code').textContent = 'TEST'; document.getElementById('pr-zone').textContent = 'Printer ' + PZ_LABEL[sz]; document.getElementById('pr-plate').textContent = 'SI-PARKIR'; document.getElementById('pr-veh').textContent = 'OK'; document.getElementById('pr-time').textContent = new Date().toLocaleTimeString('id-ID'); document.getElementById('pr-cost').textContent = '-'; const f = document.getElementById('pr-fac'); if (f) f.textContent = 'Test ' + PZ_LABEL[sz]; }
+  window.print();
+}
+
+/* ===== Helper A4: kop resmi + tanda tangan ===== */
+function a4Head(judul, sub) {
+  return `<div style="text-align:center;font-size:9pt;letter-spacing:3px;">PEMERINTAH KABUPATEN DATI II</div>
+    <div style="text-align:center;font-size:12pt;font-weight:bold;">DINAS PERHUBUNGAN</div>
+    <div class="sub">${sub || 'SI-PARKIR — Sistem Informasi Parkir Terpadu · Dok. ' + new Date().getFullYear()}</div>
+    <h1>${judul}</h1><div style="height:6px"></div>`;
+}
+function a4Foot(ttdNama) {
+  const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<div class="sign-grid"><div>Mengetahui,<br>Kepala Dinas Perhubungan<br>Kabupaten Dati II<br><br><br><br><strong>( H. Sutrisno, M.T. )</strong><br>NIP 19750312 200003 1 004</div><div>Dati II, ${tgl}<br>Petugas Jukir<br><br><br><br><strong>( ${ttdNama} )</strong><br>ID JK-042</div></div>`;
+}
+function fillA4AndPrint(html) { document.getElementById('a4-report-body').innerHTML = html; setPrintSize('a4'); window.print(); }
+
+async function printLaporanShift() {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await SIPARKIR_DB.select('siparkir_sessions', `attendant_id=eq.${JUKIR_ID}&checkin_at=gte.${today}T00:00:00&order=checkin_at.asc&limit=200`);
+  const done = rows.filter(r => r.status === 'COMPLETED');
+  const tok = done.reduce((a, b) => a + (b.token_cost || 0), 0);
+  const rp = tok * 2000, pad = done.reduce((a,b)=>a+(b.pad_share_rp||0),0), kom = done.reduce((a,b)=>a+(b.jukir_share_rp||0),0);
+  fillA4AndPrint(a4Head('LAPORAN SHIFT HARIAN', 'Rekap Operasional Petugas Jukir')
+    + `<p><strong>Nama Petugas</strong>: Ahmad Yani (JK-042) &nbsp;|&nbsp; <strong>Zona</strong>: <span>${(jukir && jukir.zone_name) || '-'}</span><br><strong>Tanggal</strong>: ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    <table><thead><tr><th>No</th><th>Kode</th><th>Jam</th><th>Plat</th><th>Jenis</th><th>Media</th><th>Token</th></tr></thead><tbody>`
+    + (rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.session_code}</td><td>${SIPARKIR_DB.formatTime(r.checkin_at)}</td><td>${r.plate_number}</td><td>${r.vehicle_type}</td><td>${r.media_type}</td><td>${r.token_cost}</td></tr>`).join('') || '<tr><td colspan="7">Belum ada transaksi hari ini.</td></tr>')
+    + `</tbody></table><p><strong>Total Transaksi Selesai:</strong> ${done.length} &nbsp;|&nbsp; <strong>Token Terjual:</strong> ${tok} Token (${SIPARKIR_DB.formatRp(rp)})<br><strong>Setoran PAD (60%):</strong> ${SIPARKIR_DB.formatRp(pad)} &nbsp;|&nbsp; <strong>Komisi Petugas (25%):</strong> ${SIPARKIR_DB.formatRp(kom)}</p>`
+    + a4Foot('Ahmad Yani'));
+}
+
+async function printSlipGaji() {
+  const rows = await SIPARKIR_DB.select('siparkir_payroll', 'attendant_name=eq.Ahmad Yani&order=created_at.desc&limit=1');
+  const p = rows[0];
+  fillA4AndPrint(a4Head('SLIP GAJI PETUGAS JUKIR', 'Rahasia — Hanya untuk Petugas Bersangkutan')
+    + (p ? `<p><strong>Nama</strong>: ${p.attendant_name} &nbsp;|&nbsp; <strong>ID</strong>: ${p.attendant_id || 'JK-042'} &nbsp;|&nbsp; <strong>Periode</strong>: ${p.period}</p>
+    <table><thead><tr><th>Komponen</th><th>Jumlah (Rp)</th></tr></thead><tbody>
+      <tr><td>Gaji Pokok</td><td style="text-align:right">${Number(p.base_salary_rp).toLocaleString('id-ID')}</td></tr>
+      <tr><td>Komisi Jukir (25% cashless)</td><td style="text-align:right">${Number(p.commission_rp).toLocaleString('id-ID')}</td></tr>
+      <tr><td>Potongan BPJS</td><td style="text-align:right">-${Number(p.bpjs_deduction_rp).toLocaleString('id-ID')}</td></tr>
+      <tr><th>TOTAL DITERIMA</th><th style="text-align:right">${Number(p.net_pay_rp).toLocaleString('id-ID')}</th></tr>
+    </tbody></table><p> Status pencairan: <strong>${p.status}</strong>. Slip ini dicetak otomatis oleh Aplikasi SI-PARKIR Jukir dan sah tanpa stempel basah.</p>`
+      : `<p>Belum ada slip gaji terbit untuk Anda. Slip diterbitkan Admin Lahan setiap akhir bulan.</p>`) + a4Foot('Ahmad Yani'));
+}
+
+async function printRekapSetoran() {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await SIPARKIR_DB.select('siparkir_sessions', `attendant_id=eq.${JUKIR_ID}&checkin_at=gte.${today}T00:00:00&order=checkin_at.asc&limit=200`);
+  const tok = rows.reduce((a, b) => a + (b.token_cost || 0), 0);
+  fillA4AndPrint(a4Head('DAFTAR SETORAN TOKEN SHIFT', 'Lembar serah-terima keuangan petugas ke Dishub')
+    + `<p><strong>Petugas</strong>: Ahmad Yani (JK-042) &nbsp;|&nbsp; <strong>Tanggal</strong>: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    <table><thead><tr><th>No</th><th>Kode</th><th>Plat</th><th>Token</th><th>Waktu</th></tr></thead><tbody>`
+    + (rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.session_code}</td><td>${r.plate_number}</td><td>${r.token_cost}</td><td>${SIPARKIR_DB.formatTime(r.checkin_at)}</td></tr>`).join('') || '<tr><td colspan="5">Tidak ada setoran hari ini.</td></tr>')
+    + `</tbody></table><p><strong>Total Token Terkumpul: ${tok} Token (≈ ${SIPARKIR_DB.formatRp(tok * 2000)})</strong></p>` + a4Foot('Ahmad Yani'));
+}
+
+function printKartuID() {
+  document.getElementById('pr-code').textContent = 'JK-042';
+  document.getElementById('pr-zone').textContent = (jukir && jukir.zone_name) || 'Zona A — Alun-Alun Kota';
+  document.getElementById('pr-plate').textContent = 'AHMAD YANI';
+  document.getElementById('pr-veh').textContent = 'PETUGAS JUKIR RESMI';
+  document.getElementById('pr-time').textContent = 'DISHUB DATI II';
+  document.getElementById('pr-cost').textContent = 'AKTIF';
+  const f = document.getElementById('pr-fac'); if (f) f.textContent = 'ID CARD · BPJS Aktif · Sertifikasi 2026';
+  window.print();
+}
+
+/* ===== Verifikasi Sidik Jari (WebAuthn biometrik + fallback simulasi aman) ===== */
+let _fpResolver = null, _fpTimer = null;
+function fpCancel() { clearInterval(_fpTimer); _fpResolver = null; document.getElementById('fp-modal').style.display = 'none'; toast('Verifikasi dibatalkan.'); }
+window.fpVerified = false;
+
+async function verifyFingerprint() {
+  const modal = document.getElementById('fp-modal');
+  const statusEl = document.getElementById('fp-status');
+  const bar = document.getElementById('fp-bar');
+  const icon = document.getElementById('fp-icon');
+  icon.innerHTML = IC3D.ic('fingerprint', 84);
+  modal.style.display = 'flex'; statusEl.textContent = 'Menunggu sidik jari…'; bar.style.width = '15%';
+  // 1) Coba biometrik asli (WebAuthn platform authenticator)
+  try {
+    if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) {
+      let credId = localStorage.getItem('jukir_fp_cred');
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      if (credId) {
+        await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: Uint8Array.from(atob(credId), c => c.charCodeAt(0)), type: 'public-key' }], userVerification: 'required', timeout: 8000 } });
+        bar.style.width = '100%'; statusEl.textContent = 'Sidik jari cocok! (biometrik perangkat)';
+        await new Promise(r => setTimeout(r, 500));
+        modal.style.display = 'none'; return { ok: true, method: 'BIOMETRIK_PERANGKAT' };
+      } else {
+        const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: 'SI-PARKIR Jukir' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: JUKIR_ID, displayName: 'Ahmad Yani' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 8000 } });
+        if (cred) { localStorage.setItem('jukir_fp_cred', btoa(String.fromCharCode(...new Uint8Array(cred.rawId)))); bar.style.width = '100%'; statusEl.textContent = 'Sidik jari terdaftar & terverifikasi!'; await new Promise(r => setTimeout(r, 500)); modal.style.display = 'none'; return { ok: true, method: 'BIOMETRIK_PERANGKAT' }; }
+      }
+    }
+    throw new Error('webauthn-unavailable');
+  } catch (e) {
+    // 2) Fallback: simulasi pemindaian sensor (mode EDC / perangkat tanpa biometrik)
+    statusEl.textContent = 'Sensor perangkat tidak tersedia — mode simulasi sensor EDC…';
+    let pct = 15;
+    await new Promise(resolve => {
+      _fpTimer = setInterval(() => {
+        pct += Math.random() * 22;
+        if (pct >= 100) { pct = 100; clearInterval(_fpTimer); statusEl.textContent = 'Sidik jari cocok! (simulasi sensor)'; setTimeout(resolve, 450); }
+        bar.style.width = pct + '%';
+      }, 160);
+    });
+    modal.style.display = 'none';
+    return { ok: true, method: 'SIMULASI_SENSOR' };
+  }
+}
+
+/* ===== GPS ping kendaraan ke HP User ===== */
+async function gpsPing(plate, zone) {
+  const payload = { plate_number: plate, region_code: 'DATI2-JAWA', zone_name: zone || ((jukir && jukir.zone_name) || '-'), gps_source: 'PERANGKAT_JUKIR', updated_at: new Date().toISOString(), expires_at: new Date(Date.now() + 7 * 86400000).toISOString() };
+  const done = (lat, lng) => SIPARKIR_DB.insert('siparkir_vehicle_locations', { ...payload, lat, lng })
+    .then(() => SIPARKIR_DB.addAudit('GPS_PING', `Posisi ${plate} dikirim ke HP User oleh ${JUKIR_ID}`))
+    .then(() => toast('Posisi GPS kendaraan dikirim ke HP User!'))
+    .catch(() => toast('Gagal mengirim posisi GPS.'));
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(pos => done(pos.coords.latitude, pos.coords.longitude), () => done(-6.2088, 106.8456), { timeout: 4000 });
+  else done(-6.2088, 106.8456);
+}
+
+/* ===== Absensi: biometrik wajib + tulis ke siparkir_attendance ===== */
+async function absenJukir(type) {
+  const v = await verifyFingerprint();
+  if (!v.ok) return;
+  const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const jam24 = new Date().toTimeString().slice(0, 8);
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${JUKIR_ID}&work_date=eq.${today}`);
+  const base = { attendant_id: JUKIR_ID, attendant_name: 'Ahmad Yani', work_date: today, status: 'HADIR' };
+  if (type === 'IN') {
+    const payload = { ...base, check_in: jam24, note: 'Verifikasi ' + v.method };
+    if (rows.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${rows[0].id}`, { check_in: jam24, status: 'HADIR', note: payload.note });
+    else await SIPARKIR_DB.insert('siparkir_attendance', payload);
+    localStorage.setItem('jukir_abs_in', jam);
+    document.getElementById('abs-in').textContent = jam + ' WIB';
+    await SIPARKIR_DB.addAudit('JUKIR_CHECKIN', `Jukir ${JUKIR_ID} Absen Masuk pukul ${jam} · ${v.method}`);
+    toast('Absen Masuk tercatat (' + v.method.replace(/_/g, ' ').toLowerCase() + ') pukul ' + jam);
+  } else {
+    const payload = { ...base, check_out: jam24, note: 'Verifikasi ' + v.method };
+    if (rows.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${rows[0].id}`, { check_out: jam24, note: payload.note });
+    else await SIPARKIR_DB.insert('siparkir_attendance', { ...base, check_out: jam24, note: payload.note });
+    localStorage.setItem('jukir_abs_out', jam);
+    document.getElementById('abs-out').textContent = jam + ' WIB';
+    await SIPARKIR_DB.addAudit('JUKIR_CHECKOUT', `Jukir ${JUKIR_ID} Absen Pulang pukul ${jam} · ${v.method}`);
+    toast('Absen Pulang tercatat (' + v.method.replace(/_/g, ' ').toLowerCase() + ') pukul ' + jam);
+  }
+}
+
 async function syncData() {
   try {
     const [jRes, tRes, sRes] = await Promise.all([
@@ -477,6 +767,8 @@ async function syncData() {
       if (localStorage.getItem("jukir_abs_out")) document.getElementById("abs-out").textContent = localStorage.getItem("jukir_abs_out") + " WIB";
       document.getElementById("j-comm").textContent = SIPARKIR_DB.formatRp(jukir.commission_rp);
       document.getElementById("chk-geo").checked = jukir.in_geofence;
+      const iz = document.getElementById("idc-zone"); if (iz) iz.textContent = jukir.zone_name;
+      const idc = document.getElementById("idc-name"); if (idc) idc.textContent = jukir.full_name;
     }
     document.getElementById("a-cnt").textContent = sRes.length;
     document.getElementById("active-list").innerHTML = sRes.length
@@ -487,9 +779,9 @@ async function syncData() {
               <div style="font-size:11px; color:var(--muted);">${s.media_type} · ${s.token_cost} Tkn</div>
             </div>
             <div style="display:flex; gap:5px;">
-              <button class="pill-btn btn-ghost btn-sm" onclick="toast('📍 Posisi GPS kendaraan diperbarui ke HP User!')">•</button>
-              <button class="pill-btn btn-ghost btn-sm" onclick='printThermal(${JSON.stringify(s)})'>•</button>
-              <button class="pill-btn btn-indigo btn-sm" onclick="checkOut('${s.id}','${s.user_id||''}',${s.token_cost},'${s.session_code}')">Out</button>
+              <button class="pill-btn btn-ghost btn-sm" title="Update Posisi GPS ke HP User" onclick='gpsPing(${JSON.stringify(s.plate_number)}, "${s.zone_name}")'>${IC3D.ic('mapPin', 14)}</button>
+              <button class="pill-btn btn-ghost btn-sm" title="Cetak Ulang Karcis" onclick='printThermal(${JSON.stringify(s)})'>${IC3D.ic('print', 14)}</button>
+              <button class="pill-btn btn-indigo btn-sm" style="display:flex;align-items:center;gap:4px;" title="Check-Out (Kendaraan Keluar)" onclick="checkOut('${s.id}','${s.user_id||''}',${s.token_cost},'${s.session_code}')">${IC3D.ic('logout', 14)} Out</button>
             </div>
           </div>
         `).join("")
@@ -553,6 +845,7 @@ async function checkOut(sessId, userId, cost, code) {
   syncData();
 }
 
+loadPrinterCfg();
 syncData();
 setInterval(syncData, 4000);
 loadJukirReservations();

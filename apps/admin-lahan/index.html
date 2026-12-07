@@ -61,6 +61,31 @@
   #b-book { animation: pulseB 1.1s infinite; }
   .fac-chip { display:inline-block; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; border-radius:99px; padding:2px 8px; font-size:10.5px; margin:1px; }
 
+
+  .sub-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .sub-tab { border:1px solid #cbd5e1; background:#f1f5f9; color:#0f4c81; border-radius:99px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer; }
+  .sub-tab.active { background:#0f4c81; color:#fff; border-color:#0f4c81; }
+  .sub-view { display:none; } .sub-view.active { display:block; }
+  .kpi-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .kpi-mini { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; font-size:10.5px; color:#64748b; }
+  .kpi-mini b { display:block; font-size:15px; color:#0f172a; }
+  .btn-xs { padding:4px 9px; font-size:11px; border-radius:8px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; }
+  .btn-edit { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+  .btn-del { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
+  .sign-grid { display:flex; justify-content:space-between; margin-top:34px; font-size:10pt; text-align:center; }
+  @page { size: A4; margin: 12mm; }
+  #print-slip { display:none; }
+  @media print {
+    aside, .header, #toast { display:none !important; }
+    body { background:#fff !important; padding:0 !important; }
+    .card { box-shadow:none !important; break-inside:avoid; }
+    body.printing-slip .tab-pane { display:none !important; }
+    body.printing-slip #print-slip { display:block !important; }
+    body.pz-edc #print-slip, body.pz-thermal #print-slip { font-family:'Courier New',monospace; font-size:7.6pt; line-height:1.35; width:52mm; }
+    body.pz-edc #print-slip table, body.pz-thermal #print-slip table { font-size:6.8pt; }
+    body.pz-a4 #print-slip { font-family:Georgia,serif; font-size:10pt; line-height:1.5; }
+    body.pz-edc .card, body.pz-thermal .card { border:none !important; }
+  }
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
@@ -85,7 +110,13 @@
     <h1 id="page-title">Overview &amp; Laporan Operasional</h1>
     <div style="display:flex; gap:6px;">
       <button class="btn btn-outline" onclick="exportCSV()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="download"></svg> Export CSV</button>
-      <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Halaman / PDF</button>
+      <div class="no-print" style="display:flex;align-items:center;gap:6px;background:#eef2f7;border-radius:99px;padding:4px 6px;">
+        <span style="font-size:10px;font-weight:800;color:#475569;text-transform:uppercase;">Kertas:</span>
+        <button class="sub-tab" id="adm-psz-edc" onclick="setAdminPrintSize('edc')" style="padding:4px 10px;font-size:11px;">EDC 58mm</button>
+        <button class="sub-tab active" id="adm-psz-thermal" onclick="setAdminPrintSize('thermal')" style="padding:4px 10px;font-size:11px;">Thermal Mini</button>
+        <button class="sub-tab" id="adm-psz-a4" onclick="setAdminPrintSize('a4')" style="padding:4px 10px;font-size:11px;">A4</button>
+      </div>
+      <button class="btn btn-amber" onclick="setAdminPrintSize('a4'); window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Halaman / PDF</button>
     </div>
   </div>
 
@@ -109,100 +140,361 @@
   <!-- 2. CRM -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> CRM — Daftar Pemilik Kendaraan (Pelanggan)</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Nama Warga</th><th>Plat Nomor</th><th>Kendaraan</th><th>Saldo Token</th><th>Subsidi DAK</th></tr></thead>
-        <tbody id="crm-users"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Tiket Pengaduan Pungli &amp; Layanan Warga</h2>
-      <div id="rep-list"></div>
-    </div>
-  </section>
-
-  <!-- 3. ERP -->
-  <section id="pane-erp" class="tab-pane">
-    <div class="card no-print">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="plus"></svg> Tambah Aset / Inventaris Lahan (ERP)</h2>
-      <div class="form-grid">
-        <input id="a-id" placeholder="Kode (AST-05)">
-        <input id="a-name" placeholder="Nama Aset (Printer BT / EDC)">
-        <input id="a-cat" placeholder="Kategori" value="Perangkat Cetak">
-        <input id="a-zone" placeholder="Zona" value="Zona A — Alun-Alun Kota">
-        <input id="a-qty" type="number" value="5">
+      <div class="sub-tabs no-print">
+        <button class="sub-tab active" onclick="subTab(this,'crm-sub-pelanggan')">📇 Pelanggan / Warga</button>
+        <button class="sub-tab" onclick="subTab(this,'crm-sub-tiket')">🎫 Tiket Pengaduan</button>
       </div>
-      <button class="btn btn-amber" onclick="addAsset()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Aset ERP</button>
+      <div class="kpi-row">
+        <div class="kpi-mini">Total Pelanggan<b id="crm-k-tot">0</b></div>
+        <div class="kpi-mini">Penerima Subsidi<b id="crm-k-sub">0</b></div>
+        <div class="kpi-mini">Tiket Terbuka<b id="crm-k-open" style="color:#dc2626">0</b></div>
+        <div class="kpi-mini">Tiket Selesai<b id="crm-k-done" style="color:#059669">0</b></div>
+      </div>
     </div>
-    <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Daftar Aset &amp; Inventaris Operasional</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th></tr></thead>
-        <tbody id="erp-body"></tbody>
-      </table>
+
+    <!-- SUB: PELANGGAN -->
+    <div class="sub-view active" id="crm-sub-pelanggan">
+      <div class="card no-print">
+        <h2>Form Pelanggan <span id="crm-form-mode" class="pill p-blue" style="font-size:10px;">MODE TAMBAH</span></h2>
+        <div class="form-grid">
+          <input id="cf-id" placeholder="ID Warga (USR-002)">
+          <input id="cf-name" placeholder="Nama Lengkap">
+          <input id="cf-plate" placeholder="Plat Nomor (D 1234 ABC)">
+          <select id="cf-veh"><option value="SP">🚲 SP — Sepeda</option><option value="R2" selected>R2 — Roda 2</option><option value="R3">R3 — Roda 3</option><option value="R4">R4 — Roda 4</option></select>
+          <input id="cf-token" type="number" min="0" value="10" placeholder="Saldo Token">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;"><input type="checkbox" id="cf-sub" style="width:auto;"> Penerima Subsidi DAK/APBD</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="crmSave()">💾 Simpan / Update</button>
+          <button class="btn" onclick="crmReset()">Batal Edit</button>
+          <button class="btn" onclick="exportTableCSV('crm')">⬇️ Export CSV</button>
+          <button class="btn btn-amber" onclick="crmPrint()">🖨️ Cetak Daftar A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Direktori Pemilik Kendaraan<input id="crm-search" placeholder="Cari nama / plat / ID…" oninput="renderCRM()" style="max-width:220px;font-size:12px;"></h2>
+        <table><thead><tr><th>ID</th><th>Nama</th><th>Plat</th><th>Jenis</th><th>Token</th><th>Subsidi</th><th>Aksi</th></tr></thead><tbody id="crm-users"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: TIKET PENGADUAN -->
+    <div class="sub-view" id="crm-sub-tiket">
+      <div class="card no-print">
+        <h2>Form Tiket Pengaduan Baru</h2>
+        <div class="form-grid">
+          <input id="tk-reporter" placeholder="Nama Pelapor">
+          <select id="tk-type"><option>Pungli / Permintaan Ilegal</option><option>Layanan Petugas</option><option>Kerusakan Fasilitas</option><option>Salah Tarif</option><option>Lainnya</option></select>
+          <input id="tk-zone" placeholder="Zona Kejadian" value="Zona A — Alun-Alun Kota">
+          <input id="tk-desc" placeholder="Deskripsi kejadian…">
+        </div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-green" onclick="repAdd()">➕ Catat Tiket</button><button class="btn" onclick="exportTableCSV('rep')">⬇️ Export CSV</button><button class="btn btn-amber" onclick="repPrint()">🖨️ Cetak Rekap A4</button></div>
+      </div>
+      <div class="card">
+        <h2>Daftar Tiket Pengaduan Warga</h2>
+        <table><thead><tr><th>Kode</th><th>Waktu</th><th>Tipe</th><th>Deskripsi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rep-body"></tbody></table>
+      </div>
     </div>
   </section>
 
-  <!-- 4. HRD & PAYROLL -->
+  <section id="pane-erp" class="tab-pane">
+    <div class="card">
+      <div class="sub-tabs no-print">
+        <button class="sub-tab active" onclick="subTab(this,'erp-sub-aset')">📦 Aset &amp; Inventaris</button>
+        <button class="sub-tab" onclick="subTab(this,'erp-sub-maint')">🔧 Log Perawatan &amp; Kalibrasi</button>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-mini">Total Aset (Unit)<b id="erp-k-tot">0</b></div>
+        <div class="kpi-mini">Perlu Perbaikan<b id="erp-k-brk" style="color:#dc2626">0</b></div>
+        <div class="kpi-mini">Biaya Perawatan (Total)<b id="erp-k-cost">Rp 0</b></div>
+      </div>
+    </div>
+
+    <!-- SUB: ASET -->
+    <div class="sub-view active" id="erp-sub-aset">
+      <div class="card no-print">
+        <h2>Form Aset / Inventaris <span id="erp-form-mode" class="pill p-blue" style="font-size:10px;">MODE TAMBAH</span></h2>
+        <div class="form-grid">
+          <input id="a2-id" placeholder="Kode Aset (AST-05)">
+          <input id="a2-name" placeholder="Nama Aset">
+          <select id="a2-cat"><option>Perangkat Cetak</option><option>Perangkat Scan</option><option>Perangkat EDC</option><option>Kendaraan Operasional</option><option>Perlengkapan Jalan</option><option>Perangkat IT</option><option>Lainnya</option></select>
+          <select id="a2-zone"><option>Zona A — Alun-Alun Kota</option><option>Zona B — Mall Dati II</option><option>Zona C — RSUD Dati II</option><option>Zona D — Pasar Pagi Kota</option><option>Zona E — Terminal / Stasiun</option><option>Zona F — Wisata Taman Kota</option><option>Kantor Dishub</option></select>
+          <input id="a2-qty" type="number" min="1" value="1">
+          <select id="a2-cond"><option value="BAIK" selected>BAIK</option><option value="RUSAK RINGAN">RUSAK RINGAN</option><option value="RUSAK BERAT">RUSAK BERAT</option><option value="DALAM PERBAIKAN">DALAM PERBAIKAN</option></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="assetSave()">💾 Simpan / Update</button>
+          <button class="btn" onclick="assetReset()">Batal Edit</button>
+          <button class="btn" onclick="exportTableCSV('assets')">⬇️ Export CSV</button>
+          <button class="btn btn-amber" onclick="assetPrint()">🖨️ Cetak Inventaris A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Daftar Aset &amp; Inventaris Operasional<input id="erp-search" placeholder="Cari aset…" oninput="renderERP()" style="max-width:220px;font-size:12px;"></h2>
+        <table><thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th><th>Aksi</th></tr></thead><tbody id="erp-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: PERAWATAN -->
+    <div class="sub-view" id="erp-sub-maint">
+      <div class="card no-print">
+        <h2>Catat Perawatan / Kalibrasi Aset</h2>
+        <div class="form-grid">
+          <select id="mt-asset"></select>
+          <select id="mt-action"><option value="PERBAIKAN">PERBAIKAN</option><option value="KALIBRASI">KALIBRASI</option><option value="INSPEKSI">INSPEKSI</option><option value="PENGGANTIAN">PENGGANTIAN</option></select>
+          <input id="mt-officer" placeholder="Teknisi / Petugas">
+          <input id="mt-cost" type="number" min="0" value="0" placeholder="Biaya (Rp)">
+          <input id="mt-note" placeholder="Catatan pekerjaan…">
+        </div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-green" onclick="maintAdd()">➕ Catat Perawatan</button><button class="btn" onclick="exportTableCSV('maint')">⬇️ Export CSV</button><button class="btn btn-amber" onclick="maintPrint()">🖨️ Cetak Log A4</button></div>
+      </div>
+      <div class="card">
+        <h2>Riwayat Perawatan &amp; Kalibrasi</h2>
+        <table><thead><tr><th>Tanggal</th><th>Aset</th><th>Aksi</th><th>Teknisi</th><th>Biaya</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="maint-body"></tbody></table>
+      </div>
+    </div>
+  </section>
+
   <section id="pane-hrd" class="tab-pane">
-    <div class="card no-print">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> HRD — Daftar Jukir &amp; Generate Payroll Bulanan</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Nama</th><th>Zona</th><th>Shift</th><th>Komisi (25%)</th><th>Aksi Payroll</th></tr></thead>
-        <tbody id="hrd-jukir"></tbody>
-      </table>
-    </div>
     <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="cash"></svg> Riwayat Slip Gaji &amp; Payroll (Gaji Pokok + Komisi - BPJS)</h2>
-      <table>
-        <thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Total Terima</th><th>Status</th></tr></thead>
-        <tbody id="hrd-pay"></tbody>
-      </table>
+      <div class="sub-tabs no-print">
+        <button class="sub-tab active" onclick="subTab(this,'hrd-sub-jukir')">🪪 Data Jukir</button>
+        <button class="sub-tab" onclick="subTab(this,'hrd-sub-absen')">🕐 Rekap Absensi</button>
+        <button class="sub-tab" onclick="subTab(this,'hrd-sub-cuti')">🌴 Cuti &amp; Izin</button>
+        <button class="sub-tab" onclick="subTab(this,'hrd-sub-payroll')">💵 Payroll &amp; Slip Gaji</button>
+        <button class="sub-tab" onclick="subTab(this,'hrd-sub-laporan')">🖨️ Laporan HRD</button>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-mini">Jukir Terdaftar<b id="hrd-k-tot">0</b></div>
+        <div class="kpi-mini">Hadir Hari Ini<b id="hrd-k-hadir" style="color:#059669">0</b></div>
+        <div class="kpi-mini">Cuti/Izin Pending<b id="hrd-k-leave" style="color:#b45309">0</b></div>
+        <div class="kpi-mini">Total Payroll (Periode)<b id="hrd-k-pay">Rp 0</b></div>
+      </div>
+    </div>
+
+    <!-- SUB: DATA JUKIR -->
+    <div class="sub-view active" id="hrd-sub-jukir">
+      <div class="card no-print">
+        <h2>Form Data Jukir <span id="att-form-mode" class="pill p-blue" style="font-size:10px;">MODE TAMBAH</span></h2>
+        <div class="form-grid">
+          <input id="hf-id" placeholder="ID Jukir (JK-045)">
+          <input id="hf-name" placeholder="Nama Lengkap">
+          <select id="hf-zone"><option>Zona A — Alun-Alun Kota</option><option>Zona B — Mall Dati II</option><option>Zona C — RSUD Dati II</option><option>Zona D — Pasar Pagi Kota</option><option>Zona E — Terminal / Stasiun</option><option>Zona F — Wisata Taman Kota</option></select>
+          <select id="hf-shift"><option value="Pagi (07:00–15:00)">Pagi (07:00–15:00)</option><option value="Siang (12:00–20:00)">Siang (12:00–20:00)</option><option value="Malam (18:00–02:00)">Malam (18:00–02:00)</option></select>
+          <input id="hf-comm" type="number" min="0" value="0" placeholder="Akumulasi Komisi (Rp)">
+          <select id="hf-status"><option value="AKTIF" selected>AKTIF</option><option value="NONAKTIF">NONAKTIF</option><option value="CUTI">CUTI</option></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="attSave()">💾 Simpan / Update</button>
+          <button class="btn" onclick="attReset()">Batal Edit</button>
+          <button class="btn" onclick="exportTableCSV('jukir')">⬇️ Export CSV</button>
+          <button class="btn btn-amber" onclick="printSlipDoc(attListSlip())">🖨️ Cetak Daftar A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Daftar Jukir Resmi Dishub</h2>
+        <table><thead><tr><th>ID</th><th>Nama</th><th>Zona</th><th>Shift</th><th>Komisi Terkumpul</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="hrd-jukir"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: REKAP ABSENSI -->
+    <div class="sub-view" id="hrd-sub-absen">
+      <div class="card no-print">
+        <h2>Form Absensi Manual <span class="pill p-blue" style="font-size:10px;">OTOMATIS TERISI DARI SCAN SIDIK JARI JUKIR</span></h2>
+        <div class="form-grid">
+          <select id="ab-emp"></select>
+          <input id="ab-date" type="date">
+          <input id="ab-in" type="time" title="Jam Masuk">
+          <input id="ab-out" type="time" title="Jam Pulang">
+          <select id="ab-status"><option value="HADIR">HADIR</option><option value="TERLAMBAT">TERLAMBAT</option><option value="IJIN">IJIN</option><option value="SAKIT">SAKIT</option><option value="CUTI">CUTI</option><option value="ALPHA">ALPHA</option></select>
+          <input id="ab-note" placeholder="Catatan (opsional)">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="absAdd()">💾 Simpan Absensi</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;">Bulan: <input type="month" id="ab-month" onchange="renderAbsensi()"></label>
+          <button class="btn" onclick="exportTableCSV('absen')">⬇️ Export CSV</button>
+          <button class="btn btn-amber" onclick="absPrint()">🖨️ Cetak Rekap A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Rekap Absensi per Jukir — Bulan <span id="ab-recap-month"></span></h2>
+        <table><thead><tr><th>Jukir</th><th>Hadir</th><th>Terlambat</th><th>Ijin</th><th>Sakit</th><th>Cuti</th><th>Alpha</th><th>Total Hari</th></tr></thead><tbody id="ab-recap"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Detail Absensi Harian</h2>
+        <table><thead><tr><th>Tanggal</th><th>Jukir</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="ab-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: CUTI & IZIN -->
+    <div class="sub-view" id="hrd-sub-cuti">
+      <div class="card no-print">
+        <h2>Form Pengajuan Cuti / Izin / Sakit</h2>
+        <div class="form-grid">
+          <select id="lv2-emp"></select>
+          <select id="lv2-type"><option value="CUTI">CUTI</option><option value="IJIN">IJIN</option><option value="SAKIT">SAKIT</option></select>
+          <input id="lv2-date" type="date">
+          <input id="lv2-reason" placeholder="Alasan…">
+        </div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-green" onclick="lvAdd()">➕ Catat Pengajuan</button><button class="btn" onclick="exportTableCSV('leaves')">⬇️ Export CSV</button><button class="btn btn-amber" onclick="lvPrint()">🖨️ Cetak A4</button></div>
+      </div>
+      <div class="card">
+        <h2>Daftar Cuti &amp; Izin (Approval → tersinkron ke Aplikasi Jukir &amp; Super Admin)</h2>
+        <table><thead><tr><th>Nama</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="lv2-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: PAYROLL -->
+    <div class="sub-view" id="hrd-sub-payroll">
+      <div class="card no-print">
+        <h2>Generate Payroll Massal (Gaji Pokok Rp 1.500.000 + Komisi − BPJS Rp 75.000)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="payGenAll()">💵 Generate Payroll SEMUA Jukir</button>
+          <button class="btn" onclick="exportTableCSV('pay')">⬇️ Export CSV</button>
+          <button class="btn btn-amber" onclick="printSlipDoc(paySummarySlip())">🖨️ Cetak Rekap Payroll A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Riwayat Slip Gaji &amp; Payroll</h2>
+        <table><thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Netto</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="hrd-pay"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: LAPORAN -->
+    <div class="sub-view" id="hrd-sub-laporan">
+      <div class="card no-print">
+        <h2>Cetak Laporan Resmi HRD (A4, Kop Resmi Dishub)</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:460px;">
+          <button class="btn btn-amber" onclick="printSlipDoc(attListSlip())">📄 Laporan Data Jukir (Semua Zona)</button>
+          <button class="btn btn-amber" onclick="absPrint()">📄 Rekap Absensi Bulan Ini</button>
+          <button class="btn btn-amber" onclick="lvPrint()">📄 Rekap Cuti &amp; Izin</button>
+          <button class="btn btn-amber" onclick="printSlipDoc(paySummarySlip())">📄 Rekap Payroll &amp; BPJS</button>
+        </div>
+        <p style="font-size:11px;color:#64748b;margin-top:10px;">Semua laporan memuat kop resmi PEMERINTAH DATI II — DISHUB dan blok tanda tangan Kepala Dinas &amp; Petugas, sah untuk arsip BPK/Inspektorat.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 5. POS TOP-UP TOKEN & CETAK FAKTUR -->
   <section id="pane-token" class="tab-pane">
+    <div class="card">
+      <div class="kpi-row">
+        <div class="kpi-mini">Faktur Hari Ini<b id="pos-k-cnt">0</b></div>
+        <div class="kpi-mini">Token Terjual Hari Ini<b id="pos-k-tok">0</b></div>
+        <div class="kpi-mini">Omzet Hari Ini<b id="pos-k-rev">Rp 0</b></div>
+      </div>
+    </div>
     <div class="card no-print">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="pos"></svg> POS Kasir Top-Up Token Parkir (Real-Time ke Super Admin)</h2>
+      <h2>POS Kasir Top-Up Token Parkir (Real-Time ke Super Admin &amp; Treasury)</h2>
       <div class="form-grid">
         <select id="pos-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option></select>
         <input id="tk-uid" value="USR-001" placeholder="ID User (USR-001)">
-        <input id="tk-amt" type="number" value="10" min="1" placeholder="Jumlah Token">
-        <select id="pos-pay"><option>TUNAI</option><option>QRIS</option><option>DEBIT BPD</option></select>
+        <input id="tk-amt" type="number" min="1" value="10" placeholder="Jumlah Token">
+        <select id="pos-pay"><option>TUNAI</option><option>QRIS</option><option>DEBIT BPD</option><option>TRANSFER BANK</option></select>
       </div>
-      <button class="btn btn-green" onclick="adminTopUp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bolt"></svg> Proses POS Top-Up &amp; Cetak Faktur</button>
+      <button class="btn btn-green" onclick="adminTopUp()">⚡ Proses POS Top-Up &amp; Cetak Faktur</button>
     </div>
     <div class="card" id="pos-receipt" style="display:none; border:2px dashed #059669;">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> FAKTUR RESMI TOP-UP TOKEN PARKIR</h2>
+      <h2>🧾 FAKTUR RESMI TOP-UP TOKEN PARKIR</h2>
       <div id="pos-receipt-body" style="font-size:13px; line-height:1.6;"></div>
-      <button class="btn btn-amber no-print" style="margin-top:10px;" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Faktur Top-Up</button>
+      <button class="btn btn-amber no-print" style="margin-top:10px;" onclick="printSlipDoc(document.getElementById('pos-receipt-body').innerHTML, true)">🖨️ Cetak Faktur (Ukuran Kertas Terpilih)</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">Riwayat Faktur Top-Up <input id="pos-search" placeholder="Cari faktur / user…" oninput="renderPOS()" style="max-width:200px;font-size:12px;margin-left:6px;"></h2>
+        <div style="display:flex;gap:8px;"><button class="btn" onclick="exportTableCSV('pos')">⬇️ CSV</button><button class="btn btn-amber" onclick="posPrint()">🖨️ Cetak Rekap A4</button></div>
+      </div>
+      <table><thead><tr><th>Faktur</th><th>Waktu</th><th>Lahan</th><th>User</th><th>Token</th><th>Total</th><th>Bayar</th><th>Aksi</th></tr></thead><tbody id="pos-hist"></tbody></table>
     </div>
   </section>
 
-  <!-- 5B. PELACAKAN POSISI TERAKHIR KENDARAAN (RETENSI 7 HARI) -->
   <section id="pane-gps" class="tab-pane">
     <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Posisi Terakhir Kendaraan (Acuan Anti-Curanmor · Auto-Hapus 7 Hari)</h2>
-      <table>
-        <thead><tr><th>Plat Nomor</th><th>Wilayah (Nasional)</th><th>Zona Terakhir</th><th>Koordinat GPS</th><th>Sumber GPS</th><th>Update</th></tr></thead>
-        <tbody id="adm-gps-body"></tbody>
-      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">📡 Posisi Terakhir Kendaraan (Acuan Anti-Curanmor · Retensi 7 Hari, Auto-Hapus)</h2>
+        <div style="display:flex;gap:8px;"><input id="gps-search" placeholder="Cari plat / zona / wilayah…" oninput="renderGPS()" style="max-width:210px;font-size:12px;"><button class="btn" onclick="exportTableCSV('gps')">⬇️ CSV</button><button class="btn btn-amber" onclick="gpsPrint()">🖨️ Cetak A4</button></div>
+      </div>
+      <p style="font-size:11px;color:#64748b;margin:6px 0 0;">Sumber: GPS perangkat Jukir / IoT / Aplikasi User · Data berusia &gt;7 hari dihapus otomatis oleh sistem. Tekan <strong>🚩 Curanmor</strong> untuk langsung memasukkan plat ke Watchlist DPK (langsung terlihat oleh semua Jukir &amp; Super Admin).</p>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>Plat</th><th>Wilayah</th><th>Zona Terakhir</th><th>Koordinat GPS</th><th>Sumber</th><th>Update</th><th>Aksi</th></tr></thead><tbody id="adm-gps-body"></tbody></table>
     </div>
   </section>
 
-  <!-- 6. MASTER DATA -->
   <section id="pane-master" class="tab-pane">
     <div class="card">
-      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="folder"></svg> Master Data Zona &amp; Tarif Perda</h2>
-      <table>
-        <thead><tr><th>Kode</th><th>Nama Zona</th><th>Wilayah</th><th>Kapasitas (R2/R3/R4)</th><th>Status</th></tr></thead>
-        <tbody id="m-zones"></tbody>
-      </table>
+      <div class="sub-tabs no-print">
+        <button class="sub-tab active" onclick="subTab(this,'ms-sub-zona')">🗺️ Zona Parkir</button>
+        <button class="sub-tab" onclick="subTab(this,'ms-sub-tarif')">🏷️ Tarif Perda</button>
+        <button class="sub-tab" onclick="subTab(this,'ms-sub-cap')">🅿 Kapasitas Reservasi</button>
+      </div>
+    </div>
+
+    <!-- SUB: ZONA -->
+    <div class="sub-view active" id="ms-sub-zona">
+      <div class="card no-print">
+        <h2>Form Zona Parkir <span id="zn-form-mode" class="pill p-blue" style="font-size:10px;">MODE TAMBAH</span></h2>
+        <div class="form-grid">
+          <input id="zn-id" placeholder="Kode (ZN-G)">
+          <input id="zn-name" placeholder="Nama Zona">
+          <input id="zn-dist" placeholder="Kecamatan / Wilayah">
+          <input id="zn-r2" type="number" min="0" value="100" placeholder="Kapasitas R2">
+          <input id="zn-r3" type="number" min="0" value="30" placeholder="Kapasitas R3">
+          <input id="zn-r4" type="number" min="0" value="20" placeholder="Kapasitas R4">
+          <input id="zn-quota" type="number" min="0" value="500" placeholder="Kuota Token">
+          <select id="zn-status"><option value="AKTIF" selected>AKTIF</option><option value="NONAKTIF">NONAKTIF</option></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="zoneSave()">💾 Simpan / Update</button>
+          <button class="btn" onclick="zoneReset()">Batal Edit</button>
+          <button class="btn" onclick="exportTableCSV('zones')">⬇️ CSV</button>
+          <button class="btn btn-amber" onclick="printSlipDoc(zonesSlip())">🖨️ Cetak Zona A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Master Zona Parkir</h2>
+        <table><thead><tr><th>ID</th><th>Nama Zona</th><th>Wilayah</th><th>R2/R3/R4</th><th>Kuota</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="m-zones"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: TARIF -->
+    <div class="sub-view" id="ms-sub-tarif">
+      <div class="card no-print">
+        <h2>Form Tarif Perda <span id="tf-form-mode" class="pill p-blue" style="font-size:10px;">MODE TAMBAH</span></h2>
+        <div class="form-grid">
+          <select id="tf-veh"><option value="SP">SP — Sepeda (Gratis)</option><option value="R2" selected>R2 — Roda 2</option><option value="R3">R3 — Roda 3</option><option value="R4">R4 — Roda 4</option></select>
+          <input id="tf-label" placeholder="Label (Roda 2 — Motor)">
+          <input id="tf-token" type="number" min="0" value="1" placeholder="Biaya Token">
+          <input id="tf-rp" type="number" min="0" value="2000" placeholder="Rupiah / Token">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="tariffSave()">💾 Simpan / Update</button>
+          <button class="btn" onclick="tariffReset()">Batal Edit</button>
+          <button class="btn btn-amber" onclick="printSlipDoc(tariffSlip())">🖨️ Cetak Tarif A4</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Tarif Retribusi Parkir (Perda)</h2>
+        <table><thead><tr><th>Kode</th><th>Label</th><th>Token</th><th>Rp/Token</th><th>Aksi</th></tr></thead><tbody id="m-tariffs"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SUB: KAPASITAS RESERVASI -->
+    <div class="sub-view" id="ms-sub-cap">
+      <div class="card no-print">
+        <h2>Atur Kapasitas Reservasi per Zona <span class="pill p-amber" style="font-size:10px;">TERHUBUNG LANGSUNG KE MESIN RESERVASI</span></h2>
+        <p style="font-size:11.5px;color:#64748b;margin-bottom:8px;">Isi <strong>0</strong> saat event/hari besar untuk <u>menutup reservasi</u> zona tersebut. Perubahan langsung berlaku pada transaksi <code>siparkir_book_slot</code> (tanpa deploy).</p>
+        <div class="form-grid">
+          <select id="ca-zone"></select>
+          <input id="ca-cap" type="number" min="0" value="10" placeholder="Kapasitas slot reservasi">
+        </div>
+        <button class="btn btn-green" onclick="capSave()">💾 Simpan Kapasitas</button>
+      </div>
+      <div class="card">
+        <h2>Kapasitas Reservasi Aktif</h2>
+        <table><thead><tr><th>Zona</th><th>Kapasitas</th><th>Aksi</th></tr></thead><tbody id="ca-body"></tbody></table>
+      </div>
     </div>
   </section>
 
-  <!-- 7. CETAK INVOICE & KARCIS -->
   <section id="pane-invoice" class="tab-pane">
     <div class="card" id="invoice-box" style="border:2px solid #0f4c81;">
       <div style="display:flex; justify-content:space-between; border-bottom:2px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
@@ -236,6 +528,7 @@
     </div>
   </section>
 </main>
+<div id="print-slip"></div>
 <div id="toast"></div>
 
 <script src="../icons-3d.js"></script>
@@ -243,7 +536,8 @@
 <script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
 <script>
-let cache = { users: [], sessions: [], zones: [], attendants: [], reports: [], assets: [], payroll: [], bookings: [] };
+let cache = { users: [], sessions: [], zones: [], attendants: [], reports: [], assets: [], payroll: [], bookings: [], maintenance: [], attendance: [], leaves: [], tariffs: [], posTx: [], zonecap: [] };
+const editState = {};
 
 function toast(m) {
   const el = document.getElementById("toast");
@@ -257,6 +551,67 @@ function openTab(tab) {
   document.getElementById("pane-" + tab).classList.add("active");
   document.getElementById("nav-" + tab).classList.add("active");
 }
+
+/* ===== Cetak profesional: EDC 58mm / Thermal Mini 58mm / A4 ===== */
+const ADM_PZ_LABEL = { edc: 'EDC 58×90mm', thermal: 'Thermal Mini 58mm', a4: 'A4' };
+const ADM_PZ_PAGE = { edc: 'size:58mm 90mm; margin:2mm;', thermal: 'size:58mm auto; margin:2mm;', a4: 'size:A4; margin:12mm;' };
+function setAdminPrintSize(sz) {
+  localStorage.setItem('admin_print_size', sz);
+  document.body.classList.remove('pz-edc', 'pz-thermal', 'pz-a4');
+  document.body.classList.add('pz-' + sz);
+  let st = document.getElementById('adm-print-style');
+  if (!st) { st = document.createElement('style'); st.id = 'adm-print-style'; document.head.appendChild(st); }
+  st.textContent = '@page { ' + ADM_PZ_PAGE[sz] + ' }';
+  ['edc', 'thermal', 'a4'].forEach(k => { const b = document.getElementById('adm-psz-' + k); if (b) b.classList.toggle('active', k === sz); });
+  toast('Ukuran kertas: ' + ADM_PZ_LABEL[sz]);
+}
+function subTab(btn, targetId) {
+  const prefix = targetId.split('-')[0] + '-' + targetId.split('-')[1] + '-';
+  document.querySelectorAll('.sub-view').forEach(v => { if (v.id.startsWith(prefix)) v.classList.remove('active'); });
+  const t = document.getElementById(targetId); if (t) t.classList.add('active');
+  btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function slipHead(title, sub) {
+  return `<div style="text-align:center;letter-spacing:3px;font-size:7.5pt;">PEMERINTAH KABUPATEN DATI II</div><div style="text-align:center;font-size:12pt;font-weight:800;">DINAS PERHUBUNGAN</div><div style="text-align:center;font-size:7.5pt;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;">${sub || 'SI-PARKIR — Sistem Informasi Parkir Terpadu'}</div><h2 style="text-align:center;font-size:14pt;margin:6px 0 12px;">${title}</h2>`;
+}
+function slipFoot(role, nama) {
+  const tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<div class="sign-grid"><div>Mengetahui,<br>Kepala Dinas Perhubungan<br>Kabupaten Dati II<br><br><br><br><strong>( H. Sutrisno, M.T. )</strong></div><div>Dati II, ${tgl}<br>${role || 'Admin Lahan'}<br><br><br><br><strong>( ${nama || 'Admin Lahan'} )</strong></div></div>`;
+}
+function printSlipDoc(bodyHtml, raw) {
+  const slip = document.getElementById('print-slip');
+  slip.innerHTML = raw ? slipHead('DOKUMEN SI-PARKIR', 'Cetakan sistem SI-PARKIR DATI II') + bodyHtml + slipFoot('Admin Lahan') : bodyHtml;
+  document.body.classList.add('printing-slip');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-slip'), 700);
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('printing-slip'));
+function slipTable(headers, rows) {
+  return `<table style="width:100%;border-collapse:collapse;font-size:8pt;margin:8px 0;"><thead><tr>${headers.map(x => `<th style="border:1px solid #333;background:#e8e8e8;padding:4px;">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #333;padding:4px;">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function csvEsc(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+function downloadCSV(name, head, rows) {
+  const body = [head.map(csvEsc).join(',')].concat(rows.map(r => r.map(csvEsc).join(','))).join('\n');
+  const blob = new Blob([body], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.csv'; a.click();
+}
+function exportTableCSV(kind) {
+  const c = cache;
+  if (kind === 'crm') downloadCSV('pelanggan', ['ID','Nama','Plat','Jenis','Token','Subsidi'], c.users.map(u => [u.id, u.full_name, u.plate_number, u.vehicle_type, u.token_balance, u.subsidy_active ? 'Ya' : 'Tidak']));
+  else if (kind === 'rep') downloadCSV('pengaduan', ['Kode','Waktu','Tipe','Deskripsi','Status'], c.reports.map(r => [r.report_code, r.created_at, r.report_type, r.description, r.status]));
+  else if (kind === 'assets') downloadCSV('aset', ['ID','Nama','Kategori','Zona','Qty','Kondisi'], c.assets.map(a => [a.id, a.asset_name, a.category, a.zone_name, a.qty, a.condition]));
+  else if (kind === 'maint') downloadCSV('perawatan_aset', ['Tanggal','Aset','Aksi','Teknisi','Biaya','Catatan'], c.maintenance.map(m => [m.created_at, m.asset_id, m.action_type, m.officer, m.cost_rp, m.note]));
+  else if (kind === 'jukir') downloadCSV('data_jukir', ['ID','Nama','Zona','Shift','Komisi','Status'], c.attendants.map(j => [j.id, j.full_name, j.zone_name, j.shift, j.commission_rp, j.status]));
+  else if (kind === 'absen') downloadCSV('rekap_absensi', ['Tanggal','Jukir','Masuk','Pulang','Status','Catatan'], c.attendance.map(a => [a.work_date, a.attendant_name, a.check_in || '-', a.check_out || '-', a.status, a.note || '']));
+  else if (kind === 'leaves') downloadCSV('cuti_izin', ['Nama','Jenis','Tanggal','Alasan','Status'], c.leaves.map(l => [l.attendant_name, l.leave_type, l.leave_date, l.reason, l.status]));
+  else if (kind === 'pay') downloadCSV('payroll', ['Periode','Jukir','Pokok','Komisi','BPJS','Netto','Status'], c.payroll.map(p => [p.period, p.attendant_name, p.base_salary_rp, p.commission_rp, p.bpjs_deduction_rp, p.net_pay_rp, p.status]));
+  else if (kind === 'pos') downloadCSV('faktur_pos', ['Faktur','Waktu','Lahan','User','Token','Total','Metode'], c.posTx.map(p => [p.invoice_no, p.created_at, p.zone_id, p.user_name, p.token_qty, p.total_rp, p.payment_method]));
+  else if (kind === 'gps') downloadCSV('lokasi_kendaraan', ['Plat','Wilayah','Zona','Lat','Lng','Sumber','Update'], (c.locs || []).map(l => [l.plate_number, l.region_code, l.zone_name, l.lat, l.lng, l.gps_source, l.updated_at]));
+  else if (kind === 'zones') downloadCSV('master_zona', ['ID','Nama','Wilayah','R2','R3','R4','Kuota','Status'], c.zones.map(z => [z.id, z.zone_name, z.district, z.capacity_r2, z.capacity_r3, z.capacity_r4, z.token_quota, z.status]));
+  else if (kind === 'sessions') downloadCSV('laporan_admin_lahan', ['Kode','Plat','Kendaraan','Token','Status'], c.sessions.map(s => [s.session_code, s.plate_number, s.vehicle_type, s.token_cost, s.status]));
+}
+
 
 
 /* ===== Modul Reservasi Lahan (Admin) ===== */
@@ -372,7 +727,7 @@ function exportBookingsCSV() {
 
 async function syncData() {
   try {
-    const [users, sessions, zones, attendants, reports, assets, payroll, locs] = await Promise.all([
+    const [users, sessions, zones, attendants, reports, assets, payroll, locs, maintenance, attendance, leaves, tariffs, posTx, zonecap] = await Promise.all([
       SIPARKIR_DB.select("siparkir_users", "select=*"),
       SIPARKIR_DB.select("siparkir_sessions", "order=checkin_at.desc&limit=50"),
       SIPARKIR_DB.select("siparkir_zones", "order=id.asc"),
@@ -380,22 +735,29 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
-      SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30")
+      SIPARKIR_DB.select("siparkir_vehicle_locations", "order=updated_at.desc&limit=30"),
+      SIPARKIR_DB.select("siparkir_asset_maintenance", "order=created_at.desc&limit=50"),
+      SIPARKIR_DB.select("siparkir_attendance", "order=work_date.desc,created_at.desc&limit=300"),
+      SIPARKIR_DB.select("siparkir_hrd_leaves", "order=created_at.desc&limit=50"),
+      SIPARKIR_DB.select("siparkir_tariffs", "select=*"),
+      SIPARKIR_DB.select("siparkir_token_pos", "order=created_at.desc&limit=50"),
+      SIPARKIR_DB.select("siparkir_zone_capacity", "order=zone_name.asc")
     ]);
-    cache = { users, sessions, zones, attendants, reports, assets, payroll, locs };
-    render();
+    cache = { ...cache, users, sessions, zones, attendants, reports, assets, payroll, locs, maintenance, attendance, leaves, tariffs, posTx, zonecap };
+    renderAll();
   } catch (e) { console.error(e); }
 }
 
-function render() {
+
+function renderAll() {
   const { users, sessions, zones, attendants, reports, assets, payroll } = cache;
   const done = sessions.filter(s => s.status === "COMPLETED");
-  const rev = done.reduce((a, b) => a + b.token_cost * 2000, 0);
-  const openRep = reports.filter(r => r.status === "Baru").length;
+  const rev = done.reduce((a, b) => a + (b.token_cost || 0) * 2000, 0);
+  const openRep = reports.filter(r => r.status === "Baru" || r.status === "PENDING").length;
 
   document.getElementById("k-act").textContent = sessions.filter(s => s.status === "ACTIVE").length;
   document.getElementById("k-rev").textContent = SIPARKIR_DB.formatRp(rev);
-  document.getElementById("k-ast").textContent = assets.reduce((a, b) => a + b.qty, 0);
+  document.getElementById("k-ast").textContent = assets.reduce((a, b) => a + (b.qty || 0), 0);
   document.getElementById("k-rep").textContent = openRep;
   document.getElementById("b-rep").textContent = openRep;
 
@@ -403,37 +765,7 @@ function render() {
     <tr><td><strong>${s.session_code}</strong></td><td>${SIPARKIR_DB.formatTime(s.checkin_at)}</td><td>${s.plate_number}</td><td>${s.vehicle_type}</td><td>${s.media_type}</td><td>${s.token_cost}</td><td><span class="pill ${s.status==='ACTIVE'?'p-blue':'p-green'}">${s.status}</span></td></tr>
   `).join("");
 
-  document.getElementById("crm-users").innerHTML = users.map(u => `
-    <tr><td>${u.id}</td><td><strong>${u.full_name}</strong></td><td>${u.plate_number}</td><td>${u.vehicle_type}</td><td>${u.token_balance} Tkn</td><td><span class="pill p-green">${u.subsidy_active?'Aktif':'Mandiri'}</span></td></tr>
-  `).join("");
-
-  document.getElementById("rep-list").innerHTML = reports.map(r => `
-    <div style="padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
-      <strong>${r.report_code} · ${r.report_type}</strong> <span class="pill ${r.status==='Baru'?'p-red':'p-green'}">${r.status}</span>
-      <div style="font-size:12px; color:#475569; margin:4px 0;">${r.description}</div>
-      ${r.status==='Baru'?`<button class="btn btn-green" onclick="resolveRep('${r.id}','${r.report_code}')">Tindaklanjuti</button>`:''}
-    </div>
-  `).join("") || `<div style="color:#64748b;">• Tidak ada komplain.</div>`;
-
-  document.getElementById("erp-body").innerHTML = assets.map(a => `
-    <tr><td><strong>${a.id}</strong></td><td>${a.asset_name}</td><td>${a.category}</td><td>${a.zone_name}</td><td>${a.qty}</td><td><span class="pill p-green">${a.condition}</span></td></tr>
-  `).join("");
-
-  document.getElementById("hrd-jukir").innerHTML = attendants.map(j => `
-    <tr><td>${j.id}</td><td><strong>${j.full_name}</strong></td><td>${j.zone_name}</td><td>${j.shift||'Pagi'}</td><td>${SIPARKIR_DB.formatRp(j.commission_rp)}</td><td><button class="btn btn-green" onclick="runPayroll('${j.id}','${j.full_name}',${j.commission_rp})">💵 Cairkan Payroll</button></td></tr>
-  `).join("");
-
-  document.getElementById("hrd-pay").innerHTML = payroll.map(p => `
-    <tr><td>${p.period}</td><td>${p.attendant_name}</td><td>${SIPARKIR_DB.formatRp(p.base_salary_rp)}</td><td>${SIPARKIR_DB.formatRp(p.commission_rp)}</td><td>-${SIPARKIR_DB.formatRp(p.bpjs_deduction_rp)}</td><td><strong>${SIPARKIR_DB.formatRp(p.net_pay_rp)}</strong></td><td><span class="pill p-green">${p.status}</span></td></tr>
-  `).join("") || `<tr><td colspan="7" style="color:#64748b;">Belum ada payroll yang dicairkan.</td></tr>`;
-
-  document.getElementById("m-zones").innerHTML = zones.map(z => `
-    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4} · Kuota: ${z.token_quota||500} Tkn</td><td><span class="pill p-green">${z.status}</span></td></tr>
-  `).join("");
-  const gpsBody = document.getElementById("adm-gps-body");
-  if (gpsBody) gpsBody.innerHTML = (cache.locs || []).map(l => `
-    <tr><td><strong>${l.plate_number}</strong></td><td>${l.region_code}</td><td>${l.zone_name}</td><td style="font-family:monospace;">${l.lat}, ${l.lng}</td><td>${l.gps_source}</td><td>${SIPARKIR_DB.formatTime(l.updated_at)}</td></tr>
-  `).join("");
+  renderCRM(); renderREP(); renderERP(); renderMAINT(); renderJukir(); renderAbsensi(); renderLeaves(); renderPayroll(); renderPOS(); renderGPS(); renderZones(); renderTariffs(); renderZoneCap(); hrKPIs();
 
   document.getElementById("inv-date").textContent = new Date().toLocaleDateString("id-ID");
   document.getElementById("inv-cnt").textContent = done.length;
@@ -441,27 +773,123 @@ function render() {
   document.getElementById("inv-pad").textContent = SIPARKIR_DB.formatRp(Math.round(rev * 0.60));
 }
 
-async function addAsset() {
-  const id = document.getElementById("a-id").value.trim().toUpperCase();
-  const asset_name = document.getElementById("a-name").value.trim();
-  if (!id || !asset_name) return toast("Isi Kode & Nama Aset!");
-  await SIPARKIR_DB.insert("siparkir_assets", {
-    id, asset_name, category: document.getElementById("a-cat").value,
-    zone_name: document.getElementById("a-zone").value, qty: parseInt(document.getElementById("a-qty").value) || 1, condition: "BAIK"
-  });
-  toast("• Aset ERP tersimpan di Supabase!");
-  syncData();
+/* ============ CRM ============ */
+function crmMatch(u, q) { q = (q || '').toLowerCase(); return !q || [u.id, u.full_name, u.plate_number].some(v => String(v || '').toLowerCase().includes(q)); }
+function renderCRM() {
+  const q = (document.getElementById('crm-search') || {}).value || '';
+  const rows = (cache.users || []).filter(u => crmMatch(u, q));
+  document.getElementById('crm-k-tot').textContent = cache.users.length;
+  document.getElementById('crm-k-sub').textContent = cache.users.filter(u => u.subsidy_active).length;
+  document.getElementById('crm-users').innerHTML = rows.map(u => `
+    <tr><td>${u.id}</td><td><strong>${u.full_name}</strong></td><td>${u.plate_number}</td><td>${u.vehicle_type}</td><td>${u.token_balance} Tkn</td><td><span class="pill ${u.subsidy_active?'p-green':'p-blue'}">${u.subsidy_active?'Subsidi':'Mandiri'}</span></td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="crmEdit('${u.id}')">Edit</button> <button class="btn-xs btn-del" onclick="crmDelete('${u.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Tidak ada data.</td></tr>';
+}
+function crmReset() { editState.crm = null; ['cf-id','cf-name','cf-plate'].forEach(i => document.getElementById(i).value = ''); document.getElementById('cf-token').value = 10; document.getElementById('cf-sub').checked = false; document.getElementById('crm-form-mode').textContent = 'MODE TAMBAH'; }
+function crmEdit(id) {
+  const u = cache.users.find(x => x.id === id); if (!u) return;
+  editState.crm = id;
+  document.getElementById('cf-id').value = u.id; document.getElementById('cf-name').value = u.full_name; document.getElementById('cf-plate').value = u.plate_number; document.getElementById('cf-veh').value = u.vehicle_type; document.getElementById('cf-token').value = u.token_balance; document.getElementById('cf-sub').checked = !!u.subsidy_active; document.getElementById('crm-form-mode').textContent = 'EDIT: ' + id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function crmSave() {
+  const id = document.getElementById('cf-id').value.trim().toUpperCase(), name = document.getElementById('cf-name').value.trim(), plate = document.getElementById('cf-plate').value.trim().toUpperCase();
+  if (!id || !name || !plate) return toast('ID, Nama, dan Plat wajib diisi!');
+  const payload = { full_name: name, plate_number: plate, vehicle_type: document.getElementById('cf-veh').value, token_balance: parseInt(document.getElementById('cf-token').value) || 0, subsidy_active: document.getElementById('cf-sub').checked };
+  if (editState.crm) { await SIPARKIR_DB.update('siparkir_users', 'id=eq.' + encodeURIComponent(id), payload); toast('Data pelanggan diupdate.'); }
+  else { await SIPARKIR_DB.insert('siparkir_users', { id, ...payload }); toast('Pelanggan baru terdaftar.'); }
+  await SIPARKIR_DB.addAudit('CRM_SAVE', `Data pelanggan ${id} disimpan oleh Admin Lahan`);
+  crmReset(); syncData();
+}
+async function crmDelete(id) {
+  if (!confirm('Hapus pelanggan ' + id + '? Saldo token & riwayat tidak terhapus.')) return;
+  await SIPARKIR_DB.del('siparkir_users', 'id=eq.' + encodeURIComponent(id));
+  await SIPARKIR_DB.addAudit('CRM_DELETE', `Pelanggan ${id} dihapus`);
+  toast('Pelanggan dihapus.'); syncData();
+}
+function crmPrint() {
+  const rows = (cache.users || []).map(u => [u.id, u.full_name, u.plate_number, u.vehicle_type, u.token_balance + ' Tkn', u.subsidy_active ? 'Subsidi' : 'Mandiri']);
+  printSlipDoc(slipHead('DIREKTORI PELANGGAN / WARGA', 'Daftar Pemilih Kendaraan Terdaftar — SI-PARKIR DATI II') + slipTable(['ID','Nama','Plat','Jenis','Token','Subsidi'], rows) + slipFoot('Admin Lahan'));
+}
+function renderREP() {
+  const rs = cache.reports || [];
+  const open = rs.filter(r => r.status === 'Baru').length;
+  const done = rs.filter(r => r.status !== 'Baru').length;
+  document.getElementById('crm-k-open').textContent = open;
+  document.getElementById('crm-k-done').textContent = done;
+  document.getElementById('rep-body').innerHTML = rs.map(r => `
+    <tr><td><strong>${r.report_code || '-'}</strong></td><td>${SIPARKIR_DB.formatTime(r.created_at)}</td><td>${r.report_type || '-'}</td><td style="max-width:260px;">${r.description || ''}</td>
+    <td><span class="pill ${r.status==='Baru'?'p-red':'p-green'}">${r.status}</span></td>
+    <td style="white-space:nowrap;">${r.status==='Baru' ? `<button class="btn-xs btn-edit" onclick="repSet('${r.id}','Ditindaklanjuti')">Proses</button> ` : ''}<button class="btn-xs btn-del" onclick="repDelete('${r.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="6" style="color:#64748b;">Tidak ada tiket.</td></tr>';
+}
+async function repAdd() {
+  const rep = document.getElementById('tk-reporter').value.trim(), desc = document.getElementById('tk-desc').value.trim();
+  if (!rep || !desc) return toast('Nama pelapor & deskripsi wajib diisi!');
+  await SIPARKIR_DB.insert('siparkir_reports', { report_code: 'CRM-' + Math.floor(10000 + Math.random() * 90000), zone_name: document.getElementById('tk-zone').value, report_type: document.getElementById('tk-type').value, description: desc, reporter_name: rep, status: 'Baru' });
+  await SIPARKIR_DB.addAudit('CRM_TICKET', `Tiket baru dari ${rep}: ${desc.slice(0, 60)}`);
+  document.getElementById('tk-reporter').value = ''; document.getElementById('tk-desc').value = '';
+  toast('Tiket pengaduan tercatat.'); syncData();
+}
+async function repSet(id, status) { await SIPARKIR_DB.update('siparkir_reports', 'id=eq.' + id, { status }); await SIPARKIR_DB.addAudit('CRM_TICKET_UPDATE', `Tiket ${id.slice(0,8)} → ${status}`); toast('Status tiket diperbarui.'); syncData(); }
+async function repDelete(id) { if (!confirm('Hapus tiket ini?')) return; await SIPARKIR_DB.del('siparkir_reports', 'id=eq.' + id); toast('Tiket dihapus.'); syncData(); }
+function repPrint() {
+  const rows = (cache.reports || []).map(r => [r.report_code, SIPARKIR_DB.formatTime(r.created_at), r.report_type, (r.description || '').slice(0, 60), r.status]);
+  printSlipDoc(slipHead('REKAP TIKET PENGADUAN WARGA', 'CRM Anti-Pungli & Layanan — SI-PARKIR DATI II') + slipTable(['Kode','Waktu','Tipe','Deskripsi','Status'], rows) + slipFoot('Admin Lahan'));
 }
 
-async function runPayroll(id, name, comm) {
-  const base = 1500000, bpjs = 75000, net = base + comm - bpjs;
-  await SIPARKIR_DB.insert("siparkir_payroll", {
-    period: "Desember 2026", attendant_id: id, attendant_name: name,
-    base_salary_rp: base, commission_rp: comm, bpjs_deduction_rp: bpjs, net_pay_rp: net, status: "DICAIRKAN"
-  });
-  await SIPARKIR_DB.addAudit("HRD_PAYROLL", `Payroll ${name} (${id}) dicairkan: ${SIPARKIR_DB.formatRp(net)}`);
-  toast(`💵 Payroll ${name} dicairkan (${SIPARKIR_DB.formatRp(net)})!`);
-  syncData();
+/* ============ ERP ============ */
+function renderERP() {
+  const q = (document.getElementById('erp-search') || {}).value || '';
+  const rows = (cache.assets || []).filter(a => !q || [a.id, a.asset_name, a.category, a.zone_name].some(v => String(v || '').toLowerCase().includes(q.toLowerCase())));
+  document.getElementById('erp-k-tot').textContent = cache.assets.reduce((a, b) => a + (b.qty || 0), 0);
+  document.getElementById('erp-k-brk').textContent = cache.assets.filter(a => a.condition !== 'BAIK').length;
+  document.getElementById('erp-k-cost').textContent = SIPARKIR_DB.formatRp((cache.maintenance || []).reduce((a, b) => a + (b.cost_rp || 0), 0));
+  document.getElementById('erp-body').innerHTML = rows.map(a => `
+    <tr><td><strong>${a.id}</strong></td><td>${a.asset_name}</td><td>${a.category}</td><td>${a.zone_name}</td><td>${a.qty}</td><td><span class="pill ${a.condition==='BAIK'?'p-green':'p-red'}">${a.condition}</span></td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="assetEdit('${a.id}')">Edit</button> <button class="btn-xs btn-del" onclick="assetDelete('${a.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Tidak ada data.</td></tr>';
+  const sel = document.getElementById('mt-asset');
+  if (sel) sel.innerHTML = (cache.assets || []).map(a => `<option value="${a.id}">${a.id} — ${a.asset_name}</option>`).join('');
+}
+function assetReset() { editState.asset = null; ['a2-id','a2-name'].forEach(i => document.getElementById(i).value = ''); document.getElementById('a2-qty').value = 1; document.getElementById('a2-cond').value = 'BAIK'; document.getElementById('erp-form-mode').textContent = 'MODE TAMBAH'; }
+function assetEdit(id) {
+  const a = cache.assets.find(x => x.id === id); if (!a) return;
+  editState.asset = id;
+  document.getElementById('a2-id').value = a.id; document.getElementById('a2-name').value = a.asset_name; document.getElementById('a2-cat').value = a.category; document.getElementById('a2-zone').value = a.zone_name; document.getElementById('a2-qty').value = a.qty; document.getElementById('a2-cond').value = a.condition; document.getElementById('erp-form-mode').textContent = 'EDIT: ' + id;
+}
+async function assetSave() {
+  const id = document.getElementById('a2-id').value.trim().toUpperCase(), name = document.getElementById('a2-name').value.trim();
+  if (!id || !name) return toast('Kode & Nama Aset wajib diisi!');
+  const payload = { asset_name: name, category: document.getElementById('a2-cat').value, zone_name: document.getElementById('a2-zone').value, qty: parseInt(document.getElementById('a2-qty').value) || 1, condition: document.getElementById('a2-cond').value };
+  if (editState.asset) { await SIPARKIR_DB.update('siparkir_assets', 'id=eq.' + encodeURIComponent(id), payload); toast('Aset diupdate.'); }
+  else { await SIPARKIR_DB.insert('siparkir_assets', { id, ...payload }); toast('Aset tersimpan.'); }
+  await SIPARKIR_DB.addAudit('ERP_ASSET_SAVE', `Aset ${id} disimpan`);
+  assetReset(); syncData();
+}
+async function assetDelete(id) { if (!confirm('Hapus aset ' + id + '?')) return; await SIPARKIR_DB.del('siparkir_assets', 'id=eq.' + encodeURIComponent(id)); await SIPARKIR_DB.addAudit('ERP_ASSET_DELETE', `Aset ${id} dihapus`); toast('Aset dihapus.'); syncData(); }
+function assetPrint() {
+  const rows = (cache.assets || []).map(a => [a.id, a.asset_name, a.category, a.zone_name, String(a.qty), a.condition]);
+  printSlipDoc(slipHead('INVENTARIS & ASET OPERASIONAL', 'ERP Aset Perangkat — SI-PARKIR DATI II') + slipTable(['ID','Nama','Kategori','Lokasi','Qty','Kondisi'], rows) + slipFoot('Admin Lahan'));
+}
+function renderMAINT() {
+  document.getElementById('maint-body').innerHTML = (cache.maintenance || []).map(m => `
+    <tr><td>${SIPARKIR_DB.formatTime(m.created_at)}</td><td><strong>${m.asset_id}</strong></td><td>${m.action_type}</td><td>${m.officer || '-'}</td><td>${SIPARKIR_DB.formatRp(m.cost_rp)}</td><td>${m.note || '-'}</td>
+    <td><button class="btn-xs btn-del" onclick="maintDelete('${m.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Belum ada riwayat perawatan.</td></tr>';
+}
+async function maintAdd() {
+  const asset_id = document.getElementById('mt-asset').value;
+  if (!asset_id) return toast('Pilih aset dulu.');
+  await SIPARKIR_DB.insert('siparkir_asset_maintenance', { asset_id, action_type: document.getElementById('mt-action').value, officer: document.getElementById('mt-officer').value.trim(), cost_rp: parseInt(document.getElementById('mt-cost').value) || 0, note: document.getElementById('mt-note').value.trim() });
+  await SIPARKIR_DB.addAudit('ERP_ASSET_MAINT', `Perawatan ${asset_id} dicatat`);
+  document.getElementById('mt-officer').value = ''; document.getElementById('mt-note').value = ''; document.getElementById('mt-cost').value = 0;
+  toast('Perawatan tercatat.'); syncData();
+}
+async function maintDelete(id) { if (!confirm('Hapus log perawatan ini?')) return; await SIPARKIR_DB.del('siparkir_asset_maintenance', 'id=eq.' + id); toast('Log dihapus.'); syncData(); }
+function maintPrint() {
+  const rows = (cache.maintenance || []).map(m => [SIPARKIR_DB.formatTime(m.created_at), m.asset_id, m.action_type, m.officer || '-', SIPARKIR_DB.formatRp(m.cost_rp), (m.note || '-').slice(0, 50)]);
+  printSlipDoc(slipHead('LOG PERAWATAN & KALIBRASI ASET', 'ERP Aset — SI-PARKIR DATI II') + slipTable(['Tanggal','Aset','Aksi','Teknisi','Biaya','Catatan'], rows) + slipFoot('Admin Lahan'));
 }
 
 async function adminTopUp() {
@@ -479,26 +907,280 @@ async function adminTopUp() {
   await SIPARKIR_DB.insert("siparkir_token_pos", { invoice_no: inv, zone_id: zoneId, user_id: uid, user_name: u.full_name, token_qty: amt, total_rp: totalRp, payment_method: pay });
   await SIPARKIR_DB.addAudit("POS_TOPUP", `Faktur ${inv}: Top-Up +${amt} Token (${SIPARKIR_DB.formatRp(totalRp)}) via ${pay} di ${zoneId}`);
   document.getElementById("pos-receipt").style.display = "block";
-  document.getElementById("pos-receipt-body").innerHTML = `No. Faktur: <strong>${inv}</strong><br>Pelanggan: <strong>${u.full_name}</strong> (${u.plate_number})<br>Jumlah: <strong>+${amt} Token</strong> · Total: <strong>${SIPARKIR_DB.formatRp(totalRp)}</strong> (${pay})<br>Lahan: ${zoneId} · Tanggal: ${new Date().toLocaleString("id-ID")}`;
-  toast(`• POS Top-Up +${amt} Token berhasil! Faktur ${inv} siap cetak.`);
+  document.getElementById("pos-receipt-body").innerHTML = slipHead('FAKTUR TOP-UP TOKEN PARKIR', 'Bukti resmi transaksi POS — SI-PARKIR DATI II')
+    + `<div style="font-size:10.5pt;line-height:1.9;">No. Faktur : <strong>${inv}</strong><br>Pelanggan : <strong>${u.full_name}</strong> (${u.plate_number})<br>ID Warga &nbsp;: ${u.id}<br>Jumlah &nbsp;&nbsp;&nbsp;: <strong>+${amt} Token</strong><br>Total &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${SIPARKIR_DB.formatRp(totalRp)}</strong> (${pay})<br>Lahan &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${zoneId}<br>Tanggal &nbsp;&nbsp;&nbsp;: ${new Date().toLocaleString("id-ID")}</div>`
+    + slipFoot('Kasir Lahan', 'Kasir POS');
+  toast(`POS Top-Up +${amt} Token berhasil! Faktur ${inv} siap cetak.`);
   syncData();
 }
 
-async function resolveRep(id, code) {
-  await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "Ditindaklanjuti" });
-  toast(`• Tiket ${code} selesai ditindaklanjuti.`);
-  syncData();
+
+/* ============ POS: riwayat & reversal ============ */
+function renderPOS() {
+  const q = (document.getElementById('pos-search') || {}).value || '';
+  const rows = (cache.posTx || []).filter(p => !q || [p.invoice_no, p.user_name, p.user_id, p.zone_id].some(v => String(v || '').toLowerCase().includes(q.toLowerCase())));
+  const today = new Date().toISOString().slice(0, 10);
+  const tdy = (cache.posTx || []).filter(p => String(p.created_at || '').slice(0, 10) === today);
+  document.getElementById('pos-k-cnt').textContent = tdy.length;
+  document.getElementById('pos-k-tok').textContent = tdy.reduce((a, b) => a + (b.token_qty || 0), 0) + ' Tkn';
+  document.getElementById('pos-k-rev').textContent = SIPARKIR_DB.formatRp(tdy.reduce((a, b) => a + (b.total_rp || 0), 0));
+  document.getElementById('pos-hist').innerHTML = rows.map(p => `
+    <tr><td><strong>${p.invoice_no}</strong></td><td>${SIPARKIR_DB.formatTime(p.created_at)}</td><td>${p.zone_id}</td><td>${p.user_name}<br><small style="color:#64748b;">${p.user_id}</small></td><td>+${p.token_qty}</td><td>${SIPARKIR_DB.formatRp(p.total_rp)}</td><td>${p.payment_method}</td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="posReprint('${p.id}')">Cetak</button> <button class="btn-xs btn-del" onclick="posVoid('${p.id}')">Batal</button></td></tr>
+  `).join('') || '<tr><td colspan="8" style="color:#64748b;">Belum ada faktur.</td></tr>';
+}
+function posReprint(id) {
+  const p = (cache.posTx || []).find(x => String(x.id) === String(id)); if (!p) return;
+  const body = slipHead('FAKTUR TOP-UP TOKEN PARKIR', 'Salinan Faktur — SI-PARKIR DATI II')
+    + `<div style="font-size:10.5pt;line-height:1.9;">No. Faktur : <strong>${p.invoice_no}</strong><br>Pelanggan : <strong>${p.user_name}</strong> (${p.user_id})<br>Jumlah &nbsp;&nbsp;&nbsp;: <strong>+${p.token_qty} Token</strong><br>Total &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${SIPARKIR_DB.formatRp(p.total_rp)}</strong> (${p.payment_method})<br>Lahan &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${p.zone_id}<br>Tanggal &nbsp;&nbsp;&nbsp;: ${new Date(p.created_at).toLocaleString('id-ID')}</div>` + slipFoot('Kasir Lahan', 'Kasir POS');
+  printSlipDoc(body);
+}
+async function posVoid(id) {
+  const p = (cache.posTx || []).find(x => String(x.id) === String(id)); if (!p) return;
+  if (!confirm(`BATALKAN faktur ${p.invoice_no}? Token pelanggan akan DITARIK KEMBALI (−${p.token_qty}).`)) return;
+  const [u] = await SIPARKIR_DB.select('siparkir_users', `id=eq.${p.user_id}`);
+  if (u) await SIPARKIR_DB.update('siparkir_users', `id=eq.${u.id}`, { token_balance: Math.max(0, (u.token_balance || 0) - (p.token_qty || 0)) });
+  await SIPARKIR_DB.del('siparkir_token_pos', `id=eq.${id}`);
+  await SIPARKIR_DB.addAudit('POS_VOID', `Faktur ${p.invoice_no} dibatalkan, −${p.token_qty} Token dari ${p.user_id}`);
+  toast('Faktur dibatalkan & token ditarik kembali.'); syncData();
+}
+function posPrint() {
+  const rows = (cache.posTx || []).map(p => [p.invoice_no, SIPARKIR_DB.formatTime(p.created_at), p.zone_id, p.user_name, '+' + p.token_qty, SIPARKIR_DB.formatRp(p.total_rp), p.payment_method]);
+  printSlipDoc(slipHead('REKAP FAKTUR TOP-UP TOKEN', 'POS Top-Up — SI-PARKIR DATI II') + slipTable(['Faktur','Waktu','Lahan','User','Token','Total','Metode'], rows) + slipFoot('Kasir Lahan'));
 }
 
-function exportCSV() {
-  const rows = [["Kode","Plat","Kendaraan","Token","Status"]];
-  cache.sessions.forEach(s => rows.push([s.session_code, s.plate_number, s.vehicle_type, s.token_cost, s.status]));
-  const a = document.createElement("a");
-  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(rows.map(r=>r.join(",")).join("\n"));
-  a.download = "laporan_admin_lahan.csv";
-  a.click();
+/* ============ HRD: Jukir CRUD ============ */
+function renderJukir() {
+  document.getElementById('hrd-jukir').innerHTML = (cache.attendants || []).map(j => `
+    <tr><td>${j.id}</td><td><strong>${j.full_name}</strong></td><td>${j.zone_name}</td><td style="font-size:11px;">${j.shift || '-'}</td><td>${SIPARKIR_DB.formatRp(j.commission_rp)}</td><td><span class="pill ${j.status==='AKTIF'||!j.status?'p-green':'p-red'}">${j.status || 'AKTIF'}</span></td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="attEdit('${j.id}')">Edit</button> <button class="btn-xs" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;" onclick="payOne('${j.id}','${String(j.full_name).replace(/'/g, "\\'")}',${j.commission_rp || 0})">💵 Cairkan</button> <button class="btn-xs btn-del" onclick="attDelete('${j.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Belum ada jukir.</td></tr>';
+  const opts = (cache.attendants || []).map(j => `<option value="${j.id}">${j.id} — ${j.full_name}</option>`).join('');
+  ['ab-emp', 'lv2-emp'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+}
+function attReset() { editState.att = null; ['hf-id','hf-name','hf-comm'].forEach(i => document.getElementById(i).value = ''); document.getElementById('hf-comm').value = 0; document.getElementById('hf-status').value = 'AKTIF'; document.getElementById('att-form-mode').textContent = 'MODE TAMBAH'; }
+function attEdit(id) {
+  const j = (cache.attendants || []).find(x => x.id === id); if (!j) return;
+  editState.att = id;
+  document.getElementById('hf-id').value = j.id; document.getElementById('hf-name').value = j.full_name; document.getElementById('hf-zone').value = j.zone_name; document.getElementById('hf-shift').value = j.shift || 'Pagi (07:00–15:00)'; document.getElementById('hf-comm').value = j.commission_rp || 0; document.getElementById('hf-status').value = j.status || 'AKTIF'; document.getElementById('att-form-mode').textContent = 'EDIT: ' + id;
+}
+async function attSave() {
+  const id = document.getElementById('hf-id').value.trim().toUpperCase(), name = document.getElementById('hf-name').value.trim();
+  if (!id || !name) return toast('ID & Nama Jukir wajib diisi!');
+  const payload = { full_name: name, zone_name: document.getElementById('hf-zone').value, shift: document.getElementById('hf-shift').value, commission_rp: parseInt(document.getElementById('hf-comm').value) || 0, status: document.getElementById('hf-status').value };
+  if (editState.att) { await SIPARKIR_DB.update('siparkir_attendants', 'id=eq.' + encodeURIComponent(id), payload); toast('Data jukir diupdate.'); }
+  else { await SIPARKIR_DB.insert('siparkir_attendants', { id, ...payload, in_geofence: true, is_online: false }); toast('Jukir terdaftar.'); }
+  await SIPARKIR_DB.addAudit('HRD_ATTENDANT_SAVE', `Jukir ${id} disimpan`);
+  attReset(); syncData();
+}
+async function attDelete(id) {
+  if (!confirm('Hapus jukir ' + id + '? Data absensi & payroll tetap tersimpan.')) return;
+  await SIPARKIR_DB.del('siparkir_attendants', 'id=eq.' + encodeURIComponent(id));
+  await SIPARKIR_DB.addAudit('HRD_ATTENDANT_DELETE', `Jukir ${id} dihapus`);
+  toast('Jukir dihapus.'); syncData();
+}
+async function payOne(id, name, comm) {
+  const base = 1500000, bpjs = 75000, net = base + (comm || 0) - bpjs;
+  const period = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  await SIPARKIR_DB.insert('siparkir_payroll', { period, attendant_id: id, attendant_name: name, base_salary_rp: base, commission_rp: comm || 0, bpjs_deduction_rp: bpjs, net_pay_rp: net, status: 'DICAIRKAN' });
+  await SIPARKIR_DB.addAudit('HRD_PAYROLL', `Payroll ${name} (${id}) periode ${period}: ${SIPARKIR_DB.formatRp(net)}`);
+  toast(`Payroll ${name} dicairkan (${SIPARKIR_DB.formatRp(net)})`); syncData();
+}
+function payGenAll() {
+  const list = cache.attendants || [];
+  if (!confirm(`Generate payroll untuk ${list.length} jukir periode bulan ini?`)) return;
+  list.forEach(j => payOne(j.id, j.full_name, j.commission_rp || 0));
+}
+function hrKPIs() {
+  const today = new Date().toISOString().slice(0, 10);
+  const hadir = (cache.attendance || []).filter(a => a.work_date === today && (a.status === 'HADIR' || a.status === 'TERLAMBAT')).length;
+  document.getElementById('hrd-k-tot').textContent = (cache.attendants || []).length;
+  document.getElementById('hrd-k-hadir').textContent = hadir;
+  document.getElementById('hrd-k-leave').textContent = (cache.leaves || []).filter(l => l.status === 'PENDING').length;
+  document.getElementById('hrd-k-pay').textContent = SIPARKIR_DB.formatRp((cache.payroll || []).reduce((a, b) => a + (b.net_pay_rp || 0), 0));
 }
 
+/* ============ HRD: Absensi ============ */
+function absMonth() { return (document.getElementById('ab-month') || {}).value || new Date().toISOString().slice(0, 7); }
+function attName(id) { const j = (cache.attendants || []).find(x => x.id === id); return j ? j.full_name : id; }
+function renderAbsensi() {
+  const month = absMonth();
+  const monthLbl = document.getElementById('ab-recap-month'); if (monthLbl) monthLbl.textContent = month;
+  const rows = (cache.attendance || []).filter(a => String(a.work_date || '').startsWith(month));
+  const per = {};
+  rows.forEach(a => {
+    const k = a.attendant_id;
+    per[k] = per[k] || { name: a.attendant_name || attName(k), HADIR: 0, TERLAMBAT: 0, IJIN: 0, SAKIT: 0, CUTI: 0, ALPHA: 0, tot: 0 };
+    per[k][a.status] = (per[k][a.status] || 0) + 1; per[k].tot++;
+  });
+  document.getElementById('ab-recap').innerHTML = Object.values(per).map(p => `
+    <tr><td><strong>${p.name}</strong></td><td>${p.HADIR}</td><td>${p.TERLAMBAT}</td><td>${p.IJIN}</td><td>${p.SAKIT}</td><td>${p.CUTI}</td><td>${p.ALPHA}</td><td><strong>${p.tot}</strong></td></tr>
+  `).join('') || '<tr><td colspan="8" style="color:#64748b;">Belum ada absensi bulan ini.</td></tr>';
+  document.getElementById('ab-body').innerHTML = rows.map(a => `
+    <tr><td>${a.work_date}</td><td>${a.attendant_name || attName(a.attendant_id)}</td><td>${a.check_in || '-'}</td><td>${a.check_out || '-'}</td><td><span class="pill ${a.status==='HADIR'?'p-green':(a.status==='ALPHA'?'p-red':'p-amber')}">${a.status}</span></td><td>${a.note || '-'}</td>
+    <td><button class="btn-xs btn-del" onclick="absDelete('${a.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Belum ada data.</td></tr>';
+}
+async function absAdd() {
+  const empId = document.getElementById('ab-emp').value, date = document.getElementById('ab-date').value;
+  if (!empId || !date) return toast('Pilih jukir & tanggal!');
+  const payload = { attendant_id: empId, attendant_name: attName(empId), work_date: date, check_in: document.getElementById('ab-in').value || null, check_out: document.getElementById('ab-out').value || null, status: document.getElementById('ab-status').value, note: document.getElementById('ab-note').value.trim() || null };
+  const exist = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${empId}&work_date=eq.${date}`);
+  if (exist.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${exist[0].id}`, payload);
+  else await SIPARKIR_DB.insert('siparkir_attendance', payload);
+  await SIPARKIR_DB.addAudit('HRD_ATTENDANCE', `Absensi ${empId} ${date}: ${payload.status}`);
+  toast('Absensi tersimpan.'); syncData();
+}
+async function absDelete(id) { if (!confirm('Hapus baris absensi ini?')) return; await SIPARKIR_DB.del('siparkir_attendance', 'id=eq.' + id); toast('Absensi dihapus.'); syncData(); }
+function absPrint() {
+  const month = absMonth();
+  const rows = (cache.attendance || []).filter(a => String(a.work_date || '').startsWith(month));
+  const per = {};
+  rows.forEach(a => { const k = a.attendant_id; per[k] = per[k] || { name: a.attendant_name || attName(k), HADIR:0,TERLAMBAT:0,IJIN:0,SAKIT:0,CUTI:0,ALPHA:0,tot:0 }; per[k][a.status] = (per[k][a.status]||0)+1; per[k].tot++; });
+  const body = Object.values(per).map(p => [p.name, p.HADIR, p.TERLAMBAT, p.IJIN, p.SAKIT, p.CUTI, p.ALPHA, p.tot]);
+  printSlipDoc(slipHead('REKAP ABSENSI JUKIR — ' + month, 'Daftar Hadir & Kinerja Personel — SI-PARKIR DATI II')
+    + slipTable(['Jukir','Hadir','Terlambat','Ijin','Sakit','Cuti','Alpha','Total'], body)
+    + `<p style="font-size:9pt;">Rekap dicetak otomatis dari modul HRD — SI-PARKIR DATI II. Keterlambatan &gt;3x dapat menjadi dasar evaluasi kinerja.</p>` + slipFoot('Kabag TU / Kabid Parkir', 'Admin Lahan'));
+}
+
+/* ============ HRD: Cuti & Izin ============ */
+function renderLeaves() {
+  document.getElementById('lv2-body').innerHTML = (cache.leaves || []).map(l => `
+    <tr><td><strong>${l.attendant_name}</strong></td><td>${l.leave_type}</td><td>${l.leave_date}</td><td>${l.reason || '-'}</td><td><span class="pill ${l.status==='DISETUJUI'?'p-green':(l.status==='DITOLAK'?'p-red':'p-amber')}">${l.status}</span></td>
+    <td style="white-space:nowrap;">${l.status==='PENDING' ? `<button class="btn-xs btn-edit" onclick="lvSetStatus('${l.id}','DISETUJUI')">Setujui</button> <button class="btn-xs" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;" onclick="lvSetStatus('${l.id}','DITOLAK')">Tolak</button> ` : ''}<button class="btn-xs btn-del" onclick="lvDelete('${l.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="6" style="color:#64748b;">Belum ada pengajuan.</td></tr>';
+}
+async function lvAdd() {
+  const empId = document.getElementById('lv2-emp').value, date = document.getElementById('lv2-date').value, reason = document.getElementById('lv2-reason').value.trim();
+  if (!empId || !date || !reason) return toast('Lengkapi jukir, tanggal & alasan!');
+  await SIPARKIR_DB.insert('siparkir_hrd_leaves', { attendant_id: empId, attendant_name: attName(empId), leave_type: document.getElementById('lv2-type').value, leave_date: date, reason, status: 'PENDING' });
+  await SIPARKIR_DB.addAudit('HRD_LEAVE_ADD', `Pengajuan ${empId} ${date}`);
+  document.getElementById('lv2-reason').value = ''; toast('Pengajuan tercatat, menunggu persetujuan.'); syncData();
+}
+async function lvSetStatus(id, status) { await SIPARKIR_DB.update('siparkir_hrd_leaves', 'id=eq.' + id, { status }); await SIPARKIR_DB.addAudit('HRD_LEAVE_' + status, `Pengajuan ${id.slice(0,8)} → ${status}`); toast('Status: ' + status); syncData(); }
+async function lvDelete(id) { if (!confirm('Hapus pengajuan ini?')) return; await SIPARKIR_DB.del('siparkir_hrd_leaves', 'id=eq.' + id); toast('Pengajuan dihapus.'); syncData(); }
+function lvPrint() {
+  const rows = (cache.leaves || []).map(l => [l.attendant_name, l.leave_type, l.leave_date, (l.reason || '-').slice(0, 60), l.status]);
+  printSlipDoc(slipHead('REKAP CUTI & IZIN JUKIR', 'Manajemen Cuti — SI-PARKIR DATI II') + slipTable(['Nama','Jenis','Tanggal','Alasan','Status'], rows) + slipFoot('Kabid Parkir', 'Admin Lahan'));
+}
+
+/* ============ HRD: Payroll ============ */
+function renderPayroll() {
+  document.getElementById('hrd-pay').innerHTML = (cache.payroll || []).map(p => `
+    <tr><td>${p.period}</td><td>${p.attendant_name}</td><td>${SIPARKIR_DB.formatRp(p.base_salary_rp)}</td><td>${SIPARKIR_DB.formatRp(p.commission_rp)}</td><td>-${SIPARKIR_DB.formatRp(p.bpjs_deduction_rp)}</td><td><strong>${SIPARKIR_DB.formatRp(p.net_pay_rp)}</strong></td><td><span class="pill p-green">${p.status}</span></td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="paySlip('${p.id}')">Slip</button> <button class="btn-xs btn-del" onclick="payDelete('${p.id}')">Hapus</button></td></tr>
+  `).join('') || '<tr><td colspan="8" style="color:#64748b;">Belum ada payroll.</td></tr>';
+}
+function paySlip(id) {
+  const p = (cache.payroll || []).find(x => String(x.id) === String(id)); if (!p) return;
+  printSlipDoc(slipHead('SLIP GAJI PETUGAS JUKIR', 'Rahasia — SI-PARKIR DATI II')
+    + `<p><strong>Nama</strong>: ${p.attendant_name} &nbsp;|&nbsp; <strong>ID</strong>: ${p.attendant_id || '-'} &nbsp;|&nbsp; <strong>Periode</strong>: ${p.period}</p>`
+    + slipTable(['Komponen', 'Jumlah (Rp)'], [['Gaji Pokok', Number(p.base_salary_rp).toLocaleString('id-ID')], ['Komisi Jukir (25% cashless)', Number(p.commission_rp).toLocaleString('id-ID')], ['Potongan BPJS', '-' + Number(p.bpjs_deduction_rp).toLocaleString('id-ID')], ['TOTAL DITERIMA', Number(p.net_pay_rp).toLocaleString('id-ID')]])
+    + `<p style="font-size:9pt;">Slip sah tanpa stempel basah. Dicetak dari modul Payroll — SI-PARKIR DATI II.</p>` + slipFoot('Kasir Gaji / Bendahara', 'Admin Lahan'));
+}
+async function payDelete(id) { if (!confirm('Hapus slip payroll ini?')) return; await SIPARKIR_DB.del('siparkir_payroll', 'id=eq.' + id); toast('Slip dihapus.'); syncData(); }
+function paySummarySlip() {
+  const rows = (cache.payroll || []).map(p => [p.period, p.attendant_name, SIPARKIR_DB.formatRp(p.base_salary_rp), SIPARKIR_DB.formatRp(p.commission_rp), '-' + SIPARKIR_DB.formatRp(p.bpjs_deduction_rp), SIPARKIR_DB.formatRp(p.net_pay_rp)]);
+  const tot = (cache.payroll || []).reduce((a, b) => a + (b.net_pay_rp || 0), 0);
+  return slipHead('REKAP PAYROLL & BPJS JUKIR', 'Laporan Keuangan Personel — SI-PARKIR DATI II') + slipTable(['Periode','Jukir','Pokok','Komisi','BPJS','Netto'], rows) + `<p><strong>TOTAL NETTO DIBAYARKAN: ${SIPARKIR_DB.formatRp(tot)}</strong></p>` + slipFoot('Bendahara Pengeluaran', 'Admin Lahan');
+}
+function attListSlip() {
+  const rows = (cache.attendants || []).map(j => [j.id, j.full_name, j.zone_name, j.shift || '-', SIPARKIR_DB.formatRp(j.commission_rp), j.status || 'AKTIF']);
+  return slipHead('DATA JUKIR RESMI DISHUB', 'Daftar Personel Resmi — SI-PARKIR DATI II') + slipTable(['ID','Nama','Zona','Shift','Komisi','Status'], rows) + slipFoot('Kabid Parkir', 'Admin Lahan');
+}
+
+/* ============ GPS & Watchlist ============ */
+function renderGPS() {
+  const q = (document.getElementById('gps-search') || {}).value || '';
+  const rows = (cache.locs || []).filter(l => !q || [l.plate_number, l.region_code, l.zone_name].some(v => String(v || '').toLowerCase().includes(q.toLowerCase())));
+  const body = document.getElementById('adm-gps-body'); if (!body) return;
+  body.innerHTML = rows.map(l => `
+    <tr><td><strong>${l.plate_number}</strong></td><td>${l.region_code}</td><td>${l.zone_name}</td><td style="font-family:monospace;font-size:11px;">${l.lat}, ${l.lng}</td><td>${l.gps_source}</td><td>${SIPARKIR_DB.formatTime(l.updated_at)}</td>
+    <td><button class="btn-xs btn-del" title="Masukkan ke Watchlist DPK" onclick="watchAdd('${l.plate_number}')">🚩 Curanmor</button></td></tr>
+  `).join('') || '<tr><td colspan="7" style="color:#64748b;">Belum ada data posisi.</td></tr>';
+}
+async function watchAdd(plate) {
+  if (!confirm('Tandai plat ' + plate + ' sebagai CURANMOR (masuk Watchlist DPK)?')) return;
+  await SIPARKIR_DB.insert('siparkir_watchlist', { plate_number: plate, reason: 'Curanmor — ditandai dari modul GPS Admin Lahan', reported_by: 'Admin Lahan', status: 'AKTIF' });
+  await SIPARKIR_DB.addAudit('WATCHLIST_ADD', `Plat ${plate} masuk Watchlist DPK`);
+  toast('Plat ' + plate + ' masuk Watchlist. Jukir & Super Admin langsung menerima alert.');
+}
+function gpsPrint() {
+  const rows = (cache.locs || []).map(l => [l.plate_number, l.region_code, l.zone_name, l.lat + ', ' + l.lng, l.gps_source, SIPARKIR_DB.formatTime(l.updated_at)]);
+  printSlipDoc(slipHead('LAPORAN POSISI KENDARAAN TERAKHIR', 'Acuan Anti-Curanmor (Retensi 7 Hari) — SI-PARKIR DATI II') + slipTable(['Plat','Wilayah','Zona','Koordinat','Sumber','Update'], rows) + slipFoot('Admin Lahan'));
+}
+
+/* ============ MASTER: Zona, Tarif, Kapasitas ============ */
+function renderZones() {
+  document.getElementById('m-zones').innerHTML = (cache.zones || []).map(z => `
+    <tr><td><strong>${z.id}</strong></td><td>${z.zone_name}</td><td>${z.district}</td><td>${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4}</td><td>${z.token_quota || 500} Tkn</td><td><span class="pill ${z.status==='AKTIF'?'p-green':'p-red'}">${z.status}</span></td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="zoneEdit('${z.id}')">Edit</button> <button class="btn-xs btn-del" onclick="zoneDelete('${z.id}')">Hapus</button></td></tr>
+  `).join('');
+}
+function zoneReset() { editState.zone = null; ['zn-id','zn-name','zn-dist'].forEach(i => document.getElementById(i).value = ''); document.getElementById('zn-status').value = 'AKTIF'; document.getElementById('zn-form-mode').textContent = 'MODE TAMBAH'; }
+function zoneEdit(id) {
+  const z = (cache.zones || []).find(x => x.id === id); if (!z) return;
+  editState.zone = id;
+  document.getElementById('zn-id').value = z.id; document.getElementById('zn-name').value = z.zone_name; document.getElementById('zn-dist').value = z.district; document.getElementById('zn-r2').value = z.capacity_r2; document.getElementById('zn-r3').value = z.capacity_r3; document.getElementById('zn-r4').value = z.capacity_r4; document.getElementById('zn-quota').value = z.token_quota || 500; document.getElementById('zn-status').value = z.status; document.getElementById('zn-form-mode').textContent = 'EDIT: ' + id;
+}
+async function zoneSave() {
+  const id = document.getElementById('zn-id').value.trim().toUpperCase(), name = document.getElementById('zn-name').value.trim(), dist = document.getElementById('zn-dist').value.trim();
+  if (!id || !name || !dist) return toast('Kode, Nama & Wilayah wajib diisi!');
+  const payload = { zone_name: name, district: dist, capacity_r2: +document.getElementById('zn-r2').value || 0, capacity_r3: +document.getElementById('zn-r3').value || 0, capacity_r4: +document.getElementById('zn-r4').value || 0, token_quota: +document.getElementById('zn-quota').value || 0, status: document.getElementById('zn-status').value };
+  if (editState.zone) { await SIPARKIR_DB.update('siparkir_zones', 'id=eq.' + encodeURIComponent(id), payload); toast('Zona diupdate.'); }
+  else { await SIPARKIR_DB.insert('siparkir_zones', { id, ...payload }); toast('Zona terdaftar.'); }
+  await SIPARKIR_DB.addAudit('MASTER_ZONE_SAVE', `Zona ${id} disimpan`);
+  zoneReset(); syncData();
+}
+async function zoneDelete(id) { if (!confirm('Hapus zona ' + id + '?')) return; await SIPARKIR_DB.del('siparkir_zones', 'id=eq.' + encodeURIComponent(id)); toast('Zona dihapus.'); syncData(); }
+function zonesSlip() { const rows = (cache.zones || []).map(z => [z.id, z.zone_name, z.district, `${z.capacity_r2}/${z.capacity_r3}/${z.capacity_r4}`, String(z.token_quota || 500), z.status]); return slipHead('MASTER DATA ZONA PARKIR', 'Retribusi Parkir Perda — SI-PARKIR DATI II') + slipTable(['ID','Nama','Wilayah','R2/R3/R4','Kuota','Status'], rows) + slipFoot('Kabid Parkir', 'Admin Lahan'); }
+
+function renderTariffs() {
+  document.getElementById('m-tariffs').innerHTML = (cache.tariffs || []).map(t => `
+    <tr><td><strong>${t.vehicle_type}</strong></td><td>${t.label}</td><td>${t.token_cost} Tkn</td><td>${SIPARKIR_DB.formatRp(t.rupiah_per_token)}</td>
+    <td style="white-space:nowrap;"><button class="btn-xs btn-edit" onclick="tariffEdit('${t.vehicle_type}')">Edit</button> <button class="btn-xs btn-del" onclick="tariffDelete('${t.vehicle_type}')">Hapus</button></td></tr>
+  `).join('');
+}
+function tariffReset() { editState.tariff = null; document.getElementById('tf-label').value = ''; document.getElementById('tf-token').value = 1; document.getElementById('tf-rp').value = 2000; document.getElementById('tf-form-mode').textContent = 'MODE TAMBAH'; }
+function tariffEdit(vt) {
+  const t = (cache.tariffs || []).find(x => x.vehicle_type === vt); if (!t) return;
+  editState.tariff = vt;
+  document.getElementById('tf-veh').value = t.vehicle_type; document.getElementById('tf-label').value = t.label; document.getElementById('tf-token').value = t.token_cost; document.getElementById('tf-rp').value = t.rupiah_per_token; document.getElementById('tf-form-mode').textContent = 'EDIT: ' + vt;
+}
+async function tariffSave() {
+  const vt = document.getElementById('tf-veh').value, label = document.getElementById('tf-label').value.trim();
+  if (!label) return toast('Label tarif wajib diisi!');
+  const payload = { label, token_cost: +document.getElementById('tf-token').value || 0, rupiah_per_token: +document.getElementById('tf-rp').value || 2000 };
+  if (editState.tariff) { await SIPARKIR_DB.update('siparkir_tariffs', 'vehicle_type=eq.' + vt, payload); toast('Tarif diupdate.'); }
+  else { await SIPARKIR_DB.update('siparkir_tariffs', 'vehicle_type=eq.' + vt, payload); toast('Tarif tersimpan.'); }
+  await SIPARKIR_DB.addAudit('MASTER_TARIFF_SAVE', `Tarif ${vt} disimpan`);
+  tariffReset(); syncData();
+}
+async function tariffDelete(vt) { if (!confirm('Hapus tarif ' + vt + '?')) return; await SIPARKIR_DB.del('siparkir_tariffs', 'vehicle_type=eq.' + vt); toast('Tarif dihapus.'); syncData(); }
+function tariffSlip() { const rows = (cache.tariffs || []).map(t => [t.vehicle_type, t.label, t.token_cost + ' Tkn', SIPARKIR_DB.formatRp(t.rupiah_per_token)]); return slipHead('TARIF RETRIBUSI PARKIR (PERDA)', 'Penetapan Resmi — SI-PARKIR DATI II') + slipTable(['Kode','Label','Token','Rp/Token'], rows) + slipFoot('Kabid Parkir', 'Admin Lahan'); }
+
+function renderZoneCap() {
+  const cap = cache.zonecap || [];
+  const body = document.getElementById('ca-body'); if (!body) return;
+  body.innerHTML = cap.map(c => `
+    <tr><td><strong>${c.zone_name}</strong></td><td>${c.capacity} slot${c.capacity === 0 ? ' <span class="pill p-red">DITUTUP</span>' : ''}</td>
+    <td><button class="btn-xs btn-edit" onclick="capEdit('${encodeURIComponent(c.zone_name)}',${c.capacity})">Edit</button></td></tr>
+  `).join('');
+  const sel = document.getElementById('ca-zone');
+  if (sel && !sel.dataset.filled) { sel.innerHTML = cap.map(c => `<option value="${c.zone_name}">${c.zone_name}</option>`).join(''); sel.dataset.filled = '1'; }
+}
+function capEdit(enc, cap) { document.getElementById('ca-zone').value = decodeURIComponent(enc); document.getElementById('ca-cap').value = cap; }
+async function capSave() {
+  const zone = document.getElementById('ca-zone').value, cap = parseInt(document.getElementById('ca-cap').value) || 0;
+  await SIPARKIR_DB.update('siparkir_zone_capacity', 'zone_name=eq.' + encodeURIComponent(zone), { capacity: cap, updated_at: new Date().toISOString() });
+  await SIPARKIR_DB.addAudit('MASTER_CAP_SAVE', `Kapasitas reservasi ${zone} → ${cap}`);
+  toast(cap === 0 ? 'Reservasi zona DITUTUP.' : `Kapasitas diset ${cap} slot.`); syncData();
+}
+
+function exportCSV() { exportTableCSV("sessions"); }
+
+document.body.classList.add('pz-' + (localStorage.getItem('admin_print_size') || 'thermal'));
+(function(){ const m = document.getElementById('ab-month'); if (m) m.value = new Date().toISOString().slice(0,7); const d = document.getElementById('ab-date'); if (d) d.value = new Date().toISOString().slice(0,10); })();
 syncData();
 setInterval(syncData, 4000);
 renderBookingsAdmin();
