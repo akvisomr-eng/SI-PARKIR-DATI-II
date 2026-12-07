@@ -3,7 +3,15 @@
   "short_name": "SI-PARKIR",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#8e97fd",
-  "description": "Aplikasi Pemilik Kendaraan & Layanan Publik Pemda Dati II"
+  "background_color": "#FDFCF7",
+  "theme_color": "#0E5F6B",
+  "description": "Aplikasi Pemilik Kendaraan & Layanan Publik Pemda Dati II",
+  "icons": [
+    {
+      "src": "../assets/app-user.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

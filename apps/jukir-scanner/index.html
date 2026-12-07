@@ -85,17 +85,27 @@
 
   #thermal-receipt { display: none; font-family: monospace; width: 58mm; padding: 6px; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
   @media print { body { background: #fff; padding: 0; } .phone, #toast { display: none !important; } #thermal-receipt { display: block !important; } }
+
+  :root { --gold:#FFD66E; }
+  .top-bar { background: rgba(28,42,94,.55); border:1px solid rgba(255,214,110,.25); padding:8px 10px; border-radius:18px; backdrop-filter: blur(6px); }
+  .ic3d { vertical-align:-5px; }
+  .bnav-btn .ic3d { vertical-align:middle; }
+  .hero-card.indigo { background: linear-gradient(145deg,#124E66,#082E38) !important; }
+  .hero-card.mint { background: linear-gradient(145deg,#0F6B54,#052E21) !important; }
+  body { background: radial-gradient(1200px 600px at 50% -10%, #0a1e3f, #020a1e); }
+
 </style>
+<link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
 <div class="phone">
   <div class="content">
     <div class="top-bar">
-      <span style="font-size:12px; font-weight:800; letter-spacing:1.5px;">SI-PARKIR JUKIR</span>
-      <span class="badge" id="bt-status">🖨️ Thermal Siap</span>
+      <span style="display:flex;align-items:center;gap:10px;"><img src="../assets/logo-3d.png" alt="Logo SI PARKIR" style="width:44px;height:44px;border-radius:12px;object-fit:cover;border:1.5px solid rgba(255,214,110,.6);box-shadow:0 4px 14px rgba(0,0,0,.45);"><span style="font-size:13px; font-weight:900; letter-spacing:1.5px; color:#FFF6E3;">SI PARKIR <span style="color:#FFD66E;">JUKIR</span><br><small style="font-weight:600;letter-spacing:.5px;color:#98a1bd;font-size:8.5px;">MIDNIGHT FOCUS · SCAN &amp; SETOR</small></span></span>
+      <span class="badge" id="bt-status"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Thermal Siap</span>
     </div>
 
-    <div id="curanmor-alert" class="alert-box">🚨 <strong>ALERT ANTI-CURANMOR:</strong> <span id="curanmor-msg"></span></div>
+    <div id="curanmor-alert" class="alert-box"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> <strong>ALERT ANTI-CURANMOR:</strong> <span id="curanmor-msg"></span></div>
 
     <!-- TAB 1: SCAN -->
     <div id="tv-scan" class="tab-view active">
@@ -126,7 +136,7 @@
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
           <button class="pill-btn btn-indigo" id="btn-cam" onclick="toggleCamera()">📷 Buka Kamera</button>
-          <button class="pill-btn btn-mint" onclick="scanUserApp()">✅ Check-In QR</button>
+          <button class="pill-btn btn-mint" onclick="scanUserApp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Check-In QR</button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat / ID Sepeda">
@@ -134,12 +144,12 @@
             <option value="SP">🚲 Sepeda (Gratis)</option>
             <option value="R2" selected>🏍️ Roda 2</option>
             <option value="R3">🛺 Roda 3</option>
-            <option value="R4">🚗 Roda 4</option>
+            <option value="R4"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="car"></svg> Roda 4</option>
           </select>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="pill-btn btn-mint" onclick="scanPhysical('Kartu Fisik')">💳 Kartu Fisik</button>
-          <button class="pill-btn btn-ghost" onclick="scanPhysical('Tamu / Lupa HP')">🎫 Tamu / Lupa HP</button>
+          <button class="pill-btn btn-mint" onclick="scanPhysical('Kartu Fisik')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wallet"></svg> Kartu Fisik</button>
+          <button class="pill-btn btn-ghost" onclick="scanPhysical('Tamu / Lupa HP')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="qr"></svg> Tamu / Lupa HP</button>
         </div>
       </div>
     </div>
@@ -167,13 +177,13 @@
           <div style="width:48px; height:48px; border-radius:50%; background:var(--indigo); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">AY</div>
           <div>
             <div style="font-size:16px; font-weight:800;" id="p-name">Ahmad Yani</div>
-            <div style="font-size:11.5px; color:var(--mint);">✅ Petugas Resmi Dishub · BPJS Aktif</div>
+            <div style="font-size:11.5px; color:var(--mint);"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Petugas Resmi Dishub · BPJS Aktif</div>
           </div>
         </div>
         <div style="font-size:12px; color:var(--muted); line-height:1.7;">
-          <div>📍 <strong>Zona Tugas:</strong> <span id="p-zone">Zona A — Alun-Alun Kota</span></div>
+          <div><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="mapPin"></svg> <strong>Zona Tugas:</strong> <span id="p-zone">Zona A — Alun-Alun Kota</span></div>
           <div>🕒 <strong>Jadwal Shift:</strong> <span id="p-shift">Pagi (07:00–15:00)</span></div>
-          <div>🏦 <strong>Rekening Komisi:</strong> BPD Daerah · **** 8821</div>
+          <div><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> <strong>Rekening Komisi:</strong> BPD Daerah · **** 8821</div>
         </div>
       </div>
 
@@ -195,15 +205,15 @@
         </div>
       </div>
 
-      <button class="pill-btn" style="background:var(--coral); color:#fff;" onclick="laporKendala()">🚨 Lapor Kendala / Darurat ke Dishub</button>
+      <button class="pill-btn" style="background:var(--coral); color:#fff;" onclick="laporKendala()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Lapor Kendala / Darurat ke Dishub</button>
     </div>
   </div>
 
   <nav class="bottom-nav">
     <button class="bnav-btn active" id="bn-scan" onclick="switchNav('scan')"><span class="ico-wrap">📷</span>Scan</button>
-    <button class="bnav-btn" id="bn-active" onclick="switchNav('active')"><span class="ico-wrap">🚗</span>Aktif</button>
-    <button class="bnav-btn" id="bn-printer" onclick="switchNav('printer')"><span class="ico-wrap">🖨️</span>Printer</button>
-    <button class="bnav-btn" id="bn-me" onclick="switchNav('me')"><span class="ico-wrap">👷</span>Profil</button>
+    <button class="bnav-btn" id="bn-active" onclick="switchNav('active')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="car"></svg></span>Aktif</button>
+    <button class="bnav-btn" id="bn-printer" onclick="switchNav('printer')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg></span>Printer</button>
+    <button class="bnav-btn" id="bn-me" onclick="switchNav('me')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg></span>Profil</button>
   </nav>
 </div>
 
@@ -218,6 +228,9 @@
 </div>
 <div id="toast"></div>
 
+<script src="../icons-3d.js"></script>
+
+<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
 <script>
 const JUKIR_ID = "JK-042";
@@ -282,7 +295,7 @@ async function laporKendala() {
   const msg = prompt("Laporkan kendala lapangan (printer/premanisme/darurat):", "Butuh bantuan penertiban di Zona A");
   if (!msg) return;
   await SIPARKIR_DB.addAudit("JUKIR_ALERT", `Laporan Jukir ${JUKIR_ID}: ${msg}`);
-  toast("🚨 Laporan darurat terkirim ke Dishub & Admin Lahan!");
+  toast("• Laporan darurat terkirim ke Dishub & Admin Lahan!");
 }
 
 async function connectBluetooth() {
@@ -290,7 +303,7 @@ async function connectBluetooth() {
   try {
     const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
     document.getElementById("bt-status").textContent = "📶 " + (dev.name || "Thermal");
-    toast("✅ Terhubung ke Printer Bluetooth!");
+    toast("• Terhubung ke Printer Bluetooth!");
   } catch { toast("⚠️ Koneksi Bluetooth dibatalkan."); }
 }
 
@@ -344,8 +357,8 @@ async function syncData() {
               <div style="font-size:11px; color:var(--muted);">${s.media_type} · ${s.token_cost} Tkn</div>
             </div>
             <div style="display:flex; gap:5px;">
-              <button class="pill-btn btn-ghost btn-sm" onclick="toast('📍 Posisi GPS kendaraan diperbarui ke HP User!')">📍</button>
-              <button class="pill-btn btn-ghost btn-sm" onclick='printThermal(${JSON.stringify(s)})'>🖨️</button>
+              <button class="pill-btn btn-ghost btn-sm" onclick="toast('📍 Posisi GPS kendaraan diperbarui ke HP User!')">•</button>
+              <button class="pill-btn btn-ghost btn-sm" onclick='printThermal(${JSON.stringify(s)})'>•</button>
               <button class="pill-btn btn-indigo btn-sm" onclick="checkOut('${s.id}','${s.user_id||''}',${s.token_cost},'${s.session_code}')">Out</button>
             </div>
           </div>
@@ -357,7 +370,7 @@ async function syncData() {
 async function toggleGeo() {
   const val = document.getElementById("chk-geo").checked;
   await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { in_geofence: val });
-  toast(val ? "📍 Geo-Fence Valid" : "⚠️ Di Luar Zona (Scanner Diblokir)");
+  toast(val ? "• Geo-Fence Valid" : "⚠️ Di Luar Zona (Scanner Diblokir)");
   syncData();
 }
 
@@ -378,7 +391,7 @@ async function scanUserApp() {
     media_type: "QR Dinamis (Auto-Debet)", token_cost: cost, pad_share_rp: pad, jukir_share_rp: comm, status: "ACTIVE"
   });
   await SIPARKIR_DB.addAudit("AUTO_DEBET_CHECKIN", `${code} (${u.plate_number}) Auto-Debet ${cost} Token · PAD +${SIPARKIR_DB.formatRp(pad)}`);
-  toast(`✅ Auto-Debet ${cost} Token berhasil! Kendaraan ${u.plate_number} tercatat.`);
+  toast(`• Auto-Debet ${cost} Token berhasil! Kendaraan ${u.plate_number} tercatat.`);
   syncData();
 }
 
@@ -396,7 +409,7 @@ async function scanPhysical(mediaType) {
   };
   await SIPARKIR_DB.insert("siparkir_sessions", payload);
   await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate}) via ${mediaType}`);
-  toast(`🎫 Check-In ${plate} berhasil! Membuka cetak karcis...`);
+  toast(`• Check-In ${plate} berhasil! Membuka cetak karcis...`);
   syncData();
   setTimeout(() => printThermal(payload), 400);
 }
@@ -406,7 +419,7 @@ async function checkOut(sessId, userId, cost, code) {
     status: "COMPLETED", checkout_at: new Date().toISOString()
   });
   await SIPARKIR_DB.addAudit("CHECK_OUT", `${code} kendaraan keluar zona parkir dengan aman.`);
-  toast(`🧾 Check-Out ${code} selesai!`);
+  toast(`• Check-Out ${code} selesai!`);
   syncData();
 }
 

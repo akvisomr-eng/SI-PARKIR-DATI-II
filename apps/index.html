@@ -26,11 +26,25 @@
   .btn-amber:hover { background: #b45309; }
   .btn-dark { background: #1e293b; }
   .btn-dark:hover { background: #334155; }
+
+  .hero3d { background: radial-gradient(900px 420px at 50% -10%, #124E66, #051C2C) !important; color:#fff !important; text-align:center; padding:40px 16px 34px !important; }
+  .hero-logo { width:96px;height:96px;border-radius:26px;object-fit:cover;border:2px solid rgba(255,214,110,.6); box-shadow:0 12px 40px rgba(0,0,0,.5), 0 0 0 6px rgba(255,214,110,.12); margin-bottom:14px; }
+  .hero3d h1 { font-size:30px; letter-spacing:.5px; }
+  .hero3d h1 span { color:#FFD66E; }
+  .hero3d p { color:#cfe3ec; }
+  .app-ico { width:52px;height:52px;border-radius:14px;object-fit:cover;vertical-align:-15px;margin-right:8px;box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  .app-card { border-radius:20px !important; box-shadow:0 10px 30px rgba(5,28,44,.14) !important; transition:transform .15s; }
+  .app-card:hover { transform: translateY(-4px); }
+  .db-badge { border-radius:99px !important; }
+
 </style>
+<link rel="icon" type="image/png" href="assets/logo-3d.png">
 </head>
 <body>
-  <header class="hero">
-    <h1>SI-PARKIR DATI II — Arsitektur 4 Aplikasi Terpisah</h1>
+  <header class="hero hero3d">
+    <img src="assets/logo-3d.png" alt="Logo SI PARKIR DATI II" class="hero-logo">
+    <h1>SI-PARKIR <span>DATI II</span></h1>
+    <p style="margin-top:2px;">Arsitektur 4 Aplikasi Terpisah · Satu Database Terpadu</p>
     <p>Masing-masing peran berjalan sebagai aplikasi mandiri, namun seluruh transaksi, saldo token, posisi parkir, dan laporan pungli tersinkronisasi secara real-time melalui satu database terpadu di <strong>Supabase</strong>.</p>
     <div class="db-badge" id="db-status">⏳ Memeriksa koneksi Supabase...</div>
   </header>
@@ -39,7 +53,7 @@
     <div class="grid">
       <div class="app-card">
         <div>
-          <h2>📱 1. Aplikasi Pemilik Kendaraan (User App)</h2>
+          <h2><img src="assets/app-user.png" class="app-ico" alt="User App">1. Aplikasi Pemilik Kendaraan (User App)</h2>
           <p>Aplikasi khusus masyarakat (Roda 2, 3, 4) untuk mengelola saldo token, QR Dinamis anti-screenshot, Kartu Fisik Hybrid, pelacakan posisi kendaraan terparkir, slot integrasi GPS/Samsat, serta tombol Lapor Pungli.</p>
           <div class="meta">Endpoint: /user-app/index.html</div>
         </div>
@@ -48,7 +62,7 @@
 
       <div class="app-card">
         <div>
-          <h2>📷 2. Aplikasi Scanner Juru Parkir (Jukir)</h2>
+          <h2><img src="assets/app-jukir.png" class="app-ico" alt="Jukir Scanner">2. Aplikasi Scanner Juru Parkir (Jukir)</h2>
           <p>Aplikasi lapangan bagi petugas parkir resmi Dishub untuk memindai QR User / Kartu Fisik (Check-In &amp; Check-Out), validasi Geo-Fencing GPS, mode Offline Queue, serta memantau komisi harian secara transparan.</p>
           <div class="meta">Endpoint: /jukir-scanner/index.html</div>
         </div>
@@ -57,7 +71,7 @@
 
       <div class="app-card">
         <div>
-          <h2>🏢 3. Dashboard Admin Lahan Parkir</h2>
+          <h2><img src="assets/app-admin.png" class="app-ico" alt="Admin Lahan">3. Dashboard Admin Lahan Parkir</h2>
           <p>Panel operasional untuk pengelola lahan parkir guna memantau okupansi zona secara real-time, transaksi masuk/keluar, kinerja petugas, serta menindaklanjuti laporan pungli dari warga.</p>
           <div class="meta">Endpoint: /admin-lahan/index.html</div>
         </div>
@@ -66,7 +80,7 @@
 
       <div class="app-card">
         <div>
-          <h2>🏛️ 4. Dashboard Super Admin Pemda</h2>
+          <h2><img src="assets/app-superadmin.png" class="app-ico" alt="Super Admin Pemda">4. Dashboard Super Admin Pemda</h2>
           <p>Panel eksekutif untuk Kepala Daerah, Dishub, dan Bapenda: monitoring PAD real-time, kebijakan tarif Perda (R2/R3/R4), Simulator Mitigasi Anggaran (KPBU/CSR/DAK), dan Immutable Audit Log.</p>
           <div class="meta">Endpoint: /superadmin-pemda/index.html</div>
         </div>

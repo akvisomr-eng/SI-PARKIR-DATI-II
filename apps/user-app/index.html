@@ -6,24 +6,25 @@
 <title>SI-PARKIR User — Calm Civic UI (Meditation App Style)</title>
 <link rel="manifest" href="manifest.json">
 <script src="../trial-guard.js"></script>
+<script src="../icons-3d.js"></script>
 <style>
   :root {
     --bg: #ffffff;
     --surface: #f5f5f9;
     --text: #3f414e;
     --muted: #a1a4b2;
-    --indigo: #8e97fd;
-    --indigo-dark: #7583ca;
-    --amber: #ffc97e;
-    --coral: #fa6e5a;
-    --mint: #6cb28e;
-    --navy: #333242;
+    --indigo: #0E5F6B;
+    --indigo-dark: #0B4751;
+    --amber: #F2B33D;
+    --coral: #E3645F;
+    --mint: #12836F;
+    --navy: #0B2530;
     --radius: 18px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #eef0f8;
+    background: #e7eeea;
     color: var(--text);
     padding: 14px;
     display: flex;
@@ -35,7 +36,7 @@
     background: var(--bg);
     border-radius: 36px;
     box-shadow: 0 24px 60px rgba(63, 65, 78, 0.16);
-    border: 8px solid #2b2d3c;
+    border: 8px solid #0B2530;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -273,15 +274,78 @@
   }
   #lightbox.open { display: flex; }
   #lightbox img { max-width: 96%; max-height: 82vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+
+  /* ===== SI PARKIR 3D Redesign (Booking-Flow UX) ===== */
+  .brand3d { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; }
+  .logo3d { width: 54px; height: 54px; border-radius: 16px; object-fit: cover; border: 2px solid rgba(242,179,61,.55); box-shadow: 0 6px 18px rgba(11,37,48,.35); }
+  .brand3d-name { font-size: 19px; font-weight: 900; letter-spacing: .5px; color: var(--navy); line-height: 1.1; }
+  .brand3d-name span { color: var(--indigo); }
+  .brand3d-name em { font-style: normal; font-size: 10px; background: var(--amber); color: #4a2f05; padding: 2px 7px; border-radius: 99px; vertical-align: middle; margin-left: 4px; letter-spacing: 1px; }
+  .brand3d-sub { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .bell3d { margin-left: auto; width: 44px; height: 44px; border-radius: 14px; border: none; background: #fff; box-shadow: 0 4px 12px rgba(11,37,48,.12); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .search3d { display: flex; align-items: center; gap: 9px; background: #fff; border: 1.5px solid #dcebe6; border-radius: 16px; padding: 11px 14px; box-shadow: 0 4px 14px rgba(11,37,48,.06); margin-bottom: 10px; }
+  .search3d input { border: none; outline: none; flex: 1; font-size: 13px; background: transparent; color: var(--text); }
+  .chips3d { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+  .chips3d::-webkit-scrollbar { display: none; }
+  .chip3d { flex: 0 0 auto; border: 1.5px solid #dcebe6; background: #fff; color: var(--navy); font-size: 11px; font-weight: 700; border-radius: 99px; padding: 7px 13px; cursor: pointer; transition: all .15s; }
+  .chip3d.active { background: var(--indigo); border-color: var(--indigo); color: #FFF6E3; box-shadow: 0 4px 12px rgba(14,95,107,.35); }
+  .zone-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .zone-card { background: #fff; border-radius: 20px; border: 1.5px solid #dcebe6; box-shadow: 0 6px 18px rgba(11,37,48,.08); padding: 12px; display: flex; gap: 11px; align-items: center; }
+  .zone-ic { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; flex-shrink: 0; }
+  .zone-name { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .zone-meta { font-size: 10.5px; color: var(--muted); margin: 3px 0 5px; }
+  .capbar { height: 5px; background: #e3ece8; border-radius: 99px; overflow: hidden; margin: 4px 0 6px; width: 100%; }
+  .capbar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--mint), var(--amber)); }
+  .zone-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .zone-price { font-size: 12px; font-weight: 800; color: var(--indigo); }
+  .btn-res { border: none; border-radius: 12px; background: linear-gradient(135deg, #12836F, #0E5F6B); color: #FFF6E3; font-weight: 800; font-size: 11.5px; padding: 9px 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(18,131,111,.4); }
+  .bk-steps { display: flex; gap: 6px; margin-bottom: 12px; }
+  .bk-dot { flex: 1; height: 5px; border-radius: 99px; background: #e3ece8; transition: background .2s; }
+  .bk-dot.done { background: var(--mint); }
+  .bk-dot.now { background: var(--amber); }
+  .bk-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2ef; font-size: 12px; }
+  .bk-row b { color: var(--navy); }
+  .bk-foot { display: flex; gap: 8px; margin-top: 12px; }
+  .bk-btn { flex: 1; border: none; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .bk-back { background: #eef2ef; color: var(--navy); }
+  .bk-next { background: linear-gradient(135deg, #F2B33D, #D98E1F); color: #4a2f05; box-shadow: 0 5px 14px rgba(217,142,31,.4); }
+  .resv-item { background: #fff; border: 1.5px solid #dcebe6; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .ic3d { vertical-align: -6px; }
+  .bnav-btn .ic3d { vertical-align: middle; }
+  .ec-ico .ic3d { vertical-align: middle; }
 </style>
+<link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
 <div class="phone">
   <div class="content">
-    <div class="top-brand">SI <span class="dot">P</span> PARKIR</div>
+    <div class="brand3d">
+      <img src="../assets/logo-3d.png" alt="Logo SI PARKIR" class="logo3d">
+      <div>
+        <div class="brand3d-name">SI <span>PARKIR</span><em>DATI II</em></div>
+        <div class="brand3d-sub">Parkir Cerdas · Bebas Pungli · Berbasis Token</div>
+      </div>
+      <button class="bell3d" aria-label="Notifikasi" onclick="toast('Tidak ada notifikasi baru hari ini')"><svg width='26' height='26' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='nbell' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#FFD66E'/><stop offset='100%' stop-color='#B8560F'/></radialGradient></defs><path d='M32 8c-11 0-16 7.5-16 17 0 10-2.6 13.7-6.5 17.5-1 1-0.3 3 1.4 3h42.2c1.7 0 2.4-2 1.4-3C50.6 38.7 48 35 48 25c0-9.5-5-17-16-17Z' fill='url(#nbell)'/><circle cx='32' cy='53' r='6' fill='#B8560F'/><circle cx='32' cy='53' r='2.6' fill='#FFF6E3'/></svg></button>
+    </div>
 
     <!-- TAB 1: BERANDA -->
     <div id="tv-home" class="tab-view active">
+      <div class="search3d">
+        <svg width='20' height='20' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><circle cx='28' cy='28' r='15' fill='none' stroke='#0E5F6B' stroke-width='6'/><line x1='39' y1='39' x2='56' y2='56' stroke='#0E5F6B' stroke-width='6' stroke-linecap='round'/></svg>
+        <input id="zone-search" placeholder="Cari zona, mall, alun-alun, rumah sakit..." oninput="filterZones(this.value)">
+      </div>
+      <div class="chips3d" id="zone-chips">
+        <button class="chip3d active" data-f="all" onclick="setZoneFilter('all', this)">Semua</button>
+        <button class="chip3d" data-f="motor" onclick="setZoneFilter('motor', this)">Motor</button>
+        <button class="chip3d" data-f="mobil" onclick="setZoneFilter('mobil', this)">Mobil</button>
+        <button class="chip3d" data-f="ev" onclick="setZoneFilter('ev', this)">EV Charging</button>
+        <button class="chip3d" data-f="24jam" onclick="setZoneFilter('24jam', this)">24 Jam</button>
+        <button class="chip3d" data-f="cctv" onclick="setZoneFilter('cctv', this)">CCTV</button>
+        <button class="chip3d" data-f="dekat" onclick="setZoneFilter('dekat', this)">Dekat Saya</button>
+      </div>
+      <div class="sec-title"><span>Zona Parkir Tersedia</span><span class="more" id="zone-count">6 titik</span></div>
+      <div class="zone-list" id="zone-list"></div>
+
       <div class="greeting">
         <h1>Halo, <span id="u-fname">Budi</span></h1>
         <p>Parkir tenang, transparan &amp; bebas pungli</p>
@@ -363,6 +427,16 @@
     </div>
 
     <!-- TAB 2: QR DINAMIS -->
+    <!-- TAB: RESERVASI SAYA -->
+    <div id="tv-reservasi" class="tab-view">
+      <div class="greeting" style="padding-top:2px;">
+        <h1>Reservasi Saya</h1>
+        <p>Pemesanan slot parkir (maks. 15 menit sebelum tiba)</p>
+      </div>
+      <div id="reservasi-list"><div class="qr-card" style="text-align:center;color:var(--muted);">Memuat reservasi...</div></div>
+      <button class="pill-btn pill-indigo" style="width:100%; padding:12px;" onclick="switchNav('home')">+ Pesan Zona Parkir Baru</button>
+    </div>
+
     <div id="tv-qr" class="tab-view">
       <div class="greeting">
         <h1>Token Parkir</h1>
@@ -565,12 +639,83 @@
 
   <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav">
-    <button class="bnav-btn active" id="bn-home" onclick="switchNav('home')"><span class="ico-wrap">🏠</span>Beranda</button>
-    <button class="bnav-btn" id="bn-qr" onclick="switchNav('qr')"><span class="ico-wrap">🎟️</span>Token</button>
-    <button class="bnav-btn" id="bn-map" onclick="switchNav('map')"><span class="ico-wrap">📍</span>Peta</button>
-    <button class="bnav-btn" id="bn-ppob" onclick="switchNav('ppob')"><span class="ico-wrap">⚡</span>Layanan</button>
-    <button class="bnav-btn" id="bn-profile" onclick="switchNav('profile')"><span class="ico-wrap">👤</span>Profil</button>
+    <button class="bnav-btn active" id="bn-home" onclick="switchNav('home')"><span class="ico-wrap" style="background:#e3f2ef;"><svg width='22' height='22' viewBox='0 0 64 64'><defs><radialGradient id='nh' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#3BC1AC'/><stop offset='100%' stop-color='#0E5F6B'/></radialGradient></defs><path d='M32 12 L54 28.5 V50 a5 5 0 0 1 -5 5 H39 V41 H25 V55 H15 a5 5 0 0 1 -5 -5 V28.5 Z' fill='url(#nh)'/></svg></span>Beranda</button>
+    <button class="bnav-btn" id="bn-reservasi" onclick="switchNav('reservasi'); loadReservasi()"><span class="ico-wrap" style="background:#fdf3d8;"><svg width='22' height='22' viewBox='0 0 64 64'><defs><radialGradient id='nr' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#FFD66E'/><stop offset='100%' stop-color='#D98E1F'/></radialGradient></defs><rect x='6' y='10' width='52' height='46' rx='11' fill='url(#nr)'/><rect x='6' y='10' width='52' height='13' rx='11' fill='#8A5A0B' opacity='.35'/><rect x='17' y='31' width='30' height='16' rx='4' fill='#FFF6E3'/></svg></span>Reservasi</button>
+    <button class="bnav-btn" id="bn-qr" onclick="switchNav('qr')"><span class="ico-wrap" style="background:#e3f2ef;"><svg width='22' height='22' viewBox='0 0 64 64'><defs><radialGradient id='nq' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#1F7A87'/><stop offset='100%' stop-color='#082E38'/></radialGradient></defs><rect x='6' y='6' width='52' height='52' rx='12' fill='url(#nq)'/><g fill='#FFD66E'><rect x='16' y='16' width='11' height='11' rx='2.5'/><rect x='37' y='16' width='11' height='11' rx='2.5'/><rect x='16' y='37' width='11' height='11' rx='2.5'/><rect x='35' y='35' width='6' height='6'/><rect x='44' y='35' width='4.5' height='4.5'/><rect x='35' y='44' width='6' height='6'/><rect x='44' y='44' width='4.5' height='6'/></g></svg></span>Scan QR</button>
+    <button class="bnav-btn" id="bn-ppob" onclick="switchNav('ppob')"><span class="ico-wrap" style="background:#fff0d6;"><svg width='22' height='22' viewBox='0 0 64 64'><defs><radialGradient id='nb' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#8EF0C6'/><stop offset='100%' stop-color='#12836F'/></radialGradient></defs><rect x='6' y='6' width='52' height='52' rx='12' fill='url(#nb)'/><path d='M35 12 L20 36 H30 L27 52 L45 28 H34 Z' fill='#FFF6E3'/></svg></span>Layanan</button>
+    <button class="bnav-btn" id="bn-profile" onclick="switchNav('profile')"><span class="ico-wrap" style="background:#fde3d9;"><svg width='22' height='22' viewBox='0 0 64 64'><defs><radialGradient id='np' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#FFB4A2'/><stop offset='100%' stop-color='#B8560F'/></radialGradient></defs><rect x='6' y='6' width='52' height='52' rx='14' fill='url(#np)'/><circle cx='32' cy='24' r='8.5' fill='#FFF6E3'/><path d='M14 51 c3-10.5 9.5-14.5 18-14.5 S47 40.5 50 51 Z' fill='#FFF6E3'/></svg></span>Profil</button>
   </nav>
+  <!-- Booking Flow Modal (5 Langkah, adaptasi orisinal pola pemesanan) -->
+  <div class="fmodal-bg" id="bk-bg">
+    <div class="fmodal" style="max-height:88%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3>Reservasi Zona Parkir</h3>
+        <button class="pill-btn pill-white" onclick="closeBooking()">✕</button>
+      </div>
+      <div class="bk-steps" id="bk-dots">
+        <div class="bk-dot now"></div><div class="bk-dot"></div><div class="bk-dot"></div><div class="bk-dot"></div><div class="bk-dot"></div>
+      </div>
+
+      <div id="bk-s1">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+          <svg width='58' height='58' viewBox='0 0 64 64'><defs><radialGradient id='bkz' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#9AD1FF'/><stop offset='100%' stop-color='#0C4A6E'/></radialGradient></defs><rect x='6' y='6' width='52' height='52' rx='13' fill='url(#bkz)'/><path d='M15 39 l4-10 a6 6 0 0 1 6-4 h14 a6 6 0 0 1 6 4 l4 10 Z' fill='#FFF6E3'/><rect x='12' y='37' width='40' height='8' rx='4' fill='#FFF6E3'/></svg>
+          <div><div class="zone-name" id="bk-zname">Zona A — Alun-Alun</div><div class="zone-meta" id="bk-zmeta">350 m · Kapasitas 64 slot</div></div>
+        </div>
+        <div class="chips3d" style="padding-bottom:6px;"><span class="chip3d active">CCTV</span><span class="chip3d">24 Jam</span><span class="chip3d">EV Charging</span><span class="chip3d">Petugas Resmi</span></div>
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Jenis Kendaraan</label>
+        <select id="bk-veh" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 4px;"><option>R2 — Sepeda Motor (1 Token / jam)</option><option>R3 — Roda 3 (2 Token / jam)</option><option>R4 — Mobil (3 Token / jam)</option></select>
+      </div>
+
+      <div id="bk-s2" hidden>
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Tanggal Parkir</label>
+        <input type="date" id="bk-date" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 10px;">
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Jam Kedatangan</label>
+        <input type="time" id="bk-time" value="09:00" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 10px;">
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Durasi</label>
+        <select id="bk-dur" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 10px;"><option value="1">1 Jam</option><option value="2">2 Jam</option><option value="4">4 Jam</option><option value="8">Seharian (8 jam)</option></select>
+      </div>
+
+      <div id="bk-s3" hidden>
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Nama Pemesan</label>
+        <input id="bk-nama" placeholder="Nama sesuai KTP" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 10px;">
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Plat Nomor Kendaraan</label>
+        <input id="bk-plat" placeholder="B 4123 KDA" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #e3ece8;margin:5px 0 10px;text-transform:uppercase;">
+      </div>
+
+      <div id="bk-s4" hidden>
+        <label style="font-size:11px;color:var(--muted);font-weight:700;">Permintaan Khusus (opsional)</label>
+        <div style="display:flex;flex-direction:column;gap:9px;margin:8px 0;">
+          <label style="font-size:12.5px;display:flex;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:12px;"><input type="checkbox" id="bk-req1"> Tempat dekat pintu masuk / lift</label>
+          <label style="font-size:12.5px;display:flex;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:12px;"><input type="checkbox" id="bk-req2"> Titip kunci ke juru parkir resmi</label>
+          <label style="font-size:12.5px;display:flex;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:12px;"><input type="checkbox" id="bk-req3"> Bantuan lansia / disabilitas</label>
+          <label style="font-size:12.5px;display:flex;gap:8px;align-items:center;background:var(--surface);padding:10px 12px;border-radius:12px;"><input type="checkbox" id="bk-req4"> Prioritas slot EV Charging</label>
+        </div>
+      </div>
+
+      <div id="bk-s5" hidden>
+        <div class="bk-row"><span>Zona</span><b id="bk-r-zone">Zona A</b></div>
+        <div class="bk-row"><span>Kendaraan</span><b id="bk-r-veh">R2 — Motor</b></div>
+        <div class="bk-row"><span>Tanggal &amp; Jam</span><b id="bk-r-when">—</b></div>
+        <div class="bk-row"><span>Durasi</span><b id="bk-r-dur">1 Jam</b></div>
+        <div class="bk-row"><span>Pemesan</span><b id="bk-r-nama">—</b></div>
+        <div class="bk-row" style="border-bottom:none;"><span>Biaya Reservasi</span><b style="color:var(--indigo);">1 Token (dikunci 15 mnt)</b></div>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:6px;">Jika Anda tidak tiba dalam 15 menit, token dikembalikan otomatis dan slot dibuka kembali.</p>
+      </div>
+
+      <div id="bk-s6" hidden style="text-align:center;padding:8px 4px 4px;">
+        <svg width='90' height='90' viewBox='0 0 64 64' style='margin:4px auto 10px;display:block;'><circle cx='32' cy='32' r='29' fill='#12836F'/><path d='M20 33.5 l9 9 l16 -18' stroke='#FFF6E3' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>
+        <div style="font-size:17px;font-weight:800;color:var(--navy);">Reservasi Terkonfirmasi!</div>
+        <p style="font-size:12px;color:var(--muted);margin:5px 0 10px;">Tunjukkan QR dinamis Anda kepada juru parkir saat tiba.</p>
+        <div style="background:var(--surface);border-radius:14px;padding:10px;font-size:12px;">Kode Booking: <b id="bk-code" style="color:var(--indigo);letter-spacing:2px;">—</b></div>
+      </div>
+
+      <div class="bk-foot" id="bk-foot">
+        <button class="bk-btn bk-back" id="bk-back" onclick="bkBack()">‹ Kembali</button>
+        <button class="bk-btn bk-next" id="bk-next" onclick="bkNext()">Lanjut ›</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Interactive Feature Bottom-Sheet Modal -->
   <div class="fmodal-bg" id="fmodal-bg" onclick="if(event.target===this) closeFeature()">
     <div class="fmodal">
@@ -617,6 +762,124 @@ function drawQR(seed) {
   }
   return `<svg viewBox="0 0 130 130" width="130" height="130">${r}</svg>`;
 }
+
+
+/* ===== Zona catalog & Booking Flow ===== */
+const ZONES = [
+  { id: 'A', name: 'Zona A — Alun-Alun Kota', dist: '350 m · dekat pusat kota', price: 'R2 1 · R4 3 Token', cap: 64, usedPct: 71, ev: false, h24: true, cctv: true, tags: ['motor','mobil','24jam','cctv','dekat'] },
+  { id: 'B', name: 'Zona B — Mall Dati II', dist: '800 m · EV Charging tersedia', price: 'R2 1 · R4 3 Token', cap: 120, usedPct: 48, ev: true, h24: false, cctv: true, tags: ['motor','mobil','ev','cctv'] },
+  { id: 'C', name: 'Zona C — RSUD Dati II', dist: '1.2 km · prioritas pasien IGD', price: 'Gratis IGD · lainnya R2 1', cap: 80, usedPct: 55, ev: false, h24: true, cctv: true, tags: ['motor','mobil','24jam','cctv'] },
+  { id: 'D', name: 'Zona D — Pasar Pagi Kota', dist: '600 m · ramah UMKM', price: 'R2 1 · R3 2 Token', cap: 90, usedPct: 82, ev: false, h24: false, cctv: false, tags: ['motor','dekat'] },
+  { id: 'E', name: 'Zona E — Terminal / Stasiun', dist: '1.5 km · drop-off zone', price: 'R2 1 · R4 3 Token', cap: 150, usedPct: 37, ev: true, h24: true, cctv: true, tags: ['motor','mobil','ev','24jam','cctv'] },
+  { id: 'F', name: 'Zona F — Wisata Taman Kota', dist: '2.1 km · dekat destinasi', price: 'R2 1 Token', cap: 60, usedPct: 22, ev: false, h24: false, cctv: false, tags: ['motor','dekat'] }
+];
+let zoneFilter = 'all', zoneQuery = '';
+
+const CAR_SVG = "<svg width='34' height='34' viewBox='0 0 64 64'><defs><radialGradient id='zc%ID%' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#FFD66E'/><stop offset='100%' stop-color='#B8560F'/></radialGradient></defs><rect x='4' y='4' width='56' height='56' rx='15' fill='url(#zc%ID%)'/><path d='M16 38 l4-9 a5 5 0 0 1 5-3.4 h14 a5 5 0 0 1 5 3.4 l4 9 Z' fill='#FFF6E3'/><rect x='13' y='36' width='38' height='8.5' rx='4' fill='#FFF6E3'/><circle cx='22' cy='45' r='3.4' fill='#4a2f05'/><circle cx='42' cy='45' r='3.4' fill='#4a2f05'/></svg>";
+const EV_SVG = "<svg width='34' height='34' viewBox='0 0 64 64'><defs><radialGradient id='ze%ID%' cx='35%' cy='30%' r='80%'><stop offset='0%' stop-color='#A7F3D0'/><stop offset='100%' stop-color='#065F46'/></radialGradient></defs><rect x='4' y='4' width='56' height='56' rx='15' fill='url(#ze%ID%)'/><path d='M35 14 L23 35 H31 L27.5 50 L42 29 H33.5 Z' fill='#FFF6E3'/></svg>";
+
+function renderZones() {
+  const el = document.getElementById('zone-list');
+  if (!el) return;
+  const q = zoneQuery.toLowerCase();
+  const list = ZONES.filter(z => (zoneFilter === 'all' || z.tags.includes(zoneFilter)) && (!q || z.name.toLowerCase().includes(q) || z.dist.toLowerCase().includes(q)));
+  document.getElementById('zone-count').textContent = list.length + ' titik';
+  el.innerHTML = list.map(z => `
+    <div class="zone-card">
+      <img class="zone-ic" alt="${z.name}" src="data:image/svg+xml;utf8,${encodeURIComponent((z.ev ? EV_SVG : CAR_SVG).replaceAll('%ID%', z.id))}">
+      <div style="flex:1;min-width:0;">
+        <div class="zone-name">${z.name}</div>
+        <div class="zone-meta">${z.dist} · Kapasitas ${z.cap} slot</div>
+        <div class="capbar"><i style="width:${z.usedPct}%"></i></div>
+        <div class="zone-foot"><span class="zone-price">${z.price}</span><button class="btn-res" onclick="openBooking('${z.id}')">Reservasi</button></div>
+      </div>
+    </div>`).join('') || '<div class="qr-card" style="text-align:center;color:var(--muted);font-size:12px;">Tidak ada zona cocok. Ubah filter atau kata pencarian.</div>';
+}
+function setZoneFilter(f, btn) {
+  zoneFilter = f;
+  document.querySelectorAll('#zone-chips .chip3d').forEach(c => c.classList.toggle('active', c === btn));
+  renderZones();
+}
+function filterZones(q) { zoneQuery = q; renderZones(); }
+
+let BK = { zone: null, step: 1 };
+function openBooking(id) {
+  BK = { zone: ZONES.find(z => z.id === id), step: 1 };
+  const today = new Date(); const iso = today.toISOString().slice(0, 10);
+  document.getElementById('bk-date').value = iso;
+  document.getElementById('bk-nama').value = userData ? userData.full_name : '';
+  document.getElementById('bk-plat').value = '';
+  document.getElementById('bk-zname').textContent = BK.zone.name;
+  document.getElementById('bk-zmeta').textContent = BK.zone.dist + ' · Kapasitas ' + BK.zone.cap + ' slot';
+  bkShow(1);
+  document.getElementById('bk-bg').classList.add('open');
+}
+function closeBooking() { document.getElementById('bk-bg').classList.remove('open'); }
+function bkShow(n) {
+  BK.step = n;
+  for (let i = 1; i <= 6; i++) { const s = document.getElementById('bk-s' + i); if (s) s.hidden = i !== n; }
+  const dots = document.querySelectorAll('#bk-dots .bk-dot');
+  dots.forEach((d, i) => { d.classList.toggle('done', i + 1 < n); d.classList.toggle('now', i + 1 === n && n <= 5); });
+  document.getElementById('bk-back').style.visibility = (n === 1 || n === 6) ? 'hidden' : 'visible';
+  document.getElementById('bk-next').textContent = n === 5 ? '✓ Konfirmasi Reservasi' : n === 6 ? 'Selesai' : 'Lanjut ›';
+  if (n === 5) {
+    document.getElementById('bk-r-zone').textContent = BK.zone.name;
+    document.getElementById('bk-r-veh').textContent = document.getElementById('bk-veh').value.split('—')[0].trim();
+    document.getElementById('bk-r-when').textContent = document.getElementById('bk-date').value + ' pukul ' + document.getElementById('bk-time').value;
+    document.getElementById('bk-r-dur').textContent = document.getElementById('bk-dur').selectedOptions[0].text;
+    document.getElementById('bk-r-nama').textContent = (document.getElementById('bk-nama').value || 'Warga') + ' · ' + (document.getElementById('bk-plat').value || '-').toUpperCase();
+  }
+}
+function bkNext() {
+  if (BK.step === 2) {
+    if (!document.getElementById('bk-date').value || !document.getElementById('bk-time').value) return toast('Isi tanggal dan jam kedatangan dulu!');
+  }
+  if (BK.step === 3) {
+    if (!document.getElementById('bk-nama').value.trim() || !document.getElementById('bk-plat').value.trim()) return toast('Isi nama dan plat nomor kendaraan!');
+  }
+  if (BK.step === 5) return confirmBooking();
+  if (BK.step === 6) { closeBooking(); switchNav('reservasi'); loadReservasi(); return; }
+  bkShow(BK.step + 1);
+}
+function bkBack() { if (BK.step > 1) bkShow(BK.step - 1); }
+
+async function confirmBooking() {
+  const cost = 1;
+  if (userData && userData.token_balance < cost) return toast('Saldo token kurang untuk reservasi (butuh 1 Token)!');
+  const code = 'SP-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const veh = document.getElementById('bk-veh').value.split('—')[0].trim();
+  if (userData) await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance - cost });
+  await SIPARKIR_DB.insert('siparkir_bookings', { user_id: USER_ID, zone_name: BK.zone.name, vehicle_type: veh, status: 'BOOKED_15M' });
+  await SIPARKIR_DB.addAudit('PRE_BOOK', `${userData ? userData.full_name : 'Warga'} reservasi ${BK.zone.name} (${veh}, kode ${code})`);
+  document.getElementById('bk-code').textContent = code;
+  if (userData) userData.token_balance -= cost;
+  bkShow(6);
+  syncData();
+}
+
+async function loadReservasi() {
+  const el = document.getElementById('reservasi-list');
+  if (!el) return;
+  const rows = await SIPARKIR_DB.select('siparkir_bookings', `user_id=eq.${USER_ID}&order=created_at.desc&limit=10`);
+  if (!rows.length) { el.innerHTML = '<div class="resv-item" style="text-align:center;color:var(--muted);font-size:12px;">Belum ada reservasi. Tekan "+ Pesan Zona Parkir Baru" di Beranda.</div>'; return; }
+  el.innerHTML = rows.map(r => `
+    <div class="resv-item">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+        <div><div style="font-size:12.5px;font-weight:800;color:var(--navy);">${r.zone_name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">${r.vehicle_type || 'R2'} · ${SIPARKIR_DB.formatTime(r.created_at)}</div></div>
+        <span class="pill ${r.status === 'BOOKED_15M' ? 'p-amber' : r.status === 'CANCELLED' ? 'p-red' : 'p-green'}">${r.status === 'BOOKED_15M' ? 'AKTIF 15 MNT' : r.status}</span>
+      </div>
+      ${r.status === 'BOOKED_15M' ? `<button class="pill-btn pill-white" style="width:100%;margin-top:9px;padding:9px;color:#b91c1c;font-size:11.5px;" onclick="cancelReservasi('${r.id}')">Batalkan Reservasi</button>` : ''}
+    </div>`).join('');
+}
+async function cancelReservasi(id) {
+  await SIPARKIR_DB.update('siparkir_bookings', `id=eq.${id}`, { status: 'CANCELLED' });
+  if (userData) { await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance + 1 }); }
+  toast('Reservasi dibatalkan, 1 Token dikembalikan.');
+  loadReservasi();
+}
+document.addEventListener('DOMContentLoaded', renderZones);
+setTimeout(renderZones, 300);
 
 async function syncData() {
   try {

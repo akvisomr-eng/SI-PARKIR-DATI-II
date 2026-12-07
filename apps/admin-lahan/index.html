@@ -40,20 +40,31 @@
   input, select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
   #toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
   @media print { .sidebar, .header button, .no-print { display: none !important; } .main { padding: 0; } }
+
+  .sidebar { background: linear-gradient(165deg,#062229 0%,#0B3B46 55%,#0E5F6B 100%) !important; color:#d9efe9; }
+  .sidebar .sub { color:#FFD66E !important; letter-spacing:1.2px; text-transform:uppercase; }
+  .nav-btn { color:#cde8e0 !important; }
+  .nav-btn:hover { background: rgba(255,255,255,.10) !important; }
+  .nav-btn.active { background: linear-gradient(135deg,#FFD66E,#D98E1F) !important; color:#3a2604 !important; box-shadow:0 4px 14px rgba(217,142,31,.35); }
+  .nav-btn .ic3d { width:19px;height:19px; vertical-align:-5px; margin-right:4px; }
+  .brand3d-side { display:flex; gap:10px; align-items:center; margin-bottom:2px; }
+  .logo-side { width:52px;height:52px;border-radius:14px;object-fit:cover;border:1.5px solid rgba(255,214,110,.55); box-shadow:0 4px 16px rgba(0,0,0,.4); flex-shrink:0;}
+  .kpi, .card { border-radius:18px !important; box-shadow:0 6px 18px rgba(8,34,41,.07); }
+
 </style>
+<link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brand">🏢 Admin Lahan Parkir</div>
-  <div class="sub">Standard Management Suite</div>
-  <button class="nav-btn active" id="nav-overview" onclick="openTab('overview')">📊 Overview &amp; Laporan</button>
-  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM &amp; Pengaduan <span class="pill p-red" id="b-rep">0</span></button>
-  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')">📦 ERP &amp; Aset Perangkat</button>
-  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll Jukir</button>
-  <button class="nav-btn" id="nav-token" onclick="openTab('token')">🛒 POS Top-Up &amp; Faktur</button>
-  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 Lokasi Terakhir (7 Hari)</button>
+  <div class="brand3d-side"><img src="../assets/logo-3d.png" alt="Logo SI PARKIR" class="logo-side"><div><div class="brand">Admin Lahan</div><div class="sub">Standard Management Suite</div></div></div>
+  <button class="nav-btn active" id="nav-overview" onclick="openTab('overview')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Overview &amp; Laporan</button>
+  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> CRM &amp; Pengaduan <span class="pill p-red" id="b-rep">0</span></button>
+  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> ERP &amp; Aset Perangkat</button>
+  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> HRD &amp; Payroll Jukir</button>
+  <button class="nav-btn" id="nav-token" onclick="openTab('token')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="pos"></svg> POS Top-Up &amp; Faktur</button>
+  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Lokasi Terakhir (7 Hari)</button>
   <button class="nav-btn" id="nav-master" onclick="openTab('master')">🗂️ Master Data (Zona/Tarif)</button>
-  <button class="nav-btn" id="nav-invoice" onclick="openTab('invoice')">🧾 Cetak Invoice &amp; Karcis</button>
+  <button class="nav-btn" id="nav-invoice" onclick="openTab('invoice')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Invoice &amp; Karcis</button>
   <div style="margin-top:auto; font-size:11px; color:#fde68a; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
     🟢 Live Supabase Terintegrasi
   </div>
@@ -64,7 +75,7 @@
     <h1 id="page-title">Overview &amp; Laporan Operasional</h1>
     <div style="display:flex; gap:6px;">
       <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
-      <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Halaman / PDF</button>
+      <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Halaman / PDF</button>
     </div>
   </div>
 
@@ -77,7 +88,7 @@
       <div class="kpi"><div class="lbl">Tiket CRM / Pungli</div><div class="val" id="k-rep" style="color:#dc2626;">0</div></div>
     </div>
     <div class="card">
-      <h2>🧾 Log Transaksi Parkir Real-Time</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Log Transaksi Parkir Real-Time</h2>
       <table>
         <thead><tr><th>Kode</th><th>Jam</th><th>Plat</th><th>Kend.</th><th>Media</th><th>Token</th><th>Status</th></tr></thead>
         <tbody id="tx-body"></tbody>
@@ -88,14 +99,14 @@
   <!-- 2. CRM -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2>👥 CRM — Daftar Pemilik Kendaraan (Pelanggan)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> CRM — Daftar Pemilik Kendaraan (Pelanggan)</h2>
       <table>
         <thead><tr><th>ID</th><th>Nama Warga</th><th>Plat Nomor</th><th>Kendaraan</th><th>Saldo Token</th><th>Subsidi DAK</th></tr></thead>
         <tbody id="crm-users"></tbody>
       </table>
     </div>
     <div class="card">
-      <h2>🚨 Tiket Pengaduan Pungli &amp; Layanan Warga</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Tiket Pengaduan Pungli &amp; Layanan Warga</h2>
       <div id="rep-list"></div>
     </div>
   </section>
@@ -114,7 +125,7 @@
       <button class="btn btn-amber" onclick="addAsset()">💾 Simpan Aset ERP</button>
     </div>
     <div class="card">
-      <h2>📦 Daftar Aset &amp; Inventaris Operasional</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Daftar Aset &amp; Inventaris Operasional</h2>
       <table>
         <thead><tr><th>ID</th><th>Nama Aset</th><th>Kategori</th><th>Lokasi</th><th>Qty</th><th>Kondisi</th></tr></thead>
         <tbody id="erp-body"></tbody>
@@ -125,7 +136,7 @@
   <!-- 4. HRD & PAYROLL -->
   <section id="pane-hrd" class="tab-pane">
     <div class="card no-print">
-      <h2>👷 HRD — Daftar Jukir &amp; Generate Payroll Bulanan</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> HRD — Daftar Jukir &amp; Generate Payroll Bulanan</h2>
       <table>
         <thead><tr><th>ID</th><th>Nama</th><th>Zona</th><th>Shift</th><th>Komisi (25%)</th><th>Aksi Payroll</th></tr></thead>
         <tbody id="hrd-jukir"></tbody>
@@ -143,26 +154,26 @@
   <!-- 5. POS TOP-UP TOKEN & CETAK FAKTUR -->
   <section id="pane-token" class="tab-pane">
     <div class="card no-print">
-      <h2>🛒 POS Kasir Top-Up Token Parkir (Real-Time ke Super Admin)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="pos"></svg> POS Kasir Top-Up Token Parkir (Real-Time ke Super Admin)</h2>
       <div class="form-grid">
         <select id="pos-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option></select>
         <input id="tk-uid" value="USR-001" placeholder="ID User (USR-001)">
         <input id="tk-amt" type="number" value="10" min="1" placeholder="Jumlah Token">
         <select id="pos-pay"><option>TUNAI</option><option>QRIS</option><option>DEBIT BPD</option></select>
       </div>
-      <button class="btn btn-green" onclick="adminTopUp()">⚡ Proses POS Top-Up &amp; Cetak Faktur</button>
+      <button class="btn btn-green" onclick="adminTopUp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bolt"></svg> Proses POS Top-Up &amp; Cetak Faktur</button>
     </div>
     <div class="card" id="pos-receipt" style="display:none; border:2px dashed #059669;">
-      <h2>🧾 FAKTUR RESMI TOP-UP TOKEN PARKIR</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> FAKTUR RESMI TOP-UP TOKEN PARKIR</h2>
       <div id="pos-receipt-body" style="font-size:13px; line-height:1.6;"></div>
-      <button class="btn btn-amber no-print" style="margin-top:10px;" onclick="window.print()">🖨️ Cetak Faktur Top-Up</button>
+      <button class="btn btn-amber no-print" style="margin-top:10px;" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Faktur Top-Up</button>
     </div>
   </section>
 
   <!-- 5B. PELACAKAN POSISI TERAKHIR KENDARAAN (RETENSI 7 HARI) -->
   <section id="pane-gps" class="tab-pane">
     <div class="card">
-      <h2>📡 Posisi Terakhir Kendaraan (Acuan Anti-Curanmor · Auto-Hapus 7 Hari)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Posisi Terakhir Kendaraan (Acuan Anti-Curanmor · Auto-Hapus 7 Hari)</h2>
       <table>
         <thead><tr><th>Plat Nomor</th><th>Wilayah (Nasional)</th><th>Zona Terakhir</th><th>Koordinat GPS</th><th>Sumber GPS</th><th>Update</th></tr></thead>
         <tbody id="adm-gps-body"></tbody>
@@ -195,12 +206,15 @@
         </div>
       </div>
       <p style="font-size:13px; margin-bottom:10px;">Total Transaksi Selesai: <strong id="inv-cnt">0</strong> | Total Bruto: <strong id="inv-gross">Rp 0</strong> | Setoran PAD RKUD (60%): <strong id="inv-pad" style="color:#059669;">Rp 0</strong></p>
-      <button class="btn btn-amber no-print" onclick="window.print()">🖨️ Cetak Invoice / Simpan PDF</button>
+      <button class="btn btn-amber no-print" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Invoice / Simpan PDF</button>
     </div>
   </section>
 </main>
 <div id="toast"></div>
 
+<script src="../icons-3d.js"></script>
+
+<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
 <script>
 let cache = { users: [], sessions: [], zones: [], attendants: [], reports: [], assets: [], payroll: [] };
@@ -261,7 +275,7 @@ function render() {
       <div style="font-size:12px; color:#475569; margin:4px 0;">${r.description}</div>
       ${r.status==='Baru'?`<button class="btn btn-green" onclick="resolveRep('${r.id}','${r.report_code}')">Tindaklanjuti</button>`:''}
     </div>
-  `).join("") || `<div style="color:#64748b;">✅ Tidak ada komplain.</div>`;
+  `).join("") || `<div style="color:#64748b;">• Tidak ada komplain.</div>`;
 
   document.getElementById("erp-body").innerHTML = assets.map(a => `
     <tr><td><strong>${a.id}</strong></td><td>${a.asset_name}</td><td>${a.category}</td><td>${a.zone_name}</td><td>${a.qty}</td><td><span class="pill p-green">${a.condition}</span></td></tr>
@@ -297,7 +311,7 @@ async function addAsset() {
     id, asset_name, category: document.getElementById("a-cat").value,
     zone_name: document.getElementById("a-zone").value, qty: parseInt(document.getElementById("a-qty").value) || 1, condition: "BAIK"
   });
-  toast("✅ Aset ERP tersimpan di Supabase!");
+  toast("• Aset ERP tersimpan di Supabase!");
   syncData();
 }
 
@@ -328,13 +342,13 @@ async function adminTopUp() {
   await SIPARKIR_DB.addAudit("POS_TOPUP", `Faktur ${inv}: Top-Up +${amt} Token (${SIPARKIR_DB.formatRp(totalRp)}) via ${pay} di ${zoneId}`);
   document.getElementById("pos-receipt").style.display = "block";
   document.getElementById("pos-receipt-body").innerHTML = `No. Faktur: <strong>${inv}</strong><br>Pelanggan: <strong>${u.full_name}</strong> (${u.plate_number})<br>Jumlah: <strong>+${amt} Token</strong> · Total: <strong>${SIPARKIR_DB.formatRp(totalRp)}</strong> (${pay})<br>Lahan: ${zoneId} · Tanggal: ${new Date().toLocaleString("id-ID")}`;
-  toast(`✅ POS Top-Up +${amt} Token berhasil! Faktur ${inv} siap cetak.`);
+  toast(`• POS Top-Up +${amt} Token berhasil! Faktur ${inv} siap cetak.`);
   syncData();
 }
 
 async function resolveRep(id, code) {
   await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "Ditindaklanjuti" });
-  toast(`✅ Tiket ${code} selesai ditindaklanjuti.`);
+  toast(`• Tiket ${code} selesai ditindaklanjuti.`);
   syncData();
 }
 

@@ -4,6 +4,14 @@
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#03174c",
-  "theme_color": "#03174c",
-  "description": "Aplikasi Scanner Juru Parkir Resmi & Cetak Thermal Pemda Dati II"
+  "theme_color": "#0B2530",
+  "description": "Aplikasi Scanner Juru Parkir Resmi & Cetak Thermal Pemda Dati II",
+  "icons": [
+    {
+      "src": "../assets/app-jukir.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

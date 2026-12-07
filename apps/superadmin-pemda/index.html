@@ -40,25 +40,36 @@
   input, select { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; }
   #toast { position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 99; }
   @media print { .sidebar, .header button, .no-print { display: none !important; } .main { padding: 0; } }
+
+  .sidebar { background: linear-gradient(165deg,#051C2C 0%,#0B3B46 60%,#124E66 100%) !important; color:#cfe3ec; }
+  .sidebar .sub { color:#FFD66E !important; letter-spacing:1.2px; text-transform:uppercase; }
+  .nav-btn { color:#cfe3ec !important; }
+  .nav-btn:hover { background: rgba(255,255,255,.09) !important; }
+  .nav-btn.active { background: linear-gradient(135deg,#FFD66E,#D98E1F) !important; color:#3a2604 !important; box-shadow:0 4px 14px rgba(217,142,31,.35); }
+  .nav-btn .ic3d { width:19px;height:19px; vertical-align:-5px; margin-right:4px; }
+  .brand3d-side { display:flex; gap:10px; align-items:center; margin-bottom:2px; }
+  .logo-side { width:52px;height:52px;border-radius:14px;object-fit:cover;border:1.5px solid rgba(255,214,110,.55); box-shadow:0 4px 16px rgba(0,0,0,.4); flex-shrink:0;}
+  .kpi, .card { border-radius:18px !important; box-shadow:0 6px 18px rgba(5,28,44,.08); }
+
 </style>
+<link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brand">🏛️ Super Admin Pemda</div>
-  <div class="sub">Enterprise Management System</div>
-  <button class="nav-btn active" id="nav-exec" onclick="openTab('exec')">📈 Executive &amp; Radar Anti-Pungli</button>
-  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')">📦 Enterprise ERP &amp; Aset Daerah</button>
-  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')">👷 HRD &amp; Payroll se-Dati II</button>
-  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')">👥 CRM Warga &amp; Subsidi Token</button>
-  <button class="nav-btn" id="nav-curanmor" onclick="openTab('curanmor')">🚨 Watchlist Anti-Curanmor (DPK)</button>
-  <button class="nav-btn" id="nav-news" onclick="openTab('news')">📰 Redaksi Berita Warga (AI)</button>
-  <button class="nav-btn" id="nav-circular" onclick="openTab('circular')">♻️ Ekonomi Sirkular &amp; BAZNAS</button>
-  <button class="nav-btn" id="nav-treasury" onclick="openTab('treasury')">🏦 Token Treasury &amp; Kuota Lahan</button>
-  <button class="nav-btn" id="nav-forecast" onclick="openTab('forecast')">🚀 Simulator APBD &amp; Riset Pemda</button>
-  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')">📡 GPS Nasional (Retensi 7 Hari)</button>
-  <button class="nav-btn" id="nav-policy" onclick="openTab('policy')">⚖️ Master Tarif &amp; Mitigasi DAK</button>
-  <button class="nav-btn" id="nav-cms" onclick="openTab('cms')">🎛️ Enterprise CMS (3 Aplikasi)</button>
-  <button class="nav-btn" id="nav-audit" onclick="openTab('audit')">🔒 Audit BPK, Invoice &amp; API Hub</button>
+  <div class="brand3d-side"><img src="../assets/logo-3d.png" alt="Logo SI PARKIR" class="logo-side"><div><div class="brand">Super Admin Pemda</div><div class="sub">Enterprise Management System</div></div></div>
+  <button class="nav-btn active" id="nav-exec" onclick="openTab('exec')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Executive &amp; Radar Anti-Pungli</button>
+  <button class="nav-btn" id="nav-erp" onclick="openTab('erp')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Enterprise ERP &amp; Aset Daerah</button>
+  <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> HRD &amp; Payroll se-Dati II</button>
+  <button class="nav-btn" id="nav-crm" onclick="openTab('crm')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> CRM Warga &amp; Subsidi Token</button>
+  <button class="nav-btn" id="nav-curanmor" onclick="openTab('curanmor')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Watchlist Anti-Curanmor (DPK)</button>
+  <button class="nav-btn" id="nav-news" onclick="openTab('news')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Redaksi Berita Warga (AI)</button>
+  <button class="nav-btn" id="nav-circular" onclick="openTab('circular')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg>️ Ekonomi Sirkular &amp; BAZNAS</button>
+  <button class="nav-btn" id="nav-treasury" onclick="openTab('treasury')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Token Treasury &amp; Kuota Lahan</button>
+  <button class="nav-btn" id="nav-forecast" onclick="openTab('forecast')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg> Simulator APBD &amp; Riset Pemda</button>
+  <button class="nav-btn" id="nav-gps" onclick="openTab('gps')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> GPS Nasional (Retensi 7 Hari)</button>
+  <button class="nav-btn" id="nav-policy" onclick="openTab('policy')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg>️ Master Tarif &amp; Mitigasi DAK</button>
+  <button class="nav-btn" id="nav-cms" onclick="openTab('cms')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="gear"></svg>️ Enterprise CMS (3 Aplikasi)</button>
+  <button class="nav-btn" id="nav-audit" onclick="openTab('audit')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="shield"></svg> Audit BPK, Invoice &amp; API Hub</button>
   <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
     🟢 Enterprise Live Supabase
   </div>
@@ -69,7 +80,7 @@
     <h1>Enterprise Command Center — Pemda Dati II</h1>
     <div style="display:flex; gap:6px;">
       <button class="btn btn-outline" onclick="exportAuditCSV()">⬇️ Export Audit BPK (CSV)</button>
-      <button class="btn" onclick="window.print()">🖨️ Cetak Laporan / Invoice RKUD</button>
+      <button class="btn" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Laporan / Invoice RKUD</button>
     </div>
   </div>
 
@@ -82,7 +93,7 @@
       <div class="kpi"><div class="lbl">Indeks Zona Bersih Pungli</div><div class="val" style="color:#0f4c81;">98.5%</div></div>
     </div>
     <div class="card">
-      <h2>📊 Rekap Volume Kendaraan per Lahan &amp; Analisa Ekonomi UMKM</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Rekap Volume Kendaraan per Lahan &amp; Analisa Ekonomi UMKM</h2>
       <div id="sa-zone-recap" style="display:grid; gap:10px;"></div>
     </div>
     <div class="card" style="border-left:4px solid #059669;">
@@ -94,7 +105,7 @@
   <!-- 2. ERP (FULL CRUD ENTERPRISE) -->
   <section id="pane-erp" class="tab-pane">
     <div class="card">
-      <h2>📦 Form Insert / Update Aset &amp; Logistik Perangkat Daerah</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Form Insert / Update Aset &amp; Logistik Perangkat Daerah</h2>
       <div class="form-grid">
         <input id="erp-id" placeholder="Kode Aset (mis. AST-09)">
         <input id="erp-name" placeholder="Nama Perangkat (EDC, Printer 58mm, Rambu)">
@@ -106,7 +117,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-green" onclick="addErpAsset()">➕ Insert Aset Baru</button>
         <button class="btn" onclick="syncData()">🔄 Refresh Data</button>
-        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Daftar Aset</button>
+        <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Daftar Aset</button>
       </div>
     </div>
     <div class="card">
@@ -149,7 +160,7 @@
       <div id="sa-absen" style="font-size:12px; color:#334155;"></div>
     </div>
     <div class="card">
-      <h2>👷 Rekapitulasi HRD &amp; Payroll Jukir Resmi (BPJS Terintegrasi)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> Rekapitulasi HRD &amp; Payroll Jukir Resmi (BPJS Terintegrasi)</h2>
       <table>
         <thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Netto</th><th>Status</th></tr></thead>
         <tbody id="sa-pay"></tbody>
@@ -160,7 +171,7 @@
   <!-- 4. CRM & SUBSIDI TOKEN (3 SUB-MODUL LENGKAP) -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
-      <h2>🎟️ Sub-Modul 1: Form Penyaluran Token Subsidi DAK / APBD (Terverifikasi NIK)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="qr"></svg> Sub-Modul 1: Form Penyaluran Token Subsidi DAK / APBD (Terverifikasi NIK)</h2>
       <div class="form-grid">
         <input id="sub-uid" value="USR-001" placeholder="ID Akun Warga (USR-001)">
         <input id="sub-nik" placeholder="NIK KTP Penerima (16 digit)">
@@ -172,7 +183,7 @@
       <button class="btn btn-green" onclick="grantSubsidy()">🏛️ Verifikasi &amp; Salurkan Token Subsidi</button>
     </div>
     <div class="card">
-      <h2>👥 Sub-Modul 2: Direktori Akun Warga &amp; Kendaraan Terdaftar</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> Sub-Modul 2: Direktori Akun Warga &amp; Kendaraan Terdaftar</h2>
       <table>
         <thead><tr><th>ID</th><th>Nama Warga</th><th>Plat Nomor</th><th>Saldo Token</th><th>Poin Kota</th><th>GPS IoT</th></tr></thead>
         <tbody id="crm-users"></tbody>
@@ -190,7 +201,7 @@
   <!-- 5. WATCHLIST ANTI-CURANMOR (DPK) -->
   <section id="pane-curanmor" class="tab-pane">
     <div class="card no-print" style="border-top:4px solid #dc2626;">
-      <h2>🚨 Form Detil Daftar Pencarian Kendaraan (DPK / Anti-Curanmor)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Form Detil Daftar Pencarian Kendaraan (DPK / Anti-Curanmor)</h2>
       <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Jika plat ini masuk ke area parkir mana pun, Scanner Jukir otomatis berbunyi peringatan merah &amp; melapor ke Polres/Dishub!</p>
       <div class="form-grid">
         <input id="w-plate" placeholder="Plat Nomor (mis. B 1234 XYZ)">
@@ -199,7 +210,7 @@
         <input id="w-lp" placeholder="No. Laporan Polisi (LP/Polres)">
         <input id="w-reason" placeholder="Keterangan Tambahan" value="Laporan Curanmor Polres">
       </div>
-      <button class="btn btn-red" onclick="addWatchlist()">🚨 Tambahkan ke Watchlist Nasional/Daerah</button>
+      <button class="btn btn-red" onclick="addWatchlist()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Tambahkan ke Watchlist Nasional/Daerah</button>
     </div>
     <div class="card">
       <h2>📋 Daftar Watchlist Kendaraan Aktif</h2>
@@ -220,7 +231,7 @@
       </div>
     </div>
     <div class="card">
-      <h2>📰 Sub-Modul 2: Antrean Moderasi &amp; Penerbitan Berita Warga</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Sub-Modul 2: Antrean Moderasi &amp; Penerbitan Berita Warga</h2>
       <table>
         <thead><tr><th>Judul &amp; Kategori</th><th>Penulis</th><th>Skor AI</th><th>Status</th><th>Aksi AI &amp; Editor Manusia</th></tr></thead>
         <tbody id="sa-news"></tbody>
@@ -237,7 +248,7 @@
       <button class="btn btn-green" onclick="publishEditorialNews()">📢 Terbitkan Berita Resmi Pemda</button>
     </div>
     <div class="card" style="border-left:4px solid #dc2626;">
-      <h2>📡 Sub-Modul 4: Monitor Live Video Darurat 112 &amp; Studio Podcast Pemda (Decoupled CDN)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Sub-Modul 4: Monitor Live Video Darurat 112 &amp; Studio Podcast Pemda (Decoupled CDN)</h2>
       <div class="form-grid" style="margin-bottom:10px;">
         <input id="pod-title" placeholder="Judul Episode Podcast Pemda">
         <input id="pod-opd" value="Diskominfo Pemda" placeholder="Narasumber / OPD">
@@ -254,7 +265,7 @@
   <!-- 5C. EKONOMI SIRKULAR & BAZNAS -->
   <section id="pane-circular" class="tab-pane">
     <div class="card">
-      <h2>♻️ Form Pencatatan &amp; Penyaluran Program Sirkular / BAZNAS Daerah</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg>️ Form Pencatatan &amp; Penyaluran Program Sirkular / BAZNAS Daerah</h2>
       <div class="form-grid">
         <select id="cir-type"><option value="BAZNAS_DIST">Penyaluran BAZNAS</option><option value="DLH_SAMPAH">Verifikasi Bank Sampah DLH</option><option value="UMKM_SUBSIDI">Subsidi Voucher UMKM</option></select>
         <input id="cir-desc" placeholder="Keterangan program / penerima manfaat">
@@ -263,7 +274,7 @@
       <button class="btn btn-green" onclick="addCircularEntry()">💾 Catat ke Buku Besar Sirkular</button>
     </div>
     <div class="card">
-      <h2>📊 Log Ekonomi Sirkular (Bank Sampah DLH, BAZNAS, Kuis, UMKM, Layanan Pemda)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Log Ekonomi Sirkular (Bank Sampah DLH, BAZNAS, Kuis, UMKM, Layanan Pemda)</h2>
       <table>
         <thead><tr><th>Jam</th><th>Tipe Layanan</th><th>Keterangan</th><th>Delta Token</th><th>Delta Poin</th></tr></thead>
         <tbody id="sa-circ"></tbody>
@@ -274,23 +285,23 @@
   <!-- 5D. ENTERPRISE TOKEN TREASURY & ALOKASI KUOTA LAHAN -->
   <section id="pane-treasury" class="tab-pane">
     <div class="card">
-      <h2>🏦 Form Alokasi Kuota Token Custom per Lahan Parkir</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Form Alokasi Kuota Token Custom per Lahan Parkir</h2>
       <div class="form-grid">
         <select id="tr-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option></select>
         <input id="tr-qty" type="number" value="250" min="10" placeholder="Jumlah Token Alokasi">
         <input id="tr-note" placeholder="Catatan Treasury / No. Berita Acara">
       </div>
-      <button class="btn btn-green" onclick="allocateCustomQuota()">🏦 Distribusikan Kuota Token</button>
+      <button class="btn btn-green" onclick="allocateCustomQuota()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Distribusikan Kuota Token</button>
     </div>
     <div class="card">
-      <h2>📊 Status Kuota Token per Lahan Parkir (Supply &amp; Demand Forecast)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Status Kuota Token per Lahan Parkir (Supply &amp; Demand Forecast)</h2>
       <table>
         <thead><tr><th>Zona</th><th>Wilayah</th><th>Sisa Kuota Token</th><th>Aksi Cepat</th></tr></thead>
         <tbody id="sa-quota"></tbody>
       </table>
     </div>
     <div class="card">
-      <h2>🛒 Log Transaksi POS Top-Up Real-Time dari Seluruh Lahan</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="pos"></svg> Log Transaksi POS Top-Up Real-Time dari Seluruh Lahan</h2>
       <table>
         <thead><tr><th>No. Faktur</th><th>Lahan</th><th>Pelanggan</th><th>Qty Token</th><th>Total</th><th>Metode</th></tr></thead>
         <tbody id="sa-pos"></tbody>
@@ -301,7 +312,7 @@
   <!-- 5D2. SIMULATOR APBD & RISET PEMDA (KEJUTAN ENTERPRISE) -->
   <section id="pane-forecast" class="tab-pane">
     <div class="card">
-      <h2>🚀 Simulator Proyeksi PAD APBD &amp; Dampak Ekonomi UMKM (Presentasi Kepala Daerah / DPRD)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg> Simulator Proyeksi PAD APBD &amp; Dampak Ekonomi UMKM (Presentasi Kepala Daerah / DPRD)</h2>
       <p style="font-size:12.5px; color:#475569; margin-bottom:14px;">Geser parameter di bawah untuk menyimulasikan potensi PAD tahunan &amp; perputaran ekonomi UMKM apabila SI-PARKIR diterapkan penuh di seluruh wilayah Pemda:</p>
       <div style="display:grid; gap:12px; margin-bottom:16px;">
         <div><label style="font-size:12px; font-weight:700;">Jumlah Titik Lahan Parkir Aktif: <span id="sim-z-val">50</span> Titik</label><input id="sim-zones" type="range" min="10" max="300" value="50" style="width:100%;" oninput="runSim()"></div>
@@ -312,14 +323,14 @@
         <div class="kpi"><div class="l">Kesejahteraan Jukir / Tahun (25%)</div><div class="v" id="sim-jukir" style="color:#2563eb;">Rp 0</div></div>
         <div class="kpi"><div class="l">Dampak Ekonomi UMKM / Tahun</div><div class="v" id="sim-umkm" style="color:#d97706;">Rp 0</div></div>
       </div>
-      <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Laporan Eksekutif Bappeda / DPRD</button>
+      <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Laporan Eksekutif Bappeda / DPRD</button>
     </div>
   </section>
 
   <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI + FORM UPDATE) -->
   <section id="pane-gps" class="tab-pane">
     <div class="card">
-      <h2>📡 Form Update / Sinkronisasi Posisi Kendaraan Lintas Daerah (Federasi Nasional)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Form Update / Sinkronisasi Posisi Kendaraan Lintas Daerah (Federasi Nasional)</h2>
       <div class="form-grid">
         <input id="g-plate" placeholder="Plat Nomor (mis. B 4123 KDA)">
         <input id="g-reg" value="ID-DATI2-01" placeholder="Kode Daerah (ID-DATI2-01)">
@@ -329,11 +340,11 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-green" onclick="upsertGpsLoc()">➕ Simpan / Update Posisi GPS</button>
-        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak Laporan GPS</button>
+        <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Laporan GPS</button>
       </div>
     </div>
     <div class="card">
-      <h2>🗺️ Posisi Terakhir Kendaraan — Federasi Multi-Pemda Nasional (Retensi 7 Hari)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="mapPin"></svg> Posisi Terakhir Kendaraan — Federasi Multi-Pemda Nasional (Retensi 7 Hari)</h2>
       <table>
         <thead><tr><th>Plat Nomor</th><th>Kode Daerah</th><th>Zona Terakhir</th><th>Koordinat</th><th>Sumber GPS</th></tr></thead>
         <tbody id="sa-gps"></tbody>
@@ -344,7 +355,7 @@
   <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
-      <h2>⚖️ Master Tarif Perda (R2 / R3 / R4) &amp; Kebijakan Bagi Hasil RKUD</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg>️ Master Tarif Perda (R2 / R3 / R4) &amp; Kebijakan Bagi Hasil RKUD</h2>
       <div class="form-grid">
         <div><label style="font-size:12px;">Roda 2 (Token)</label><input type="number" id="r2" value="1"></div>
         <div><label style="font-size:12px;">Roda 3 (Token)</label><input type="number" id="r3" value="2"></div>
@@ -353,7 +364,7 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-green" onclick="saveTariffs()">💾 Update &amp; Terapkan Tarif Perda</button>
-        <button class="btn btn-amber" onclick="window.print()">🖨️ Cetak SK Tarif</button>
+        <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak SK Tarif</button>
       </div>
     </div>
   </section>
@@ -361,9 +372,9 @@
   <!-- 6B. ENTERPRISE CMS CONTROL CENTER (USER, JUKIR, ADMIN LAHAN) -->
   <section id="pane-cms" class="tab-pane">
     <div class="card">
-      <h2>🎛️ Enterprise CMS — Atur Konten, Banner &amp; Modul untuk 3 Aplikasi</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="gear"></svg>️ Enterprise CMS — Atur Konten, Banner &amp; Modul untuk 3 Aplikasi</h2>
       <div class="form-grid">
-        <select id="cms-app"><option value="USER_APP">📱 Aplikasi User (Warga)</option><option value="JUKIR_APP">👷 Aplikasi Jukir (Scanner)</option><option value="ADMIN_LAHAN">🅿️ Dashboard Admin Lahan</option></select>
+        <select id="cms-app"><option value="USER_APP">📱 Aplikasi User (Warga)</option><option value="JUKIR_APP"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> Aplikasi Jukir (Scanner)</option><option value="ADMIN_LAHAN">🅿️ Dashboard Admin Lahan</option></select>
         <input id="cms-key" placeholder="Kode Section (mis. PROMO_BANNER)">
         <input id="cms-title" placeholder="Judul Konten / Pengumuman">
         <input id="cms-body" placeholder="Isi konten / pesan untuk aplikasi target">
@@ -391,20 +402,23 @@
       <button class="btn btn-green" onclick="addApiIntegration()">➕ Daftarkan Endpoint Open API</button>
     </div>
     <div class="card">
-      <h2>🔌 Open API &amp; Smart City Integration Hub</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bolt"></svg> Open API &amp; Smart City Integration Hub</h2>
       <table>
         <thead><tr><th>Modul</th><th>Kategori</th><th>Endpoint</th><th>Status</th><th>Kontrol</th></tr></thead>
         <tbody id="api-body"></tbody>
       </table>
     </div>
     <div class="card">
-      <h2>🔒 Immutable Audit Log (Siap Audit BPK / Inspektorat)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="shield"></svg> Immutable Audit Log (Siap Audit BPK / Inspektorat)</h2>
       <div id="audit-list" style="max-height:240px; overflow-y:auto; font-family:monospace; font-size:11.5px;"></div>
     </div>
   </section>
 </main>
 <div id="toast"></div>
 
+<script src="../icons-3d.js"></script>
+
+<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
 <script>
 let cache = { sessions: [], assets: [], payroll: [], watchlist: [], logs: [], integrations: [] };
@@ -459,9 +473,9 @@ async function syncData() {
     document.getElementById("w-body").innerHTML = watchlist.map(w=>`<tr><td><strong style="color:#dc2626;">${w.plate_number}</strong></td><td>${w.reason}</td><td>${w.reported_by}</td><td><span class="pill p-red">${w.status}</span></td></tr>`).join("");
     document.getElementById("api-body").innerHTML = integrations.map(i=>`<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td><td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td><td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td></tr>`).join("");
     document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
-    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td><button class="btn" onclick="runAiEditorial('${n.title.replace(/'/g,'')}','${n.category}',${n.ai_ethics_score})">🤖 Analisis AI</button> ${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">✅ Terbitkan</button>`:''}</td></tr>`).join("");
+    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td><button class="btn" onclick="runAiEditorial('${n.title.replace(/'/g,'')}','${n.category}',${n.ai_ethics_score})">🤖 Analisis AI</button> ${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">• Terbitkan</button>`:''}</td></tr>`).join("");
     document.getElementById("crm-users").innerHTML = users.map(u=>`<tr><td><strong>${u.id}</strong></td><td>${u.full_name}</td><td>${u.plate_number}</td><td><strong>${u.token_balance} Tkn</strong></td><td>${u.poin_kota||0}</td><td>${u.gps_tracker_imei||'—'}</td></tr>`).join("");
-    document.getElementById("crm-reports").innerHTML = reports.map(r=>`<tr><td>${SIPARKIR_DB.formatTime(r.created_at)}</td><td>${r.reporter_name}</td><td>${r.description}</td><td><span class="pill ${r.status==='SELESAI'?'p-green':'p-red'}">${r.status}</span></td><td>${r.status!=='SELESAI'?`<button class="btn btn-green" onclick="resolveTicket('${r.id}')">✅ Selesaikan</button>`:'—'}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Tidak ada tiket pengaduan aktif.</td></tr>`;
+    document.getElementById("crm-reports").innerHTML = reports.map(r=>`<tr><td>${SIPARKIR_DB.formatTime(r.created_at)}</td><td>${r.reporter_name}</td><td>${r.description}</td><td><span class="pill ${r.status==='SELESAI'?'p-green':'p-red'}">${r.status}</span></td><td>${r.status!=='SELESAI'?`<button class="btn btn-green" onclick="resolveTicket('${r.id}')">• Selesaikan</button>`:'—'}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Tidak ada tiket pengaduan aktif.</td></tr>`;
     document.getElementById("sa-media").innerHTML = mediaHub.map(m=>`<tr><td><span class="pill ${m.media_type==='LIVE_EMERGENCY'?'p-red':'p-blue'}">${m.media_type}</span></td><td><strong>${m.title}</strong><br><small style="color:#64748b;">${m.category}</small></td><td>${m.reporter_name}<br><small>${m.gps_coords||''}</small></td><td><span class="pill ${m.status==='LIVE_112'?'p-red':'p-green'}">${m.status}</span></td><td>${m.status==='LIVE_112'?`<button class="btn btn-green" onclick="dispatch112('${m.id}')">🚒 Konfirmasi 112</button>`:m.status==='SIAP_MEDSOS'?`<button class="btn btn-amber" onclick="restreamMedsos('${m.id}')">📲 Restream Medsos</button>`:'—'}</td></tr>`).join("");
     document.getElementById("sa-circ").innerHTML = circular.map(c=>`<tr><td>${SIPARKIR_DB.formatTime(c.created_at)}</td><td><span class="pill p-blue">${c.feature_type}</span></td><td>${c.description}</td><td>${c.token_delta}</td><td>+${c.poin_delta}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada aktivitas sirkular.</td></tr>`;
     document.getElementById("sa-quota").innerHTML = zones.map(z=>`<tr><td><strong>${z.zone_name}</strong></td><td>${z.district}</td><td><strong>${z.token_quota||500} Token</strong></td><td><button class="btn btn-green" onclick="allocateQuota('${z.id}',${z.token_quota||500})">+ Tambah 500 Token</button></td></tr>`).join("");
@@ -473,7 +487,7 @@ async function syncData() {
       const pct = Math.min(100, Math.max(12, cnt * 15));
       return `<div style="font-size:12.5px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>${z.zone_name}</strong><span>${cnt} Kendaraan · Kuota ${z.token_quota||500} Tkn</span></div><div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#1e3a8a;"></div></div></div>`;
     }).join("");
-    document.getElementById("sa-leaves").innerHTML = leaves.map(lv => `<tr><td><strong>${lv.attendant_name}</strong></td><td><span class="pill p-blue">${lv.leave_type}</span></td><td>${lv.leave_date}</td><td>${lv.reason}</td><td>${lv.status==='PENDING'?`<button class="btn btn-green" onclick="approveLeave('${lv.id}','DISETUJUI')">✅ Setujui</button> <button class="btn btn-red" onclick="approveLeave('${lv.id}','DITOLAK')">❌ Tolak</button>`:`<span class="pill ${lv.status==='DISETUJUI'?'p-green':'p-red'}">${lv.status}</span>`}</td></tr>`).join("");
+    document.getElementById("sa-leaves").innerHTML = leaves.map(lv => `<tr><td><strong>${lv.attendant_name}</strong></td><td><span class="pill p-blue">${lv.leave_type}</span></td><td>${lv.leave_date}</td><td>${lv.reason}</td><td>${lv.status==='PENDING'?`<button class="btn btn-green" onclick="approveLeave('${lv.id}','DISETUJUI')">• Setujui</button> <button class="btn btn-red" onclick="approveLeave('${lv.id}','DITOLAK')">❌ Tolak</button>`:`<span class="pill ${lv.status==='DISETUJUI'?'p-green':'p-red'}">${lv.status}</span>`}</td></tr>`).join("");
     const absenLogs = logs.filter(l => (l.action_type||"").includes("ABSEN"));
     document.getElementById("sa-absen").innerHTML = absenLogs.length ? absenLogs.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : "Belum ada log absensi jukir hari ini.";
     document.getElementById("sa-cms").innerHTML = cms.map(c=>`<tr><td><span class="pill p-blue">${c.target_app}</span></td><td><strong>${c.section_key}</strong></td><td><strong>${c.title}</strong><br><small style="color:#64748b;">${c.content}</small></td><td><span class="pill ${c.is_active?'p-green':'p-red'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></td><td><button class="btn" onclick="toggleCms('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join("");
@@ -498,7 +512,7 @@ async function addAttendant() {
   const zone = document.getElementById("hr-zone").value;
   await SIPARKIR_DB.insert("siparkir_attendants", { id, full_name: name, zone_name: zone, in_geofence: true, commission_rp: 0 });
   await SIPARKIR_DB.addAudit("HRD_NEW_STAFF", `Super Admin mendaftarkan Jukir ${name} (${id}) di ${zone}`);
-  toast(`✅ Jukir ${name} (${id}) terdaftar resmi!`);
+  toast(`• Jukir ${name} (${id}) terdaftar resmi!`);
   syncData();
 }
 
@@ -515,7 +529,7 @@ async function submitLeave() {
 async function approveLeave(id, st) {
   await SIPARKIR_DB.update("siparkir_hrd_leaves", `id=eq.${id}`, { status: st });
   await SIPARKIR_DB.addAudit("HRD_LEAVE_" + st, `Super Admin mengubah status cuti/ijin menjadi ${st}`);
-  toast(`✅ Status pengajuan diperbarui: ${st}`);
+  toast(`• Status pengajuan diperbarui: ${st}`);
   syncData();
 }
 
@@ -552,7 +566,7 @@ async function addErpAsset() {
   const condition = document.getElementById("erp-cond").value;
   await SIPARKIR_DB.insert("siparkir_assets", { id, asset_name, category, location, qty, condition });
   await SIPARKIR_DB.addAudit("ERP_INSERT", `Aset baru ${id} (${asset_name} x${qty}) di ${location}`);
-  toast(`📦 Aset ${asset_name} (${id}) berhasil disimpan!`);
+  toast(`• Aset ${asset_name} (${id}) berhasil disimpan!`);
   syncData();
 }
 
@@ -564,7 +578,7 @@ async function upsertGpsLoc() {
   const lat = parseFloat(document.getElementById("g-lat").value) || -6.2;
   const lng = parseFloat(document.getElementById("g-lng").value) || 106.816666;
   await SIPARKIR_DB.insert("siparkir_vehicle_locations", { plate_number, region_code, zone_name, lat, lng, gps_source: "Manual Command Center" });
-  toast(`📡 Posisi GPS ${plate_number} tersimpan!`);
+  toast(`• Posisi GPS ${plate_number} tersimpan!`);
   syncData();
 }
 
@@ -574,12 +588,12 @@ async function addApiIntegration() {
   const endpoint_url = document.getElementById("api-url").value.trim() || "https://api.pemda.go.id/v1";
   if (!module_name) return toast("Isi nama modul API!");
   await SIPARKIR_DB.insert("siparkir_integrations", { module_name, category, endpoint_url, status: "ACTIVE" });
-  toast(`🔌 Integrasi Open API ${module_name} berhasil didaftarkan!`);
+  toast(`• Integrasi Open API ${module_name} berhasil didaftarkan!`);
   syncData();
 }
 
 function runAiEditorial(title, cat, score) {
-  const verdict = score >= 85 ? "✅ LAYAK TERBIT (Rekomendasi AI)" : "⚠️ PERLU REVISI BAHASA";
+  const verdict = score >= 85 ? "• LAYAK TERBIT (Rekomendasi AI)" : "⚠️ PERLU REVISI BAHASA";
   document.getElementById("ai-editorial-box").innerHTML = `
     <strong>🤖 Laporan Analisis AI Editorial Otonom:</strong><br>
     • <strong>Judul Asli:</strong> ${title} (${cat})<br>
@@ -593,7 +607,7 @@ function runAiEditorial(title, cat, score) {
 async function resolveTicket(id) {
   await SIPARKIR_DB.update("siparkir_reports", `id=eq.${id}`, { status: "SELESAI" });
   await SIPARKIR_DB.addAudit("CRM_TICKET_RESOLVED", `Super Admin menyelesaikan tiket pengaduan #${id}`);
-  toast("✅ Tiket pengaduan warga telah diselesaikan!");
+  toast("• Tiket pengaduan warga telah diselesaikan!");
   syncData();
 }
 
@@ -604,13 +618,13 @@ async function addCmsItem() {
   const content = document.getElementById("cms-body").value.trim() || "Informasi resmi SI-PARKIR DATI II.";
   await SIPARKIR_DB.insert("siparkir_cms_config", { target_app, section_key, title, content, is_active: true });
   await SIPARKIR_DB.addAudit("CMS_PUBLISH", `CMS menerbitkan "${title}" ke ${target_app}`);
-  toast(`🎛️ Konten CMS diterbitkan ke ${target_app}!`);
+  toast(`•️ Konten CMS diterbitkan ke ${target_app}!`);
   syncData();
 }
 
 async function toggleCms(id, state) {
   await SIPARKIR_DB.update("siparkir_cms_config", `id=eq.${id}`, { is_active: state });
-  toast("🎛️ Status CMS diperbarui!");
+  toast("•️ Status CMS diperbarui!");
   syncData();
 }
 
@@ -629,7 +643,7 @@ async function addCircularEntry() {
   const description = document.getElementById("cir-desc").value.trim() || "Penyaluran program daerah";
   const token_delta = parseInt(document.getElementById("cir-tkn").value) || 10;
   await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: "PEMDA", feature_type, description, token_delta, poin_delta: 0 });
-  toast("♻️ Dicatat ke Buku Besar Ekonomi Sirkular!");
+  toast("•️ Dicatat ke Buku Besar Ekonomi Sirkular!");
   syncData();
 }
 
@@ -639,14 +653,14 @@ async function allocateCustomQuota() {
   const [z] = await SIPARKIR_DB.select("siparkir_zones", `id=eq.${zoneId}`);
   if (z) await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zoneId}`, { token_quota: (z.token_quota || 500) + qty });
   await SIPARKIR_DB.addAudit("TOKEN_TREASURY", `Alokasi custom +${qty} Token ke ${zoneId}`);
-  toast(`🏦 +${qty} Token dialokasikan ke ${zoneId}!`);
+  toast(`• +${qty} Token dialokasikan ke ${zoneId}!`);
   syncData();
 }
 
 async function allocateQuota(zoneId, cur) {
   await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zoneId}`, { token_quota: cur + 500 });
   await SIPARKIR_DB.addAudit("TOKEN_ALLOCATION", `Super Admin mengalokasikan +500 Kuota Token ke ${zoneId}`);
-  toast(`🏦 +500 Kuota Token berhasil dialokasikan ke ${zoneId}!`);
+  toast(`• +500 Kuota Token berhasil dialokasikan ke ${zoneId}!`);
   syncData();
 }
 
@@ -655,7 +669,7 @@ async function publishNews(id, authorId, reward, title) {
   const [u] = await SIPARKIR_DB.select("siparkir_users", `id=eq.${authorId}`);
   if (u) await SIPARKIR_DB.update("siparkir_users", `id=eq.${authorId}`, { token_balance: u.token_balance + reward });
   await SIPARKIR_DB.addAudit("NEWS_PUBLISHED", `Editor menerbitkan berita "${title}" (+${reward} Token ke penulis)`);
-  toast(`📰 Berita diterbitkan & +${reward} Token dikirim ke penulis!`);
+  toast(`• Berita diterbitkan & +${reward} Token dikirim ke penulis!`);
   syncData();
 }
 
@@ -676,7 +690,7 @@ async function addWatchlist() {
   if (!plate_number) return toast("Isi Plat Nomor!");
   await SIPARKIR_DB.insert("siparkir_watchlist", { plate_number, reason, reported_by: "Dishub / Polres Dati II", status: "AKTIF" });
   await SIPARKIR_DB.addAudit("WATCHLIST_ADD", `Plat ${plate_number} dimasukkan ke DPK Anti-Curanmor`);
-  toast(`🚨 Plat ${plate_number} masuk Watchlist! Scanner Jukir otomatis waspada.`);
+  toast(`• Plat ${plate_number} masuk Watchlist! Scanner Jukir otomatis waspada.`);
   syncData();
 }
 
@@ -690,13 +704,13 @@ async function saveTariffs() {
     SIPARKIR_DB.update("siparkir_tariffs", "vehicle_type=eq.R4", { token_cost: r4 })
   ]);
   await SIPARKIR_DB.addAudit("POLICY_UPDATE", `Tarif Perda diperbarui: R2=${r2}, R3=${r3}, R4=${r4} Token`);
-  toast("✅ Tarif Perda diperbarui!");
+  toast("• Tarif Perda diperbarui!");
   syncData();
 }
 
 async function toggleAPI(id, cur) {
   await SIPARKIR_DB.update("siparkir_integrations", `id=eq.${id}`, { is_enabled: !cur });
-  toast(`🔌 Integrasi ${id} diperbarui!`);
+  toast(`• Integrasi ${id} diperbarui!`);
   syncData();
 }
 
