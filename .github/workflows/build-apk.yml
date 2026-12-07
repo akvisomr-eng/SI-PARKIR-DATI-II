@@ -25,12 +25,17 @@ jobs:
 
       - name: Build SI-PARKIR User APK
         run: |
-          mkdir -p build-user/www
+          set -e
+          mkdir -p build-user/www/assets
           cp -r apps/user-app/* build-user/www/
           cp apps/supabase-client.js build-user/www/
           cp apps/trial-guard.js build-user/www/
+          cp apps/icons-3d.js build-user/www/
+          cp -r apps/assets/* build-user/www/assets/
           sed -i 's|\.\./supabase-client\.js|supabase-client.js|g' build-user/www/index.html
           sed -i 's|\.\./trial-guard\.js|trial-guard.js|g' build-user/www/index.html
+          sed -i 's|\.\./icons-3d\.js|icons-3d.js|g' build-user/www/index.html
+          sed -i 's|\.\./assets/|assets/|g' build-user/www/index.html build-user/www/manifest.json
           cd build-user
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
@@ -45,18 +50,23 @@ jobs:
 
       - name: Build SI-PARKIR Jukir APK
         run: |
-          mkdir -p build-jukir/www
+          set -e
+          mkdir -p build-jukir/www/assets
           cp -r apps/jukir-scanner/* build-jukir/www/
           cp apps/supabase-client.js build-jukir/www/
           cp apps/trial-guard.js build-jukir/www/
+          cp apps/icons-3d.js build-jukir/www/
+          cp -r apps/assets/* build-jukir/www/assets/
           sed -i 's|\.\./supabase-client\.js|supabase-client.js|g' build-jukir/www/index.html
           sed -i 's|\.\./trial-guard\.js|trial-guard.js|g' build-jukir/www/index.html
+          sed -i 's|\.\./icons-3d\.js|icons-3d.js|g' build-jukir/www/index.html
+          sed -i 's|\.\./assets/|assets/|g' build-jukir/www/index.html build-jukir/www/manifest.json
           cd build-jukir
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           echo '{"appId":"id.go.dati2.siparkir.jukir","appName":"SI-PARKIR Jukir","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
           npx cap add android
-          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android
           chmod +x gradlew
