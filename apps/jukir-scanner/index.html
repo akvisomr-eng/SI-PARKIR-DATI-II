@@ -728,23 +728,32 @@ async function absenJukir(type) {
   const today = new Date().toISOString().slice(0, 10);
   const rows = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${JUKIR_ID}&work_date=eq.${today}`);
   const base = { attendant_id: JUKIR_ID, attendant_name: 'Ahmad Yani', work_date: today, status: 'HADIR' };
+  const upsertAttendance = async (payload) => {
+    if (rows.length) { await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${rows[0].id}`, payload); return; }
+    try { await SIPARKIR_DB.insert('siparkir_attendance', { attendant_id: JUKIR_ID, attendant_name: 'Ahmad Yani', work_date: today, ...payload }); }
+    catch (e) {
+      // klik ganda bersamaan: constraint attendance_unique_day menolak insert ganda → update baris yang sudah ada
+      const r2 = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${JUKIR_ID}&work_date=eq.${today}`);
+      if (r2.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${r2[0].id}`, payload); else throw e;
+    }
+  };
+  try {
   if (type === 'IN') {
-    const payload = { ...base, check_in: jam24, note: 'Verifikasi ' + v.method };
-    if (rows.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${rows[0].id}`, { check_in: jam24, status: 'HADIR', note: payload.note });
-    else await SIPARKIR_DB.insert('siparkir_attendance', payload);
+    const payload = { check_in: jam24, status: 'HADIR', note: 'Verifikasi ' + v.method };
+    await upsertAttendance(payload);
     localStorage.setItem('jukir_abs_in', jam);
     document.getElementById('abs-in').textContent = jam + ' WIB';
     await SIPARKIR_DB.addAudit('JUKIR_CHECKIN', `Jukir ${JUKIR_ID} Absen Masuk pukul ${jam} · ${v.method}`);
     toast('Absen Masuk tercatat (' + v.method.replace(/_/g, ' ').toLowerCase() + ') pukul ' + jam);
   } else {
-    const payload = { ...base, check_out: jam24, note: 'Verifikasi ' + v.method };
-    if (rows.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${rows[0].id}`, { check_out: jam24, note: payload.note });
-    else await SIPARKIR_DB.insert('siparkir_attendance', { ...base, check_out: jam24, note: payload.note });
+    const payload = { check_out: jam24, note: 'Verifikasi ' + v.method };
+    await upsertAttendance(payload);
     localStorage.setItem('jukir_abs_out', jam);
     document.getElementById('abs-out').textContent = jam + ' WIB';
     await SIPARKIR_DB.addAudit('JUKIR_CHECKOUT', `Jukir ${JUKIR_ID} Absen Pulang pukul ${jam} · ${v.method}`);
     toast('Absen Pulang tercatat (' + v.method.replace(/_/g, ' ').toLowerCase() + ') pukul ' + jam);
   }
+  } catch (err) { console.error(err); toast('Gagal menyimpan absensi ke server — periksa koneksi, lalu coba lagi.'); }
 }
 
 async function syncData() {

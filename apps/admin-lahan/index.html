@@ -1024,12 +1024,20 @@ function renderAbsensi() {
 async function absAdd() {
   const empId = document.getElementById('ab-emp').value, date = document.getElementById('ab-date').value;
   if (!empId || !date) return toast('Pilih jukir & tanggal!');
+  try {
   const payload = { attendant_id: empId, attendant_name: attName(empId), work_date: date, check_in: document.getElementById('ab-in').value || null, check_out: document.getElementById('ab-out').value || null, status: document.getElementById('ab-status').value, note: document.getElementById('ab-note').value.trim() || null };
   const exist = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${empId}&work_date=eq.${date}`);
-  if (exist.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${exist[0].id}`, payload);
-  else await SIPARKIR_DB.insert('siparkir_attendance', payload);
+  if (exist.length) { await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${exist[0].id}`, payload); }
+  else {
+    try { await SIPARKIR_DB.insert('siparkir_attendance', payload); }
+    catch (e) {
+      const r2 = await SIPARKIR_DB.select('siparkir_attendance', `attendant_id=eq.${empId}&work_date=eq.${date}`);
+      if (r2.length) await SIPARKIR_DB.update('siparkir_attendance', `id=eq.${r2[0].id}`, payload); else throw e;
+    }
+  }
   await SIPARKIR_DB.addAudit('HRD_ATTENDANCE', `Absensi ${empId} ${date}: ${payload.status}`);
   toast('Absensi tersimpan.'); syncData();
+  } catch (err) { console.error(err); toast('Gagal menyimpan absensi — periksa koneksi.'); }
 }
 async function absDelete(id) { if (!confirm('Hapus baris absensi ini?')) return; await SIPARKIR_DB.del('siparkir_attendance', 'id=eq.' + id); toast('Absensi dihapus.'); syncData(); }
 function absPrint() {
