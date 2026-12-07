@@ -815,9 +815,9 @@ function setZoneFilter(f, btn) {
 }
 function filterZones(q) { zoneQuery = q; renderZones(); }
 
-let BK = { zone: null, step: 1 };
+let BK = { zone: null, step: 1, idem: null };
 function openBooking(id) {
-  BK = { zone: ZONES.find(z => z.id === id), step: 1 };
+  BK = { zone: ZONES.find(z => z.id === id), step: 1, idem: crypto.randomUUID() };
   const today = new Date(); const iso = today.toISOString().slice(0, 10);
   document.getElementById('bk-date').value = iso;
   document.getElementById('bk-nama').value = userData ? userData.full_name : '';
@@ -857,15 +857,56 @@ function bkNext() {
 function bkBack() { if (BK.step > 1) bkShow(BK.step - 1); }
 
 async function confirmBooking() {
-  const cost = 1;
-  if (userData && userData.token_balance < cost) return toast('Saldo token kurang untuk reservasi (butuh 1 Token)!');
-  const code = 'SP-' + Math.random().toString(36).slice(2, 8).toUpperCase();
   const veh = document.getElementById('bk-veh').value.split('—')[0].trim();
-  if (userData) await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance - cost });
-  await SIPARKIR_DB.insert('siparkir_bookings', { user_id: USER_ID, zone_name: BK.zone.name, vehicle_type: veh, status: 'BOOKED_15M' });
-  await SIPARKIR_DB.addAudit('PRE_BOOK', `${userData ? userData.full_name : 'Warga'} reservasi ${BK.zone.name} (${veh}, kode ${code})`);
+  const plate = (document.getElementById('bk-plat').value || '').trim().toUpperCase();
+  const slotDate = document.getElementById('bk-date').value;
+  const slotTime = document.getElementById('bk-time').value;
+  const durMin = parseInt(document.getElementById('bk-dur').value, 10) * 60;
+  const facilities = [];
+  if (document.getElementById('bk-req1').checked) facilities.push('DEKAT_PINTU');
+  if (document.getElementById('bk-req2').checked) facilities.push('TITIP_KUNCI');
+  if (document.getElementById('bk-req3').checked) facilities.push('BANTUAN_LANSIA');
+  if (document.getElementById('bk-req4').checked) facilities.push('PRIORITAS_EV');
+
+  // ── Jalur ATOMIC via RPC (idempotent, zero oversell) ──
+  try {
+    const r = await SIPARKIR_DB.rpc('siparkir_book_slot', {
+      p_user_id: USER_ID,
+      p_zone_name: BK.zone.name,
+      p_vehicle_type: veh,
+      p_plate: plate,
+      p_slot_date: slotDate,
+      p_slot_time: slotTime,
+      p_duration_min: durMin,
+      p_facilities: facilities,
+      p_idempotency: BK.idem
+    });
+    if (r && r.ok) {
+      document.getElementById('bk-code').textContent = r.booking_code;
+      await SIPARKIR_DB.addAudit('PRE_BOOK', `${userData ? userData.full_name : 'Warga'} reservasi ${BK.zone.name} (${veh}, ${plate}, kode ${r.booking_code})`);
+      if (userData) userData.token_balance = Math.max(0, (userData.token_balance || 1) - 1);
+      bkShow(6); syncData();
+      return;
+    }
+    // RPC menolak (zona penuh / token kurang / dll) → berhenti, token TIDAK terpotong
+    return toast((r && r.message) || 'Reservasi ditolak: ' + ((r && r.error) || 'tidak diketahui'));
+  } catch (err) {
+    console.warn('RPC siparkir_book_slot tidak tersedia, mode kompatibilitas:', err.message);
+  }
+
+  // ── FALLBACK KOMPATIBILITAS (sebelum migrasi 002 diterapkan) ──
+  if (userData && userData.token_balance < 1) return toast('Saldo token kurang untuk reservasi (butuh 1 Token)!');
+  const code = 'SP-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  if (userData) await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance - 1 });
+  await SIPARKIR_DB.insert('siparkir_bookings', {
+    user_id: USER_ID, zone_name: BK.zone.name, vehicle_type: veh, status: 'BOOKED_15M',
+    booking_code: code, vehicle_plate: plate, slot_date: slotDate, slot_time: slotTime,
+    duration_min: durMin, facilities, idempotency_key: BK.idem,
+    expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString()
+  });
+  await SIPARKIR_DB.addAudit('PRE_BOOK', `${userData ? userData.full_name : 'Warga'} reservasi ${BK.zone.name} (${veh}, ${plate}, kode ${code})`);
   document.getElementById('bk-code').textContent = code;
-  if (userData) userData.token_balance -= cost;
+  if (userData) userData.token_balance -= 1;
   bkShow(6);
   syncData();
 }
@@ -875,26 +916,50 @@ async function loadReservasi() {
   if (!el) return;
   const rows = await SIPARKIR_DB.select('siparkir_bookings', `user_id=eq.${USER_ID}&order=created_at.desc&limit=10`);
   if (!rows.length) { el.innerHTML = '<div class="resv-item" style="text-align:center;color:var(--muted);font-size:12px;">Belum ada reservasi. Tekan "+ Pesan Zona Parkir Baru" di Beranda.</div>'; return; }
-  el.innerHTML = rows.map(r => `
+  const FAC = { DEKAT_PINTU: 'Dekat pintu/lift', TITIP_KUNCI: 'Titip kunci', BANTUAN_LANSIA: 'Bantuan lansia', PRIORITAS_EV: 'Prioritas EV' };
+  el.innerHTML = rows.map(r => {
+    const fac = Array.isArray(r.facilities) ? r.facilities.map(f => FAC[f] || f).join(', ') : '';
+    const when = r.slot_date ? `${r.slot_date} · ${(r.slot_time || '').slice(0,5)}` : SIPARKIR_DB.formatTime(r.created_at);
+    return `
     <div class="resv-item">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
         <div><div style="font-size:12.5px;font-weight:800;color:var(--navy);">${r.zone_name}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:3px;">${r.vehicle_type || 'R2'} · ${SIPARKIR_DB.formatTime(r.created_at)}</div></div>
-        <span class="pill ${r.status === 'BOOKED_15M' ? 'p-amber' : r.status === 'CANCELLED' ? 'p-red' : 'p-green'}">${r.status === 'BOOKED_15M' ? 'AKTIF 15 MNT' : r.status}</span>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">${r.vehicle_type || 'R2'} · ${r.vehicle_plate || '-'} · ${when}${r.booking_code ? ' · <b style="color:var(--indigo)">' + r.booking_code + '</b>' : ''}</div>
+        ${fac ? `<div style="font-size:10.5px;color:#12836F;margin-top:3px;">Fasilitas: ${fac}</div>` : ''}</div>
+        <span class="pill ${r.status === 'BOOKED_15M' ? 'p-amber' : r.status === 'CANCELLED' || r.status === 'NO_SHOW' || r.status === 'EXPIRED' ? 'p-red' : 'p-green'}">${r.status === 'BOOKED_15M' ? 'AKTIF' : r.status}</span>
       </div>
-      ${r.status === 'BOOKED_15M' ? `<button class="pill-btn pill-white" style="width:100%;margin-top:9px;padding:9px;color:#b91c1c;font-size:11.5px;" onclick="cancelReservasi('${r.id}')">Batalkan Reservasi</button>` : ''}
-    </div>`).join('');
+      ${r.status === 'BOOKED_15M' ? `<button class="pill-btn pill-white" style="width:100%;margin-top:9px;padding:9px;color:#b91c1c;font-size:11.5px;" onclick="cancelReservasi('${r.id}')">Batalkan Reservasi (Refund 1 Token)</button>` : ''}
+    </div>`; }).join('');
 }
 async function cancelReservasi(id) {
-  await SIPARKIR_DB.update('siparkir_bookings', `id=eq.${id}`, { status: 'CANCELLED' });
-  if (userData) { await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance + 1 }); }
-  toast('Reservasi dibatalkan, 1 Token dikembalikan.');
+  try {
+    const uuid = /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+    if (uuid) {
+      const r = await SIPARKIR_DB.rpc('siparkir_cancel_booking', { p_booking_id: uuid, p_user_id: USER_ID });
+      if (r && r.ok) { toast('Reservasi dibatalkan, 1 Token dikembalikan.'); loadReservasi(); syncData(); return; }
+      return toast((r && r.message) || 'Reservasi tidak bisa dibatalkan (' + ((r && r.error) || '') + ')');
+    }
+  } catch (err) {
+    console.warn('RPC cancel tidak tersedia, mode kompatibilitas:', err.message);
+  }
+  // fallback: hanya ubah jika masih BOOKED_15M (guarded) → refund hanya bila 1 baris berubah
+  const rows = await SIPARKIR_DB.update('siparkir_bookings', `id=eq.${id}&status=eq.BOOKED_15M`, { status: 'CANCELLED', refund_given: true });
+  if (rows && rows.length === 1) {
+    if (userData) await SIPARKIR_DB.update('siparkir_users', `id=eq.${USER_ID}`, { token_balance: userData.token_balance + 1 });
+    toast('Reservasi dibatalkan, 1 Token dikembalikan.');
+  } else {
+    toast('Reservasi sudah berubah statusnya.');
+  }
   loadReservasi();
+  syncData();
 }
 document.addEventListener('DOMContentLoaded', renderZones);
 setTimeout(renderZones, 300);
 
+async function sweepBookings() { try { await SIPARKIR_DB.rpc('siparkir_release_expired', {}); } catch (_) { /* migrasi 002 belum diterapkan — abaikan */ } }
+
 async function syncData() {
+  sweepBookings();
   try {
     const [uRes, tRes, sRes] = await Promise.all([
       SIPARKIR_DB.select("siparkir_users", `id=eq.${USER_ID}`),

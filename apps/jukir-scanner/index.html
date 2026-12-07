@@ -72,11 +72,11 @@
   .bottom-nav {
     position: absolute; bottom: 0; left: 0; right: 0;
     background: #03174c; border-top: 1px solid rgba(255,255,255,0.08);
-    display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 6px 14px;
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 6px 14px;
   }
   .bnav-btn { border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--muted); }
   .bnav-btn.active { color: #fff; }
-  .bnav-btn .ico-wrap { width: 36px; height: 36px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .bnav-btn .ico-wrap { position: relative; width: 36px; height: 36px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
   .bnav-btn.active .ico-wrap { background: var(--indigo); color: #fff; }
 
   .tab-view { display: none; }
@@ -97,7 +97,13 @@
 
   .ic3d { vertical-align: -5px; }
 
-</style>
+
+  .jk-card { background: #16224f; border: 1px solid rgba(255,214,110,.28); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .jk-card .jk-code { color: #ffd66e; font-weight: 900; letter-spacing: 1px; }
+  .jk-card .jk-plate { font-size: 19px; font-weight: 900; color: #fff; letter-spacing: 2px; }
+  .jk-fac { display:inline-block; background: rgba(110,231,183,.16); color:#8ef0c6; border-radius:99px; font-size:10px; padding:2px 8px; margin:2px 2px 0 0; }
+  .jk-warn { border-color:#f87171 !important; box-shadow:0 0 0 2px rgba(248,113,113,.35); }
+
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
 <body>
@@ -164,6 +170,16 @@
     </div>
 
     <!-- TAB 3: PRINTER -->
+    <!-- TAB: RESERVASI MASUK -->
+    <div id="tv-reservasi" class="tab-view">
+      <div class="greeting">
+        <h1>Reservasi Masuk</h1>
+        <p>Warga yang sudah memesan (cek plat saat tiba di lokasi)</p>
+      </div>
+      <div id="jk-bookings"><div class="hero-card" style="text-align:center;color:#98a1bd;">Memuat reservasi...</div></div>
+      <button class="pill-btn btn-ghost" style="width:100%;margin-top:6px;" onclick="loadJukirReservations()">🔄 Refresh Antrean</button>
+    </div>
+
     <div id="tv-printer" class="tab-view">
       <div class="greeting"><h1>Printer &amp; EDC</h1><p>Koneksi Bluetooth ESC/POS &amp; WiFi 58mm</p></div>
       <div class="card">
@@ -216,6 +232,7 @@
     <button class="bnav-btn active" id="bn-scan" onclick="switchNav('scan')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="camera"></svg></span>Scan</button>
     <button class="bnav-btn" id="bn-active" onclick="switchNav('active')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="car"></svg></span>Aktif</button>
     <button class="bnav-btn" id="bn-printer" onclick="switchNav('printer')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg></span>Printer</button>
+    <button class="bnav-btn" id="bn-reservasi" onclick="switchNav('reservasi'); loadJukirReservations()"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="parking"></svg><span id="b-bk" style="display:none;position:absolute;top:4px;right:10px;background:#fbbf24;color:#3a2604;border-radius:99px;font-size:9px;font-weight:800;padding:1px 6px;">0</span></span>Reservasi</button>
     <button class="bnav-btn" id="bn-me" onclick="switchNav('me')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg></span>Profil</button>
   </nav>
 </div>
@@ -227,6 +244,7 @@
   <div>Plat  : <strong id="pr-plate">-</strong> (<span id="pr-veh">-</span>)</div>
   <div>Masuk : <span id="pr-time">-</span></div>
   <div>Tarif : <span id="pr-cost">-</span> Token</div>
+  <div>Fasilitas: <strong id="pr-fac">-</strong></div>
   <div style="text-align:center; border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:10px;">TANPA SCAN = PARKIR GRATIS</div>
 </div>
 <div id="toast"></div>
@@ -330,6 +348,115 @@ async function checkWatchlist(plate) {
   } else box.style.display = "none";
 }
 
+
+/* ===== Modul Reservasi Masuk (Jukir) ===== */
+let _jkSeen = new Set();
+const FAC_JK = { DEKAT_PINTU: 'Dekat pintu/lift', TITIP_KUNCI: 'Titip kunci', BANTUAN_LANSIA: 'Bantuan lansia', PRIORITAS_EV: 'Prioritas EV' };
+
+async function loadJukirReservations(manual) {
+  const el = document.getElementById('jk-bookings');
+  try { await SIPARKIR_DB.rpc('siparkir_release_expired', {}); } catch (_) { /* opsional */ }
+  const rows = await SIPARKIR_DB.select('siparkir_bookings', 'status=in.(BOOKED_15M,ARRIVED)&order=created_at.asc&limit=30');
+  // Notifikasi reservasi BARU (bunyi + toast + badge)
+  if (_jkSeen.size || manual) {
+    rows.filter(r => r.status === 'BOOKED_15M' && !_jkSeen.has(r.id))
+        .forEach(r => toast('🅿 Reservasi baru: ' + (r.booking_code || '') + ' · ' + (r.vehicle_plate || '?')));
+    const fresh = rows.filter(r => !_jkSeen.has(r.id));
+    if (fresh.length && !manual) beepReservasi();
+  }
+  _jkSeen = new Set(rows.map(r => r.id));
+  const badge = document.getElementById('b-bk');
+  if (badge) { badge.textContent = rows.length; badge.style.display = rows.length ? 'inline-block' : 'none'; }
+  if (!el) return;
+  el.innerHTML = rows.map(r => {
+    const fac = Array.isArray(r.facilities) ? r.facilities.map(f => `<span class="jk-fac">${FAC_JK[f] || f}</span>`).join('') : '';
+    const when = r.slot_date ? `${r.slot_date} ${(r.slot_time || '').slice(0,5)}` : 'hari ini';
+    const arrived = r.status === 'ARRIVED';
+    return `<div class="jk-card">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+        <div><span class="jk-code">${r.booking_code || 'SP-?????'}</span><br>
+          <span class="jk-plate">${r.vehicle_plate || 'TANPA PLAT'}</span></div>
+        <span class="badge" style="${arrived ? 'background:#064e3b;color:#8ef0c6;' : ''}">${arrived ? 'SEDANG PARKIR' : 'MENUNGGU'}</span>
+      </div>
+      <div style="font-size:11px;color:#98a1bd;margin:6px 0 4px;">${r.vehicle_type || 'R2'} · ${r.zone_name} · ${when}</div>
+      ${fac ? '<div style="margin-bottom:8px;">' + fac + '</div>' : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${!arrived
+          ? `<button class="pill-btn btn-mint" style="flex:1;padding:9px;" onclick="jukirCheckin('${r.id}')">✅ CHECK-IN + CETAK</button>
+             <button class="pill-btn btn-ghost" style="padding:9px;color:#fca5a5;" onclick="jukirNoShow('${r.id}')">NO SHOW</button>`
+          : `<button class="pill-btn btn-indigo" style="flex:1;padding:9px;" onclick="jukirComplete('${r.id}')">🏁 SELESAI (Check-Out)</button>`}
+      </div>
+    </div>`;
+  }).join('') || '<div class="hero-card" style="text-align:center;color:#98a1bd;">Tidak ada reservasi menunggu. Warga bisa memesan dari aplikasi.</div>';
+}
+
+function beepReservasi() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 990, 1320].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.type = 'triangle'; o.frequency.value = f;
+      const t0 = ctx.currentTime + i * 0.15;
+      g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+      o.start(t0); o.stop(t0 + 0.15);
+    });
+  } catch (_) {}
+}
+
+// Transisi terjaga: hanya berhasil bila status asal sesuai (cegah aksi ganda antar petugas)
+async function jukirTransition(id, fromList, to) {
+  for (const f of fromList) {
+    const rows = await SIPARKIR_DB.update('siparkir_bookings', `id=eq.${id}&status=eq.${f}`, { status: to, updated_at: new Date().toISOString() });
+    if (rows && rows.length === 1) return true;
+  }
+  return false;
+}
+
+async function jukirCheckin(id) {
+  const rows = await SIPARKIR_DB.select('siparkir_bookings', `id=eq.${id}`);
+  const r = rows[0];
+  if (!r) return toast('Reservasi tidak ditemukan.');
+  const ok = await jukirTransition(id, ['BOOKED_15M'], 'ARRIVED');
+  if (!ok) { toast('Reservasi sudah berubah status (diproses petugas lain / kedaluwarsa).'); loadJukirReservations(); return; }
+  // Cetak fasilitas pesanan di struk 58mm
+  document.getElementById('pr-code').textContent = r.booking_code || '-';
+  document.getElementById('pr-zone').textContent = r.zone_name || '-';
+  document.getElementById('pr-plate').textContent = r.vehicle_plate || '-';
+  document.getElementById('pr-veh').textContent = r.vehicle_type || '-';
+  document.getElementById('pr-time').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('pr-cost').textContent = '1';
+  document.getElementById('pr-fac').textContent = (Array.isArray(r.facilities) && r.facilities.length)
+    ? r.facilities.map(f => FAC_JK[f] || f).join(', ') : 'Tidak ada permintaan khusus';
+  await SIPARKIR_DB.addAudit('BOOKING_CHECKIN', `Jukir check-in ${r.booking_code || id} · plat ${r.vehicle_plate || '-'}`);
+  toast('Check-in berhasil! Fasilitas pesanan tercetak di struk.');
+  window.print();
+  loadJukirReservations();
+}
+
+async function jukirComplete(id) {
+  const ok = await jukirTransition(id, ['ARRIVED'], 'COMPLETED');
+  if (!ok) return toast('Reservasi sudah berubah status.');
+  await SIPARKIR_DB.addAudit('BOOKING_COMPLETE', `Jukir check-out reservasi #${id.slice(0,8)}`);
+  toast('Kendaraan selesai parkir. Terima kasih!');
+  loadJukirReservations();
+}
+
+async function jukirNoShow(id) {
+  if (!confirm('Tandai NO SHOW? 1 Token dikembalikan ke warga (sekali saja).')) return;
+  const ok = await jukirTransition(id, ['BOOKED_15M', 'ARRIVED'], 'NO_SHOW');
+  if (!ok) return toast('Reservasi sudah berubah status.');
+  const rows = await SIPARKIR_DB.select('siparkir_bookings', `id=eq.${id}`);
+  const r = rows[0];
+  if (r && !r.refund_given) {
+    await SIPARKIR_DB.update('siparkir_bookings', `id=eq.${id}`, { refund_given: true });
+    const u = await SIPARKIR_DB.select('siparkir_users', `id=eq.${r.user_id}`);
+    if (u[0]) await SIPARKIR_DB.update('siparkir_users', `id=eq.${u[0].id}`, { token_balance: (u[0].token_balance || 0) + 1 });
+  }
+  await SIPARKIR_DB.addAudit('BOOKING_NOSHOW', `Reservasi #${id.slice(0,8)} NO SHOW, refund 1 Token`);
+  toast('NO SHOW dicatat, token warga dikembalikan.');
+  loadJukirReservations();
+}
+
 async function syncData() {
   try {
     const [jRes, tRes, sRes] = await Promise.all([
@@ -428,6 +555,8 @@ async function checkOut(sessId, userId, cost, code) {
 
 syncData();
 setInterval(syncData, 4000);
+loadJukirReservations();
+setInterval(loadJukirReservations, 4000);
 </script>
 </body>
 </html>

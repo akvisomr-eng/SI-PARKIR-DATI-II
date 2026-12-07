@@ -26,6 +26,7 @@ window.SIPARKIR_DB = (function () {
 
   return {
     url: SUPABASE_URL,
+    rpc: (fn, payload = {}) => req(`rpc/${fn}`, { method: "POST", body: JSON.stringify(payload) }),
     select: (table, query = "") => req(`${table}?${query}`),
     insert: (table, payload) => req(table, { method: "POST", body: JSON.stringify(payload) }),
     update: (table, matchQuery, payload) => req(`${table}?${matchQuery}`, { method: "PATCH", body: JSON.stringify(payload) }),
