@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <script src="../trial-guard.js"></script>
 <script src="../icons-3d.js"></script>
+<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-ic]').forEach(function(el){var n=el.getAttribute('data-ic');var sz=(el.classList.contains('ec-ico')?44:el.classList.contains('hc-icon')?30:22);el.innerHTML=window.IC3D.ic(n,sz);})});</script>
 <style>
   :root {
     --bg: #ffffff;
@@ -313,6 +314,13 @@
   .ic3d { vertical-align: -6px; }
   .bnav-btn .ic3d { vertical-align: middle; }
   .ec-ico .ic3d { vertical-align: middle; }
+
+  .ec-ico { display:flex; justify-content:center; align-items:center; min-height:44px; }
+  .ec-ico .ic3d { width:44px; height:44px; }
+  .hc-icon .ic3d { width:30px; height:30px; }
+  .play-circle .ic3d { width:26px; height:26px; }
+  .db-title .ic3d { width:22px; height:22px; vertical-align:-5px; }
+  .sec-title .ic3d { vertical-align:-4px; }
 </style>
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
@@ -355,7 +363,7 @@
       <div class="hero-grid">
         <div class="hero-card indigo">
           <div>
-            <div class="hc-icon">🎟️</div>
+            <div class="hc-icon" data-ic="token"></div>
             <div class="hc-title"><span id="u-tokens">12</span> Token</div>
             <div class="hc-sub" id="u-rp">Rp 24.000 · DAK</div>
           </div>
@@ -367,7 +375,7 @@
 
         <div class="hero-card amber">
           <div>
-            <div class="hc-icon">📱</div>
+            <div class="hc-icon" data-ic="qr"></div>
             <div class="hc-title">Scan QR</div>
             <div class="hc-sub">Dinamis 30 detik</div>
           </div>
@@ -384,7 +392,7 @@
           <div class="db-title" id="pb-title">Status: Tidak Sedang Parkir</div>
           <div class="db-sub" id="pb-sub">Tunjukkan QR ke Jukir resmi saat parkir</div>
         </div>
-        <button class="play-circle" onclick="switchNav('map')">📍</button>
+        <button class="play-circle" onclick="switchNav('map')" data-ic="mapPin"></button>
       </div>
 
       <!-- Ecosystem & PPOB Super-App Cards -->
@@ -393,23 +401,23 @@
         <span class="more" onclick="switchNav('ppob')">Lihat Semua</span>
       </div>
       <div class="eco-grid">
-        <div class="eco-card mint" onclick="toast('⚡ Modul Token PLN siap terintegrasi via Open API!')">
-          <div class="ec-ico">⚡</div>
+        <div class="eco-card mint" onclick="toast('Token PLN siap terintegrasi via Open API!')">
+          <div class="ec-ico" data-ic="bolt"></div>
           <div class="ec-t">Token PLN</div>
           <div class="ec-s">Prabayar &amp; Tagihan</div>
         </div>
-        <div class="eco-card sky" onclick="toast('💧 Modul Tagihan Air PDAM Daerah siap terintegrasi!')">
-          <div class="ec-ico">💧</div>
+        <div class="eco-card sky" onclick="toast('Modul Tagihan Air PDAM Daerah siap terintegrasi!')">
+          <div class="ec-ico" data-ic="droplet"></div>
           <div class="ec-t">Air / PDAM</div>
           <div class="ec-s">Bayar PDAM Dati II</div>
         </div>
-        <div class="eco-card lav" onclick="toast('📋 Modul e-Samsat & Pajak Kendaraan aktif!')">
-          <div class="ec-ico">📋</div>
+        <div class="eco-card lav" onclick="toast('Modul e-Samsat & Pajak Kendaraan aktif!')">
+          <div class="ec-ico" data-ic="doc"></div>
           <div class="ec-t">e-Samsat</div>
           <div class="ec-s">Pajak &amp; Bonus Token</div>
         </div>
-        <div class="eco-card peach" onclick="toast('💳 Kartu Fisik Hybrid: 6201-8842-0091 tertaut')">
-          <div class="ec-ico">💳</div>
+        <div class="eco-card peach" onclick="toast('Kartu Fisik Hybrid: 6201-8842-0091 tertaut')">
+          <div class="ec-ico" data-ic="wallet"></div>
           <div class="ec-t">Kartu Hybrid</div>
           <div class="ec-s">Untuk Tanpa HP</div>
         </div>
@@ -478,65 +486,65 @@
       </div>
       <div class="sec-title" style="margin-top:4px;"><span>Tagihan &amp; Layanan Publik</span></div>
       <div class="eco-grid">
-        <div class="eco-card mint" onclick="openFeature('pln')"><div class="ec-ico">⚡</div><div class="ec-t">Token PLN</div><div class="ec-s">Listrik Prabayar</div></div>
-        <div class="eco-card sky" onclick="openFeature('pdam')"><div class="ec-ico">💧</div><div class="ec-t">Air / PDAM</div><div class="ec-s">Tagihan Bulanan</div></div>
-        <div class="eco-card lav" onclick="openFeature('samsat')"><div class="ec-ico">📋</div><div class="ec-t">e-Samsat</div><div class="ec-s">Pajak STNK</div></div>
-        <div class="eco-card peach" onclick="openFeature('pulsa')"><div class="ec-ico">📶</div><div class="ec-t">Pulsa &amp; Data</div><div class="ec-s">Semua Operator</div></div>
+        <div class="eco-card mint" onclick="openFeature('pln')"><div class="ec-ico" data-ic="bolt"></div><div class="ec-t">Token PLN</div><div class="ec-s">Listrik Prabayar</div></div>
+        <div class="eco-card sky" onclick="openFeature('pdam')"><div class="ec-ico" data-ic="droplet"></div><div class="ec-t">Air / PDAM</div><div class="ec-s">Tagihan Bulanan</div></div>
+        <div class="eco-card lav" onclick="openFeature('samsat')"><div class="ec-ico" data-ic="doc"></div><div class="ec-t">e-Samsat</div><div class="ec-s">Pajak STNK</div></div>
+        <div class="eco-card peach" onclick="openFeature('pulsa')"><div class="ec-ico" data-ic="signal"></div><div class="ec-t">Pulsa &amp; Data</div><div class="ec-s">Semua Operator</div></div>
       </div>
 
       <div class="sec-title"><span>Mitra Ekonomi &amp; UMKM</span></div>
       <div class="eco-grid">
-        <div class="eco-card peach" onclick="openFeature('retail')"><div class="ec-ico">🛍️</div><div class="ec-t">Retail &amp; Toko</div><div class="ec-s">Belanja &amp; Voucher</div></div>
-        <div class="eco-card mint" onclick="openFeature('kuliner')"><div class="ec-ico">🍜</div><div class="ec-t">Kuliner Lokal</div><div class="ec-s">Kafe &amp; Resto UMKM</div></div>
-        <div class="eco-card sky" onclick="openFeature('wisata')"><div class="ec-ico">🏝️</div><div class="ec-t">Wisata Daerah</div><div class="ec-s">Tiket &amp; Destinasi</div></div>
-        <div class="eco-card lav" onclick="openFeature('otomotif')"><div class="ec-ico">🔧</div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
+        <div class="eco-card peach" onclick="openFeature('retail')"><div class="ec-ico" data-ic="bag"></div><div class="ec-t">Retail &amp; Toko</div><div class="ec-s">Belanja &amp; Voucher</div></div>
+        <div class="eco-card mint" onclick="openFeature('kuliner')"><div class="ec-ico" data-ic="bowl"></div><div class="ec-t">Kuliner Lokal</div><div class="ec-s">Kafe &amp; Resto UMKM</div></div>
+        <div class="eco-card sky" onclick="openFeature('wisata')"><div class="ec-ico" data-ic="palm"></div><div class="ec-t">Wisata Daerah</div><div class="ec-s">Tiket &amp; Destinasi</div></div>
+        <div class="eco-card lav" onclick="openFeature('otomotif')"><div class="ec-ico" data-ic="wrench"></div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
       </div>
 
       <div class="sec-title"><span>🏛️ Program &amp; Layanan Publik Pemda</span></div>
       <div class="eco-grid">
-        <div class="eco-card mint" onclick="openFeature('berita_kota')"><div class="ec-ico">📰</div><div class="ec-t">Berita Kota</div><div class="ec-s">Tulis Berita → +5 Token</div></div>
-        <div class="eco-card sky" onclick="openFeature('bus_sekolah')"><div class="ec-ico">🚌</div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
-        <div class="eco-card lav" onclick="openFeature('trans_daerah')"><div class="ec-ico">🚍</div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
-        <div class="eco-card peach" onclick="openFeature('bazar')"><div class="ec-ico">🎪</div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
-        <div class="eco-card mint" onclick="openFeature('kesehatan')"><div class="ec-ico">🏥</div><div class="ec-t">Kesehatan Gratis</div><div class="ec-s">Puskesmas &amp; RSUD</div></div>
-        <div class="eco-card lav" onclick="openFeature('dukcapil')"><div class="ec-ico">📄</div><div class="ec-t">Disdukcapil</div><div class="ec-s">Adminduk &amp; Bansos</div></div>
-        <div class="eco-card" style="background:#fee2e2;" onclick="triggerSOS()"><div class="ec-ico">🚑</div><div class="ec-t" style="color:#991b1b;">S.O.S Ambulans</div><div class="ec-s" style="color:#b91c1c;">Gratis 24 Jam · 112</div></div>
+        <div class="eco-card mint" onclick="openFeature('berita_kota')"><div class="ec-ico" data-ic="news"></div><div class="ec-t">Berita Kota</div><div class="ec-s">Tulis Berita → +5 Token</div></div>
+        <div class="eco-card sky" onclick="openFeature('bus_sekolah')"><div class="ec-ico" data-ic="bus"></div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
+        <div class="eco-card lav" onclick="openFeature('trans_daerah')"><div class="ec-ico" data-ic="bus"></div><div class="ec-t">Trans Daerah</div><div class="ec-s">TransJatim / TransKota</div></div>
+        <div class="eco-card peach" onclick="openFeature('bazar')"><div class="ec-ico" data-ic="tent"></div><div class="ec-t">Kupon Bazar Pemda</div><div class="ec-s">Pasar Murah &amp; Event</div></div>
+        <div class="eco-card mint" onclick="openFeature('kesehatan')"><div class="ec-ico" data-ic="med"></div><div class="ec-t">Kesehatan Gratis</div><div class="ec-s">Puskesmas &amp; RSUD</div></div>
+        <div class="eco-card lav" onclick="openFeature('dukcapil')"><div class="ec-ico" data-ic="idCard"></div><div class="ec-t">Disdukcapil</div><div class="ec-s">Adminduk &amp; Bansos</div></div>
+        <div class="eco-card" style="background:#fee2e2;" onclick="triggerSOS()"><div class="ec-ico" data-ic="ambulance"></div><div class="ec-t" style="color:#991b1b;">S.O.S Ambulans</div><div class="ec-s" style="color:#b91c1c;">Gratis 24 Jam · 112</div></div>
       </div>
 
       <div class="sec-title"><span>✨ Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
       <div class="eco-grid">
         <div class="eco-card lav" onclick="openFeature('warga_teladan')">
-          <div class="ec-ico">🏅</div>
+          <div class="ec-ico" data-ic="medal"></div>
           <div class="ec-t">Warga Teladan</div>
           <div class="ec-s">Reward Buang Sampah &amp; Tolong</div>
         </div>
         <div class="eco-card mint" onclick="redeemUMKM()">
-          <div class="ec-ico">🔄</div>
+          <div class="ec-ico" data-ic="recycle"></div>
           <div class="ec-t">Poin Kota: <span id="u-poin">250</span></div>
           <div class="ec-s">Tukar 100 Poin → Voucher UMKM</div>
         </div>
         <div class="eco-card sky" onclick="openFeature('bank_sampah')">
-          <div class="ec-ico">♻️</div>
+          <div class="ec-ico" data-ic="recycle"></div>
           <div class="ec-t">Bank Sampah DLH</div>
           <div class="ec-s">Setor Pilah → Token Gratis</div>
         </div>
         <div class="eco-card lav" onclick="preBookSlot()">
-          <div class="ec-ico">🅿️</div>
+          <div class="ec-ico" data-ic="parking"></div>
           <div class="ec-t">Pre-Book 15 Mnt</div>
           <div class="ec-s">Kunci Slot Anti Muter-Muter</div>
         </div>
         <div class="eco-card peach" onclick="openProfMenu('family')">
-          <div class="ec-ico">👨‍👩‍👧‍👦</div>
+          <div class="ec-ico" data-ic="users"></div>
           <div class="ec-t">Dompet Keluarga</div>
           <div class="ec-s">1 Saldo untuk 4 Anggota</div>
         </div>
         <div class="eco-card mint" onclick="openFeature('green_ev')">
-          <div class="ec-ico">⚡</div>
+          <div class="ec-ico" data-ic="ev"></div>
           <div class="ec-t">Green &amp; EV Bonus</div>
           <div class="ec-s">Insentif Ramah Lingkungan</div>
         </div>
         <div class="eco-card peach" onclick="openFeature('infaq_baznas')">
-          <div class="ec-ico">❤️</div>
+          <div class="ec-ico" data-ic="heart"></div>
           <div class="ec-t">Infaq BAZNAS</div>
           <div class="ec-s">Sedekah Token untuk Warga</div>
         </div>
@@ -544,7 +552,7 @@
 
       <div class="dark-banner" onclick="openFeature('mitra_daftar')" style="cursor:pointer;">
         <div>
-          <div class="db-title">🤝 Gabung Mitra UMKM Daerah</div>
+          <div class="db-title"><span data-ic="handshake"></span> Gabung Mitra UMKM Daerah</div>
           <div class="db-sub">Pasang promo usaha Anda &amp; dukung program Pemda</div>
         </div>
         <button class="play-circle">+</button>
