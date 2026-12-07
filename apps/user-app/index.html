@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <script src="../trial-guard.js"></script>
 <script src="../icons-3d.js"></script>
-<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-ic]').forEach(function(el){var n=el.getAttribute('data-ic');var sz=(el.classList.contains('ec-ico')?44:el.classList.contains('hc-icon')?30:22);el.innerHTML=window.IC3D.ic(n,sz);})});</script>
+<script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-ic]').forEach(function(el){var n=el.getAttribute('data-ic');var sz=(el.classList.contains('ec-ico')?44:el.classList.contains('hc-icon')?30:(parseInt(el.getAttribute('width'))||22));if(el.tagName.toLowerCase()==='svg'){el.outerHTML=window.IC3D.ic(n,sz);}else{el.innerHTML=window.IC3D.ic(n,sz);}})});</script>
 <style>
   :root {
     --bg: #ffffff;
@@ -321,6 +321,11 @@
   .play-circle .ic3d { width:26px; height:26px; }
   .db-title .ic3d { width:22px; height:22px; vertical-align:-5px; }
   .sec-title .ic3d { vertical-align:-4px; }
+
+  .ic3d { vertical-align: -5px; }
+  button .ic3d, .sec-title .ic3d { vertical-align: -5px; }
+  .veh-pill .ic3d { margin: 2px auto; }
+
 </style>
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
@@ -424,13 +429,13 @@
       </div>
 
       <!-- Slot Iklan / Promo UMKM Lokal -->
-      <div class="ad-card" onclick="toast('📢 Slot Iklan UMKM Lokal (Monetisasi Non-Tarif Pemda)')">
+      <div class="ad-card" onclick="toast('Slot Iklan UMKM Lokal (Monetisasi Non-Tarif Pemda)')">
         <div>
           <div style="font-size:10px; font-weight:700; letter-spacing:1px; opacity:0.9;">PROMO UMKM DAERAH</div>
           <div style="font-size:14px; font-weight:800; margin-top:2px;">Diskon 20% Kopi Alun-Alun</div>
           <div style="font-size:11px; opacity:0.9;">Tunjukkan struk SI-PARKIR Anda</div>
         </div>
-        <span style="font-size:26px;">☕</span>
+        <span style="display:inline-flex;"><svg class="ic3d" width="30" height="30" viewBox="0 0 64 64" data-ic="coffee"></svg></span>
       </div>
     </div>
 
@@ -451,10 +456,10 @@
         <p>Pilih kendaraan &amp; tunjukkan QR ke Jukir</p>
       </div>
       <div class="veh-row">
-        <button class="veh-pill" id="v-SP" onclick="setVeh('SP')">🚲<br>Sepeda<br><small id="t-SP">Gratis</small></button>
-        <button class="veh-pill active" id="v-R2" onclick="setVeh('R2')">🏍️<br>Roda 2<br><small id="t-R2">1 Tkn</small></button>
-        <button class="veh-pill" id="v-R3" onclick="setVeh('R3')">🛺<br>Roda 3<br><small id="t-R3">2 Tkn</small></button>
-        <button class="veh-pill" id="v-R4" onclick="setVeh('R4')">🚗<br>Roda 4<br><small id="t-R4">3 Tkn</small></button>
+        <button class="veh-pill" id="v-SP" onclick="setVeh('SP')"><svg class="ic3d" width="36" height="36" viewBox="0 0 64 64" data-ic="bike"></svg><br>Sepeda<br><small id="t-SP">Gratis</small></button>
+        <button class="veh-pill active" id="v-R2" onclick="setVeh('R2')"><svg class="ic3d" width="36" height="36" viewBox="0 0 64 64" data-ic="moto"></svg><br>Roda 2<br><small id="t-R2">1 Tkn</small></button>
+        <button class="veh-pill" id="v-R3" onclick="setVeh('R3')"><svg class="ic3d" width="36" height="36" viewBox="0 0 64 64" data-ic="trike"></svg><br>Roda 3<br><small id="t-R3">2 Tkn</small></button>
+        <button class="veh-pill" id="v-R4" onclick="setVeh('R4')"><svg class="ic3d" width="36" height="36" viewBox="0 0 64 64" data-ic="car"></svg><br>Roda 4<br><small id="t-R4">3 Tkn</small></button>
       </div>
       <div class="qr-card">
         <div id="qr-svg"></div>
@@ -475,7 +480,7 @@
         <div style="font-size:12px; font-weight:700; color:var(--text); margin-top:8px;" id="map-zone-lbl">Zona A — Alun-Alun Kota</div>
         <div style="font-size:11px; color:var(--muted);" id="map-coord-lbl">Koordinat: -6.200000, 106.816666</div>
       </div>
-      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="openGoogleMaps()">🧭 Buka Navigasi Google Maps</button>
+      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="openGoogleMaps()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="compass"></svg> Buka Navigasi Google Maps</button>
     </div>
 
     <!-- TAB 4: LAYANAN / PPOB & MITRA EKONOMI DAERAH -->
@@ -500,7 +505,7 @@
         <div class="eco-card lav" onclick="openFeature('otomotif')"><div class="ec-ico" data-ic="wrench"></div><div class="ec-t">Otomotif</div><div class="ec-s">Bengkel &amp; Cuci</div></div>
       </div>
 
-      <div class="sec-title"><span>🏛️ Program &amp; Layanan Publik Pemda</span></div>
+      <div class="sec-title"><span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="building"></svg> Program &amp; Layanan Publik Pemda</span></div>
       <div class="eco-grid">
         <div class="eco-card mint" onclick="openFeature('berita_kota')"><div class="ec-ico" data-ic="news"></div><div class="ec-t">Berita Kota</div><div class="ec-s">Tulis Berita → +5 Token</div></div>
         <div class="eco-card sky" onclick="openFeature('bus_sekolah')"><div class="ec-ico" data-ic="bus"></div><div class="ec-t">Angkutan Sekolah</div><div class="ec-s">Bus Gratis Pelajar</div></div>
@@ -511,7 +516,7 @@
         <div class="eco-card" style="background:#fee2e2;" onclick="triggerSOS()"><div class="ec-ico" data-ic="ambulance"></div><div class="ec-t" style="color:#991b1b;">S.O.S Ambulans</div><div class="ec-s" style="color:#b91c1c;">Gratis 24 Jam · 112</div></div>
       </div>
 
-      <div class="sec-title"><span>✨ Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
+      <div class="sec-title"><span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="sparkle"></svg> Fitur Istimewa: Ekonomi Sirkular Kota</span></div>
       <div class="eco-grid">
         <div class="eco-card lav" onclick="openFeature('warga_teladan')">
           <div class="ec-ico" data-ic="medal"></div>
@@ -597,7 +602,7 @@
           <div style="width:46px; height:46px; border-radius:50%; background:var(--indigo); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px;">BS</div>
           <div>
             <div class="db-title" id="prof-name">Budi Santoso</div>
-            <div class="db-sub" id="prof-sub">B 4123 KDA · ✅ Subsidi DAK</div>
+            <div class="db-sub" id="prof-sub">B 4123 KDA · <svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Subsidi DAK</div>
           </div>
         </div>
         <button class="pill-btn pill-white" onclick="openProfMenu('edit_profile')">Edit</button>
@@ -607,16 +612,16 @@
       <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Akun &amp; Kendaraan</span></div>
       <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('edit_profile')">
-          <span>👤 Edit Profil &amp; Plat Nomor</span><span style="color:var(--muted);">›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="user"></svg> Edit Profil &amp; Plat Nomor</span><span style="color:var(--muted);">›</span>
         </div>
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('family')">
-          <span>👨‍👩‍👧‍👦 Kendaraan &amp; Dompet Keluarga</span><span style="color:var(--muted);">›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> Kendaraan &amp; Dompet Keluarga</span><span style="color:var(--muted);">›</span>
         </div>
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('hybrid_card')">
-          <span>💳 Kartu Parkir Fisik Hybrid</span><span id="hc-status-lbl" style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wallet"></svg> Kartu Parkir Fisik Hybrid</span><span id="hc-status-lbl" style="color:var(--mint); font-weight:700; font-size:11px;">Aktif ›</span>
         </div>
         <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('gps_iot')">
-          <span>📡 Integrasi GPS Kendaraan (IoT)</span><span style="color:var(--indigo); font-weight:700; font-size:11px;">Atur ›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Integrasi GPS Kendaraan (IoT)</span><span style="color:var(--indigo); font-weight:700; font-size:11px;">Atur ›</span>
         </div>
       </div>
 
@@ -624,24 +629,24 @@
       <div class="sec-title" style="font-size:14px; margin-top:6px;"><span>Keamanan &amp; Preferensi</span></div>
       <div class="qr-card" style="padding:6px 14px; text-align:left; margin-bottom:12px;">
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0; cursor:pointer;" onclick="openProfMenu('security')">
-          <span>🔐 PIN &amp; Keamanan Akun</span><span style="color:var(--muted);">›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="shield"></svg> PIN &amp; Keamanan Akun</span><span style="color:var(--muted);">›</span>
         </div>
         <div class="list-item" style="background:transparent; border-bottom:1px solid #e6e7f2; border-radius:0; padding:11px 0;">
-          <span>🔔 Notifikasi Parkir &amp; Promo</span><input type="checkbox" id="chk-notif" checked style="width:auto; margin:0;" onchange="toast(this.checked ? '🔔 Notifikasi Diaktifkan' : '🔕 Notifikasi Dimatikan')">
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bell"></svg> Notifikasi Parkir &amp; Promo</span><input type="checkbox" id="chk-notif" checked style="width:auto; margin:0;" onchange="toast(this.checked ? 'Notifikasi Diaktifkan' : 'Notifikasi Dimatikan')">
         </div>
         <div class="list-item" style="background:transparent; padding:11px 0; cursor:pointer;" onclick="openProfMenu('faq')">
-          <span>❓ Pusat Bantuan &amp; FAQ Pemda</span><span style="color:var(--muted);">›</span>
+          <span><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="help"></svg> Pusat Bantuan &amp; FAQ Pemda</span><span style="color:var(--muted);">›</span>
         </div>
       </div>
 
       <!-- Anti-Pungli Box -->
       <div class="qr-card" style="text-align:left; border:1.5px solid #fecaca; background:#fef2f2;">
-        <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px;">🚨 Pusat Pengaduan Anti-Pungli</div>
+        <div style="font-size:13px; font-weight:700; color:#991b1b; margin-bottom:4px; display:flex; align-items:center; gap:6px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Pusat Pengaduan Anti-Pungli</div>
         <p style="font-size:11.5px; color:#b91c1c; margin-bottom:10px;">Laporkan 1-klik ke Dishub &amp; Bapenda jika ada jukir meminta uang tunai di luar token resmi.</p>
-        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:11px;" onclick="openProfMenu('report_pungli')">🚨 Laporkan Pungli Sekarang</button>
+        <button class="pill-btn" style="background:var(--coral); color:#fff; width:100%; padding:11px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openProfMenu('report_pungli')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Laporkan Pungli Sekarang</button>
       </div>
 
-      <button class="pill-btn pill-white" style="width:100%; padding:12px; color:#dc2626;" onclick="openProfMenu('logout')">🚪 Keluar dari Akun</button>
+      <button class="pill-btn pill-white" style="width:100%; padding:12px; color:#dc2626; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="openProfMenu('logout')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="logout"></svg> Keluar dari Akun</button>
     </div>
   </div>
 
@@ -658,7 +663,7 @@
     <div class="fmodal" style="max-height:88%;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h3>Reservasi Zona Parkir</h3>
-        <button class="pill-btn pill-white" onclick="closeBooking()">✕</button>
+        <button class="pill-btn pill-white" aria-label="Tutup" onclick="closeBooking()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="close"></svg></button>
       </div>
       <div class="bk-steps" id="bk-dots">
         <div class="bk-dot now"></div><div class="bk-dot"></div><div class="bk-dot"></div><div class="bk-dot"></div><div class="bk-dot"></div>
@@ -729,7 +734,7 @@
     <div class="fmodal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <h3 id="fm-title">Layanan</h3>
-        <button class="pill-btn pill-white" onclick="closeFeature()">✕</button>
+        <button class="pill-btn pill-white" aria-label="Tutup" onclick="closeFeature()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="close"></svg></button>
       </div>
       <p class="sub" id="fm-sub"></p>
       <div id="fm-body"></div>
@@ -911,12 +916,12 @@ async function syncData() {
       document.getElementById("u-rp").textContent = SIPARKIR_DB.formatRp(userData.token_balance * 2000) + " · DAK";
       document.getElementById("u-veh-lbl").textContent = userData.vehicle_type;
       const pn = document.getElementById("prof-name"); if (pn) pn.textContent = userData.full_name;
-      document.getElementById("prof-sub").textContent = `${userData.plate_number} · ✅ Subsidi DAK`;
+      document.getElementById("prof-sub").textContent = `${userData.plate_number} · <svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Subsidi DAK`;
       ["SP","R2","R3","R4"].forEach(v => document.getElementById("v-"+v).classList.toggle("active", userData.vehicle_type === v));
     }
     const active = sRes.find(s => s.status === "ACTIVE");
     if (active) {
-      document.getElementById("pb-title").textContent = "🅿️ Sedang Parkir: " + active.zone_name.split("—")[0];
+      document.getElementById("pb-title").textContent = "🅿 Sedang Parkir: " + active.zone_name.split("—")[0];
       document.getElementById("pb-sub").textContent = `${active.plate_number} (${active.vehicle_type}) · Masuk ${SIPARKIR_DB.formatTime(active.checkin_at)}`;
       document.getElementById("map-zone-lbl").textContent = active.zone_name;
     } else {
@@ -954,7 +959,7 @@ async function bankSampah() {
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance + 2, poin_kota: (userData.poin_kota || 0) + 50 });
   await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "BANK_SAMPAH", description: "Setor 1kg Plastik Pilah ke Bank Sampah DLH -> +2 Token & +50 Poin", token_delta: 2, poin_delta: 50 });
   await SIPARKIR_DB.addAudit("BANK_SAMPAH", `${userData.full_name} setor sampah pilah (+2 Token Gratis)`);
-  toast("♻️ Terima kasih! +2 Token Parkir & +50 Poin Kota masuk dari Bank Sampah!");
+  toast("♻ Terima kasih! +2 Token Parkir & +50 Poin Kota masuk dari Bank Sampah!");
   syncData();
 }
 
@@ -963,7 +968,7 @@ async function preBookSlot() {
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance - 1 });
   await SIPARKIR_DB.insert("siparkir_bookings", { user_id: USER_ID, zone_name: "Zona A — Alun-Alun Kota", vehicle_type: userData.vehicle_type, status: "BOOKED_15M" });
   await SIPARKIR_DB.addAudit("PRE_BOOK", `${userData.full_name} mengunci slot parkir 15 menit di Zona A`);
-  toast("🅿️ Slot Zona A dikunci selama 15 menit! Jukir telah dinotifikasi.");
+  toast("🅿 Slot Zona A dikunci selama 15 menit! Jukir telah dinotifikasi.");
   syncData();
 }
 
@@ -972,7 +977,7 @@ async function sedekahBaznas() {
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance - 1, poin_kota: (userData.poin_kota || 0) + 30 });
   await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: USER_ID, feature_type: "INFAQ_BAZNAS", description: "Sedekah 1 Token (Rp 2.000) ke BAZNAS Daerah", token_delta: -1, poin_delta: 30 });
   await SIPARKIR_DB.addAudit("INFAQ_BAZNAS", `${userData.full_name} bersedekah 1 Token ke BAZNAS Daerah`);
-  toast("❤️ Alhamdulillah! 1 Token disalurkan ke BAZNAS Daerah (+30 Poin Kota).");
+  toast("❤ Alhamdulillah! 1 Token disalurkan ke BAZNAS Daerah (+30 Poin Kota).");
   syncData();
 }
 
@@ -980,13 +985,13 @@ function closeFeature() { document.getElementById("fmodal-bg").classList.remove(
 
 const CATALOG = {
   wisata: {
-    title: "🏝️ Wisata & Destinasi Daerah",
+    title: "🏝 Wisata & Destinasi Daerah",
     sub: "Eksplorasi destinasi resmi Pemda Dati II & info parkir",
     cats: ["Semua", "Wisata Alam", "Sejarah", "Keluarga"],
     items: [
-      { id: "w1", cat: "Keluarga", name: "Alun-Alun & Taman Kota", badge: "⭐ 4.9 · GRATIS", img: "images/alun-alun.jpg", dist: "0.3 km", hours: "06:00–22:00", slot: "38 Slot Kosong", price: "Gratis", desc: "Ruang terbuka hijau ikon kota dengan area bermain anak, jogging track, air mancur menari, dan sentra kuliner malam UMKM.", fac: "Parkir Resmi SI-PARKIR, Mushola, Toilet Bersih, WiFi Pemda, Area Ramah Disabilitas", actionType: "WISATA", actionLabel: "🎟️ Pesan Tiket Gratis", tokenDelta: 0 },
-      { id: "w2", cat: "Wisata Alam", name: "Air Terjun Lembah Hijau", badge: "⭐ 4.8 · DISKON 15%", img: "images/air-terjun.jpg", dist: "6.5 km", hours: "07:00–17:00", slot: "24 Slot Kosong", price: "Rp 12.000", desc: "Ekowisata alam pegunungan asri dengan udara sejuk, spot foto jembatan kayu, dan jalur trekking ramah keluarga.", fac: "Parkir Luas R2/R4, Gazebo, Warung UMKM, Pos Kesehatan", actionType: "WISATA", actionLabel: "🎟️ Beli Tiket (-15%)", tokenDelta: 0 },
-      { id: "w3", cat: "Sejarah", name: "Museum Sejarah Daerah", badge: "⭐ 4.7 · EDUKASI", img: "images/museum.webp", imgs: ["images/museum.webp", "images/museum2.webp", "images/alun-alun.jpg"], dist: "1.2 km", hours: "08:00–16:00", slot: "19 Slot Kosong", price: "Gratis Pelajar", desc: "Menjelajah sejarah berdirinya Kabupaten/Kota, artefak budaya asli, galeri foto tempo dulu, dan ruang pameran interaktif.", fac: "Ruang AC, Pemandu Wisata, Perpustakaan, Parkir Aman", actionType: "WISATA", actionLabel: "🎟️ Booking Kunjungan", tokenDelta: 0 }
+      { id: "w1", cat: "Keluarga", name: "Alun-Alun & Taman Kota", badge: "⭐ 4.9 · GRATIS", img: "images/alun-alun.jpg", dist: "0.3 km", hours: "06:00–22:00", slot: "38 Slot Kosong", price: "Gratis", desc: "Ruang terbuka hijau ikon kota dengan area bermain anak, jogging track, air mancur menari, dan sentra kuliner malam UMKM.", fac: "Parkir Resmi SI-PARKIR, Mushola, Toilet Bersih, WiFi Pemda, Area Ramah Disabilitas", actionType: "WISATA", actionLabel: "🎟 Pesan Tiket Gratis", tokenDelta: 0 },
+      { id: "w2", cat: "Wisata Alam", name: "Air Terjun Lembah Hijau", badge: "⭐ 4.8 · DISKON 15%", img: "images/air-terjun.jpg", dist: "6.5 km", hours: "07:00–17:00", slot: "24 Slot Kosong", price: "Rp 12.000", desc: "Ekowisata alam pegunungan asri dengan udara sejuk, spot foto jembatan kayu, dan jalur trekking ramah keluarga.", fac: "Parkir Luas R2/R4, Gazebo, Warung UMKM, Pos Kesehatan", actionType: "WISATA", actionLabel: "🎟 Beli Tiket (-15%)", tokenDelta: 0 },
+      { id: "w3", cat: "Sejarah", name: "Museum Sejarah Daerah", badge: "⭐ 4.7 · EDUKASI", img: "images/museum.webp", imgs: ["images/museum.webp", "images/museum2.webp", "images/alun-alun.jpg"], dist: "1.2 km", hours: "08:00–16:00", slot: "19 Slot Kosong", price: "Gratis Pelajar", desc: "Menjelajah sejarah berdirinya Kabupaten/Kota, artefak budaya asli, galeri foto tempo dulu, dan ruang pameran interaktif.", fac: "Ruang AC, Pemandu Wisata, Perpustakaan, Parkir Aman", actionType: "WISATA", actionLabel: "🎟 Booking Kunjungan", tokenDelta: 0 }
     ]
   },
   kuliner: {
@@ -994,17 +999,17 @@ const CATALOG = {
     sub: "Belanja kuliner daerah, dapat parkir gratis & Poin Kota",
     cats: ["Semua", "Kopi & Kafe", "Makanan Khas"],
     items: [
-      { id: "k1", cat: "Kopi & Kafe", name: "Kopi Alun-Alun Roastery", badge: "⭐ 4.9 · DISKON 20%", img: "images/kopi.jpg", dist: "0.2 km", hours: "08:00–23:00", slot: "Gratis Parkir R2", price: "Mulai Rp 15.000", desc: "Kedai kopi lokal dengan biji kopi pilihan petani daerah, suasana nyaman untuk keluarga & kerja, serta dukungan penuh pembayaran QRIS.", fac: "WiFi Kencang, Area Outdoor, Parkir Resmi Zona A", actionType: "KULINER", actionLabel: "🎟️ Klaim Voucher 20%", tokenDelta: 0 },
-      { id: "k2", cat: "Makanan Khas", name: "Soto & Rawon Bu Siti", badge: "⭐ 4.8 · LEGENDARIS", img: "images/soto.jpg", dist: "0.8 km", hours: "06:00–15:00", slot: "Gratis Parkir R2", price: "Mulai Rp 14.000", desc: "Kuliner legendaris khas daerah sejak 1985 dengan kuah rempah otentik dan harga terjangkau bagi seluruh warga.", fac: "Halal MUI, Parkir Zona B, Pembayaran Cashless", actionType: "KULINER", actionLabel: "🅿️ Klaim Gratis Parkir", tokenDelta: 0 }
+      { id: "k1", cat: "Kopi & Kafe", name: "Kopi Alun-Alun Roastery", badge: "⭐ 4.9 · DISKON 20%", img: "images/kopi.jpg", dist: "0.2 km", hours: "08:00–23:00", slot: "Gratis Parkir R2", price: "Mulai Rp 15.000", desc: "Kedai kopi lokal dengan biji kopi pilihan petani daerah, suasana nyaman untuk keluarga & kerja, serta dukungan penuh pembayaran QRIS.", fac: "WiFi Kencang, Area Outdoor, Parkir Resmi Zona A", actionType: "KULINER", actionLabel: "🎟 Klaim Voucher 20%", tokenDelta: 0 },
+      { id: "k2", cat: "Makanan Khas", name: "Soto & Rawon Bu Siti", badge: "⭐ 4.8 · LEGENDARIS", img: "images/soto.jpg", dist: "0.8 km", hours: "06:00–15:00", slot: "Gratis Parkir R2", price: "Mulai Rp 14.000", desc: "Kuliner legendaris khas daerah sejak 1985 dengan kuah rempah otentik dan harga terjangkau bagi seluruh warga.", fac: "Halal MUI, Parkir Zona B, Pembayaran Cashless", actionType: "KULINER", actionLabel: "🅿 Klaim Gratis Parkir", tokenDelta: 0 }
     ]
   },
   retail: {
-    title: "🛍️ Retail & Koperasi Daerah",
+    title: "🛍 Retail & Koperasi Daerah",
     sub: "Belanja kebutuhan harian & oleh-oleh khas di mitra lokal",
     cats: ["Semua", "Koperasi", "Oleh-Oleh"],
     items: [
-      { id: "r1", cat: "Koperasi", name: "Mart Koperasi Pemda", badge: "⭐ 4.8 · DISKON 10%", img: "images/retail.jpg", dist: "0.5 km", hours: "07:00–21:00", slot: "22 Slot Kosong", price: "Harga Koperasi", desc: "Minimarket resmi Koperasi Daerah menyediakan sembako murah, produk UMKM lokal, dan layanan isi ulang Kartu Parkir Hybrid.", fac: "Top-Up Token Parkir, Produk UMKM, Parkir R2/R4", actionType: "RETAIL", actionLabel: "🎟️ Klaim Voucher 10%", tokenDelta: 0 },
-      { id: "r2", cat: "Oleh-Oleh", name: "Galeri Batik & Kerajinan", badge: "⭐ 4.9 · CASHBACK 2 TKN", img: "images/batik.jpg", dist: "0.6 km", hours: "09:00–20:00", slot: "15 Slot Kosong", price: "Karya Pengrajin", desc: "Pusat batik tulis khas daerah dan kerajinan tangan UMKM binaan Dinas Koperasi & Perdagangan.", fac: "Cashback 2 Token Parkir, Ruang Display AC", actionType: "RETAIL", actionLabel: "🎟️ Klaim Cashback Token", tokenDelta: 0 }
+      { id: "r1", cat: "Koperasi", name: "Mart Koperasi Pemda", badge: "⭐ 4.8 · DISKON 10%", img: "images/retail.jpg", dist: "0.5 km", hours: "07:00–21:00", slot: "22 Slot Kosong", price: "Harga Koperasi", desc: "Minimarket resmi Koperasi Daerah menyediakan sembako murah, produk UMKM lokal, dan layanan isi ulang Kartu Parkir Hybrid.", fac: "Top-Up Token Parkir, Produk UMKM, Parkir R2/R4", actionType: "RETAIL", actionLabel: "🎟 Klaim Voucher 10%", tokenDelta: 0 },
+      { id: "r2", cat: "Oleh-Oleh", name: "Galeri Batik & Kerajinan", badge: "⭐ 4.9 · CASHBACK 2 TKN", img: "images/batik.jpg", dist: "0.6 km", hours: "09:00–20:00", slot: "15 Slot Kosong", price: "Karya Pengrajin", desc: "Pusat batik tulis khas daerah dan kerajinan tangan UMKM binaan Dinas Koperasi & Perdagangan.", fac: "Cashback 2 Token Parkir, Ruang Display AC", actionType: "RETAIL", actionLabel: "🎟 Klaim Cashback Token", tokenDelta: 0 }
     ]
   },
   bus_sekolah: {
@@ -1021,7 +1026,7 @@ const CATALOG = {
     sub: "Park & Ride — Bayar tiket bus cukup pakai 1 Token Parkir",
     cats: ["Semua"],
     items: [
-      { id: "t1", cat: "Semua", name: "Trans Daerah Koridor 1", badge: "1 TOKEN = 1 TRIP", img: "images/trans.jpg", dist: "Terminal ↔ Alun-Alun", hours: "05:30–21:00", slot: "Tiap 10 Menit", price: "1 Token", desc: "Layanan bus rapid transit modern ber-AC terintegrasi langsung dengan kantong parkir SI-PARKIR.", fac: "Full AC, Ramah Lansia, Bayar pakai Token Parkir", actionType: "TRANS_DAERAH", actionLabel: "🎟️ Beli Tiket (1 Token)", tokenDelta: -1 }
+      { id: "t1", cat: "Semua", name: "Trans Daerah Koridor 1", badge: "1 TOKEN = 1 TRIP", img: "images/trans.jpg", dist: "Terminal ↔ Alun-Alun", hours: "05:30–21:00", slot: "Tiap 10 Menit", price: "1 Token", desc: "Layanan bus rapid transit modern ber-AC terintegrasi langsung dengan kantong parkir SI-PARKIR.", fac: "Full AC, Ramah Lansia, Bayar pakai Token Parkir", actionType: "TRANS_DAERAH", actionLabel: "🎟 Beli Tiket (1 Token)", tokenDelta: -1 }
     ]
   }
 };
@@ -1044,7 +1049,7 @@ function renderCatalog(key, activeCat = "Semua") {
         <strong style="font-size:16px;">${item.name}</strong>
       </div>
       <div class="rich-body">
-        <div class="rich-meta"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿️ ${item.slot}</span></div>
+        <div class="rich-meta"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿 ${item.slot}</span></div>
         <p style="font-size:12px;color:#64748b;margin-bottom:10px;">${item.desc}</p>
         <div style="display:flex;gap:8px;">
           <button class="pill-btn pill-indigo" style="flex:1;" onclick="openItemDetail('${key}','${item.id}')">Lihat Detail &amp; Pesan</button>
@@ -1084,7 +1089,7 @@ function openItemDetail(key, itemId) {
     </div>
   `;
   document.getElementById("id-body").innerHTML = `
-    <div class="rich-meta" style="margin-bottom:10px;"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿️ ${item.slot}</span><span>💰 ${item.price}</span></div>
+    <div class="rich-meta" style="margin-bottom:10px;"><span>📍 ${item.dist}</span><span>🕒 ${item.hours}</span><span>🅿 ${item.slot}</span><span>💰 ${item.price}</span></div>
     <div class="qr-card" style="text-align:left; margin-bottom:12px;">
       <strong style="font-size:13px;">Tentang Lokasi / Layanan</strong>
       <p style="font-size:12.5px; color:#475569; margin-top:4px; line-height:1.5;">${item.desc}</p>
@@ -1109,7 +1114,7 @@ function openFeature(key) {
       <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">HEMAT</span><strong style="font-size:16px;">🚿 Cuci Motor &amp; Mobil Kilat</strong></div><div class="rich-body"><div class="rich-meta"><span>📍 Zona A &amp; C</span><span>💰 Rp 12.000 (Motor)</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('OTOMOTIF','Booking Cuci Kendaraan Kilat','Booking Cuci Kendaraan berhasil!')">Booking Cuci</button></div></div>`;
   } else if (key === "bazar") {
     t.textContent = "🎪 Kupon Bazar & Operasi Pasar Pemda"; s.textContent = "Program stabilisasi harga & dukungan UMKM daerah";
-    b.innerHTML = `<div class="rich-card"><div class="rich-banner" style="background-image:url('images/alun-alun.jpg');"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">SUBSIDI PEMDA</span><strong style="font-size:16px;">🌾 Operasi Pasar Murah Sembako</strong></div><div class="rich-body"><div class="rich-meta"><span>📅 Sabtu, 08:00 WIB</span><span>📍 Lapangan Alun-Alun</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KUPON_BAZAR','Klaim Kupon Operasi Pasar Murah','Kupon Digital BZR-2026-841 berhasil diklaim!')">🎟️ Klaim Kupon Digital</button></div></div>`;
+    b.innerHTML = `<div class="rich-card"><div class="rich-banner" style="background-image:url('images/alun-alun.jpg');"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">SUBSIDI PEMDA</span><strong style="font-size:16px;">🌾 Operasi Pasar Murah Sembako</strong></div><div class="rich-body"><div class="rich-meta"><span>📅 Sabtu, 08:00 WIB</span><span>📍 Lapangan Alun-Alun</span></div><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('KUPON_BAZAR','Klaim Kupon Operasi Pasar Murah','Kupon Digital BZR-2026-841 berhasil diklaim!')">🎟 Klaim Kupon Digital</button></div></div>`;
   } else if (key === "kesehatan") {
     t.textContent = "🏥 Layanan Kesehatan Gratis Pemda"; s.textContent = "Antrean online Puskesmas & RSUD tanpa antre lama";
     b.innerHTML = `<div class="qr-card" style="text-align:left;"><label style="font-size:12px;font-weight:700;">Pilih Fasilitas Kesehatan:</label><select id="f-id" style="width:100%;padding:10px;border-radius:12px;margin:6px 0 10px;"><option>Puskesmas Pusat Kota</option><option>RSUD Daerah Dati II</option></select><label style="font-size:12px;font-weight:700;">Pilih Poli / Layanan:</label><select id="f-nom" style="width:100%;padding:10px;border-radius:12px;margin:6px 0 14px;"><option>Poli Umum (Gratis KTP Daerah)</option><option>Poli Gigi</option><option>Cek Kesehatan / Posyandu</option></select><button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('KESEHATAN_GRATIS','Antrean '+document.getElementById('f-id').value+' - '+document.getElementById('f-nom').value,'Nomor Antrean Anda: A-014 (Gratis).')">🏥 Ambil Nomor Antrean Gratis</button></div>`;
@@ -1137,10 +1142,10 @@ function openFeature(key) {
           ? `<div style="padding:10px;background:#ecfdf5;border-radius:10px;color:#065f46;font-size:12px;font-weight:700;">✅ Kuis hari ini (${today}) sudah selesai! Kembali besok untuk soal baru.</div>`
           : `<p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Soal Hari Ini:</strong> ${qToday.q}</p><div style="display:flex;flex-direction:column;gap:6px;"><button class="pill-btn pill-white" style="text-align:left;" onclick="toast('❌ Kurang tepat! Coba lagi.')">A. ${qToday.a}</button><button class="pill-btn pill-indigo" style="text-align:left;" onclick="completeDailyQuiz('${today}')">B. ${qToday.b} ✅</button></div>`}
       </div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · MINI-GAME</span><strong style="font-size:16px;">🎮 Game Pilah Sampah Cepat</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Misi:</strong> Botol Plastik &amp; Kaleng Minuman termasuk jenis sampah apa?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="pill-btn pill-white" onclick="toast('❌ Salah! Botol plastik bukan organik.')">🍃 Organik</button><button class="pill-btn pill-indigo" onclick="submitFeature('CIVIC_GAME','Menang Game Pilah Sampah (+2 Token)','Mantap! +2 Token Parkir hadiah Game Edukasi masuk!', 2)">♻️ Anorganik ✅</button></div></div></div>
-      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · SMART QR</span><strong style="font-size:16px;">🗑️ Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>`;
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#059669,#34d399);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+2 TOKEN · MINI-GAME</span><strong style="font-size:16px;">🎮 Game Pilah Sampah Cepat</strong></div><div class="rich-body"><p style="font-size:12px;color:#3f414e;margin-bottom:8px;"><strong>Misi:</strong> Botol Plastik &amp; Kaleng Minuman termasuk jenis sampah apa?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="pill-btn pill-white" onclick="toast('❌ Salah! Botol plastik bukan organik.')">🍃 Organik</button><button class="pill-btn pill-indigo" onclick="submitFeature('CIVIC_GAME','Menang Game Pilah Sampah (+2 Token)','Mantap! +2 Token Parkir hadiah Game Edukasi masuk!', 2)">♻ Anorganik ✅</button></div></div></div>
+      <div class="rich-card"><div class="rich-banner" style="background:linear-gradient(135deg,#0d9488,#2dd4bf);"><span class="pill-btn pill-white" style="width:fit-content;padding:4px 10px;">+1 TOKEN · SMART QR</span><strong style="font-size:16px;">🗑 Buang Sampah pada Tempatnya</strong></div><div class="rich-body"><button class="pill-btn pill-indigo" style="width:100%;" onclick="submitFeature('CIVIC_TRASH','Smart Trash QR — Buang Sampah pada Tempatnya','Hebat! +1 Token Parkir masuk!', 1)">📷 Scan QR Tempat Sampah (+1 Token)</button></div></div>`;
   } else if (key === "bank_sampah") {
-    t.textContent = "♻️ Bank Sampah DLH → Token"; s.textContent = "Konversi sampah terpilah menjadi Token Parkir Gratis (1 kg = 2 Token)";
+    t.textContent = "♻ Bank Sampah DLH → Token"; s.textContent = "Konversi sampah terpilah menjadi Token Parkir Gratis (1 kg = 2 Token)";
     b.innerHTML = `<div class="qr-card" style="text-align:left;">
       <label style="font-size:12px;font-weight:700;">Lokasi Bank Sampah Kelurahan</label>
       <select id="bs-loc" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Bank Sampah Induk Alun-Alun</option><option>Bank Sampah Kel. Pasar Baru</option><option>Bank Sampah Kec. Timur</option></select>
@@ -1150,7 +1155,7 @@ function openFeature(key) {
       <input id="bs-kg" type="number" min="1" max="20" value="2" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 10px;">
       <label style="font-size:12px;font-weight:700;">Kode Verifikasi Petugas DLH</label>
       <input id="bs-code" value="DLH-01" style="width:100%;padding:10px;border-radius:12px;border:1px solid #cbd5e1;margin:5px 0 14px;">
-      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitBankSampah()">♻️ Setor &amp; Konversi ke Token Parkir</button>
+      <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitBankSampah()">♻ Setor &amp; Konversi ke Token Parkir</button>
     </div>`;
   } else if (key === "green_ev") {
     t.textContent = "⚡ Green & EV Mobility Bonus"; s.textContent = "Insentif Pemda untuk Sepeda Kayuh & Kendaraan Listrik (EV)";
@@ -1163,13 +1168,13 @@ function openFeature(key) {
       <button class="pill-btn pill-indigo" style="width:100%;padding:12px;" onclick="submitFeature('GREEN_EV','Registrasi Green/EV Badge: '+document.getElementById('ev-type').value+' ('+document.getElementById('ev-plate').value+')','Badge Green & EV Aktif! Bonus +1 Token diberikan.', 1)">⚡ Aktifkan Green &amp; EV Bonus (+1 Token)</button>
     </div>`;
   } else if (key === "infaq_baznas") {
-    t.textContent = "❤️ Infaq & Sedekah BAZNAS Daerah"; s.textContent = "Salurkan sebagian Token Parkir untuk bantuan sosial warga daerah";
+    t.textContent = "❤ Infaq & Sedekah BAZNAS Daerah"; s.textContent = "Salurkan sebagian Token Parkir untuk bantuan sosial warga daerah";
     b.innerHTML = `<div class="qr-card" style="text-align:left;">
       <label style="font-size:12px;font-weight:700;">Pilih Program BAZNAS Daerah</label>
       <select id="bz-prog" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 10px;"><option>Bantuan Sembako Dhuafa Daerah</option><option>Beasiswa Yatim &amp; Pelajar</option><option>Dana Tanggap Bencana BPBD/BAZNAS</option></select>
       <label style="font-size:12px;font-weight:700;">Jumlah Token Infaq (1 Token = Rp 2.000)</label>
       <select id="bz-amt" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 14px;"><option value="1">1 Token (Rp 2.000)</option><option value="2">2 Token (Rp 4.000)</option><option value="5">5 Token (Rp 10.000)</option></select>
-      <button class="pill-btn" style="background:var(--coral);color:#fff;width:100%;padding:12px;" onclick="submitBaznasForm()">❤️ Salurkan Infaq Sekarang</button>
+      <button class="pill-btn" style="background:var(--coral);color:#fff;width:100%;padding:12px;" onclick="submitBaznasForm()">❤ Salurkan Infaq Sekarang</button>
     </div>`;
   } else if (key === "berita_kota") {
     openBeritaKota();
@@ -1234,22 +1239,22 @@ function playPodcast(title, url) {
     u.lang = "id-ID";
     u.rate = 0.98;
     window.speechSynthesis.speak(u);
-    toast("🎙️ Memutar Audio Podcast: " + title);
+    toast("🎙 Memutar Audio Podcast: " + title);
   } else {
-    toast("🎙️ Memutar Podcast: " + title);
+    toast("🎙 Memutar Podcast: " + title);
   }
 }
 
 function stopPodcast() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  toast("⏹️ Podcast dihentikan.");
+  toast("⏹ Podcast dihentikan.");
 }
 
 async function loadPodcasts() {
   const el = document.getElementById("podcast-list");
   if (!el) return;
   const rows = await SIPARKIR_DB.select("siparkir_media_hub", "media_type=eq.PODCAST&order=created_at.desc");
-  el.innerHTML = rows.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #c7d2fe;"><div><strong>${p.title}</strong><br><small style="color:#6366f1;">${p.category}</small></div><div style="display:flex;gap:4px;"><button class="pill-btn pill-indigo" style="padding:5px 10px;font-size:11px;" onclick="playPodcast('${p.title.replace(/'/g,'')}','${(p.stream_url||'').replace(/'/g,'')}')">▶️ Putar</button><button class="pill-btn pill-white" style="padding:5px 8px;font-size:11px;" onclick="stopPodcast()">⏹️</button></div></div>`).join("");
+  el.innerHTML = rows.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #c7d2fe;"><div><strong>${p.title}</strong><br><small style="color:#6366f1;">${p.category}</small></div><div style="display:flex;gap:4px;"><button class="pill-btn pill-indigo" style="padding:5px 10px;font-size:11px;" onclick="playPodcast('${p.title.replace(/'/g,'')}','${(p.stream_url||'').replace(/'/g,'')}')">▶ Putar</button><button class="pill-btn pill-white" style="padding:5px 8px;font-size:11px;" onclick="stopPodcast()">⏹</button></div></div>`).join("");
 }
 
 function openGoogleMaps() {
@@ -1274,7 +1279,7 @@ async function openBeritaKota() {
           <strong style="font-size:15px;">${n.title}</strong>
         </div>
         <div class="rich-body">
-          <div class="rich-meta"><span>✍️ ${n.author_name}</span><span>✅ Terverifikasi Editor</span></div>
+          <div class="rich-meta"><span>✍ ${n.author_name}</span><span>✅ Terverifikasi Editor</span></div>
           <p style="font-size:12px;color:#475569;line-height:1.5;">${n.content}</p>
         </div>
       </div>
@@ -1288,11 +1293,11 @@ async function openBeritaKota() {
         <button class="pill-btn" style="width:100%;padding:9px;background:#dc2626;color:#fff;" onclick="startEmergencyLive()">📡 Mulai Live (AI Validasi Asli + Auto-Route 112 / Medsos)</button>
       </div>
       <div class="qr-card" style="text-align:left; margin-bottom:12px; border:1px solid #c7d2fe; background:#eef2ff;">
-        <strong style="font-size:13px; color:#3730a3;">🎙️ Podcast Suara Pemda (Audio Ringan)</strong>
+        <strong style="font-size:13px; color:#3730a3;">🎙 Podcast Suara Pemda (Audio Ringan)</strong>
         <div id="podcast-list" style="font-size:12px; color:#4338ca; margin-top:4px;">Memuat episode...</div>
       </div>
       <div class="qr-card" style="text-align:left; margin-bottom:14px; border:1.5px solid var(--indigo);">
-        <strong style="font-size:13.5px; color:var(--indigo);">✍️ Kirim Berita Warga (+5 Token jika dimuat!)</strong>
+        <strong style="font-size:13.5px; color:var(--indigo);">✍ Kirim Berita Warga (+5 Token jika dimuat!)</strong>
         <p style="font-size:11px; color:var(--muted); margin:3px 0 8px;">Otomatis dianalisa AI (bahasa &amp; etika) lalu diverifikasi Editor Pemda.</p>
         <input id="nw-title" placeholder="Judul Berita (mis. Perbaikan Jalan Selesai)" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:8px;">
         <select id="nw-cat" style="width:100%;padding:9px;border-radius:10px;margin-bottom:8px;"><option>Info Kota</option><option>Lalu Lintas</option><option>UMKM &amp; Event</option><option>Sosial Warga</option></select>
@@ -1371,7 +1376,7 @@ function openProfMenu(key) {
       <label style="font-size:12px;font-weight:700;">Jenis Kendaraan Default</label>
       <select id="ep-veh" style="width:100%;padding:10px;border-radius:12px;margin:5px 0 14px;">
         <option value="SP" ${userData?.vehicle_type==='SP'?'selected':''}>🚲 Sepeda Kayuh</option>
-        <option value="R2" ${userData?.vehicle_type==='R2'?'selected':''}>🏍️ Roda 2 (Motor)</option>
+        <option value="R2" ${userData?.vehicle_type==='R2'?'selected':''}>🏍 Roda 2 (Motor)</option>
         <option value="R3" ${userData?.vehicle_type==='R3'?'selected':''}>🛺 Roda 3</option>
         <option value="R4" ${userData?.vehicle_type==='R4'?'selected':''}>🚗 Roda 4 (Mobil)</option>
       </select>

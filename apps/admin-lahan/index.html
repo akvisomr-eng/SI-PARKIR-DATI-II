@@ -51,6 +51,10 @@
   .logo-side { width:52px;height:52px;border-radius:14px;object-fit:cover;border:1.5px solid rgba(255,214,110,.55); box-shadow:0 4px 16px rgba(0,0,0,.4); flex-shrink:0;}
   .kpi, .card { border-radius:18px !important; box-shadow:0 6px 18px rgba(8,34,41,.07); }
 
+
+  h2 .ic3d, .nav-btn .ic3d, .btn .ic3d { vertical-align: -4px; margin-right: 2px; }
+  h2 .ic3d { width: 20px; height: 20px; }
+
 </style>
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
@@ -63,10 +67,10 @@
   <button class="nav-btn" id="nav-hrd" onclick="openTab('hrd')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> HRD &amp; Payroll Jukir</button>
   <button class="nav-btn" id="nav-token" onclick="openTab('token')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="pos"></svg> POS Top-Up &amp; Faktur</button>
   <button class="nav-btn" id="nav-gps" onclick="openTab('gps')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Lokasi Terakhir (7 Hari)</button>
-  <button class="nav-btn" id="nav-master" onclick="openTab('master')">🗂️ Master Data (Zona/Tarif)</button>
+  <button class="nav-btn" id="nav-master" onclick="openTab('master')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="folder"></svg> Master Data (Zona/Tarif)</button>
   <button class="nav-btn" id="nav-invoice" onclick="openTab('invoice')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Invoice &amp; Karcis</button>
   <div style="margin-top:auto; font-size:11px; color:#fde68a; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
-    🟢 Live Supabase Terintegrasi
+    <svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOn"></svg> Live Supabase Terintegrasi
   </div>
 </aside>
 
@@ -74,7 +78,7 @@
   <div class="header">
     <h1 id="page-title">Overview &amp; Laporan Operasional</h1>
     <div style="display:flex; gap:6px;">
-      <button class="btn btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
+      <button class="btn btn-outline" onclick="exportCSV()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="download"></svg> Export CSV</button>
       <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Halaman / PDF</button>
     </div>
   </div>
@@ -114,7 +118,7 @@
   <!-- 3. ERP -->
   <section id="pane-erp" class="tab-pane">
     <div class="card no-print">
-      <h2>➕ Tambah Aset / Inventaris Lahan (ERP)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="plus"></svg> Tambah Aset / Inventaris Lahan (ERP)</h2>
       <div class="form-grid">
         <input id="a-id" placeholder="Kode (AST-05)">
         <input id="a-name" placeholder="Nama Aset (Printer BT / EDC)">
@@ -122,7 +126,7 @@
         <input id="a-zone" placeholder="Zona" value="Zona A — Alun-Alun Kota">
         <input id="a-qty" type="number" value="5">
       </div>
-      <button class="btn btn-amber" onclick="addAsset()">💾 Simpan Aset ERP</button>
+      <button class="btn btn-amber" onclick="addAsset()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Aset ERP</button>
     </div>
     <div class="card">
       <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Daftar Aset &amp; Inventaris Operasional</h2>
@@ -143,7 +147,7 @@
       </table>
     </div>
     <div class="card">
-      <h2>💵 Riwayat Slip Gaji &amp; Payroll (Gaji Pokok + Komisi - BPJS)</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="cash"></svg> Riwayat Slip Gaji &amp; Payroll (Gaji Pokok + Komisi - BPJS)</h2>
       <table>
         <thead><tr><th>Periode</th><th>Jukir</th><th>Gaji Pokok</th><th>Komisi</th><th>BPJS</th><th>Total Terima</th><th>Status</th></tr></thead>
         <tbody id="hrd-pay"></tbody>
@@ -184,7 +188,7 @@
   <!-- 6. MASTER DATA -->
   <section id="pane-master" class="tab-pane">
     <div class="card">
-      <h2>🗂️ Master Data Zona &amp; Tarif Perda</h2>
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="folder"></svg> Master Data Zona &amp; Tarif Perda</h2>
       <table>
         <thead><tr><th>Kode</th><th>Nama Zona</th><th>Wilayah</th><th>Kapasitas (R2/R3/R4)</th><th>Status</th></tr></thead>
         <tbody id="m-zones"></tbody>

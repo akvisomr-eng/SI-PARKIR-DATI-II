@@ -94,6 +94,9 @@
   .hero-card.mint { background: linear-gradient(145deg,#0F6B54,#052E21) !important; }
   body { background: radial-gradient(1200px 600px at 50% -10%, #0a1e3f, #020a1e); }
 
+
+  .ic3d { vertical-align: -5px; }
+
 </style>
 <link rel="icon" type="image/png" href="../assets/logo-3d.png">
 </head>
@@ -128,23 +131,23 @@
       </div>
 
       <div class="card">
-        <h2>📷 Kamera Scanner QR (Kamera Belakang)</h2>
+        <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="camera"></svg> Kamera Scanner QR (Kamera Belakang)</h2>
         <div id="cam-wrap" style="display:none; position:relative; border-radius:14px; overflow:hidden; margin-bottom:10px; background:#000;">
           <video id="cam-video" autoplay playsinline muted style="width:100%; height:220px; object-fit:cover; display:block;"></video>
           <div style="position:absolute; inset:28px 55px; border:2px solid #8e97fd; border-radius:12px; pointer-events:none;"></div>
           <div style="position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:11px; background:rgba(0,0,0,0.55); padding:3px;">Arahkan ke QR Dinamis User / Kartu Hybrid</div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-          <button class="pill-btn btn-indigo" id="btn-cam" onclick="toggleCamera()">📷 Buka Kamera</button>
+          <button class="pill-btn btn-indigo" id="btn-cam" onclick="toggleCamera()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="camera"></svg> Buka Kamera</button>
           <button class="pill-btn btn-mint" onclick="scanUserApp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Check-In QR</button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="text" id="p-plate" value="D 8821 AB" placeholder="Plat / ID Sepeda">
           <select id="p-veh">
             <option value="SP">🚲 Sepeda (Gratis)</option>
-            <option value="R2" selected>🏍️ Roda 2</option>
+            <option value="R2" selected>🏍 Roda 2</option>
             <option value="R3">🛺 Roda 3</option>
-            <option value="R4"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="car"></svg> Roda 4</option>
+            <option value="R4">🚗 Roda 4</option>
           </select>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -164,8 +167,8 @@
     <div id="tv-printer" class="tab-view">
       <div class="greeting"><h1>Printer &amp; EDC</h1><p>Koneksi Bluetooth ESC/POS &amp; WiFi 58mm</p></div>
       <div class="card">
-        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="connectBluetooth()">📶 Hubungkan Printer Bluetooth</button>
-        <button class="pill-btn btn-ghost" onclick="toast('🌐 Mode WiFi / System Print 58mm aktif!')">🌐 Uji Mode WiFi / EDC Print</button>
+        <button class="pill-btn btn-indigo" style="margin-bottom:10px;" onclick="connectBluetooth()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wifi"></svg> Hubungkan Printer Bluetooth</button>
+        <button class="pill-btn btn-ghost" onclick="toast('Mode WiFi / System Print 58mm aktif!')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="globe"></svg> Uji Mode WiFi / EDC Print</button>
       </div>
     </div>
 
@@ -182,13 +185,13 @@
         </div>
         <div style="font-size:12px; color:var(--muted); line-height:1.7;">
           <div><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="mapPin"></svg> <strong>Zona Tugas:</strong> <span id="p-zone">Zona A — Alun-Alun Kota</span></div>
-          <div>🕒 <strong>Jadwal Shift:</strong> <span id="p-shift">Pagi (07:00–15:00)</span></div>
+          <div><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="clock"></svg> <strong>Jadwal Shift:</strong> <span id="p-shift">Pagi (07:00–15:00)</span></div>
           <div><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> <strong>Rekening Komisi:</strong> BPD Daerah · **** 8821</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>⏱️ Absensi Harian Jukir (GPS)</h2>
+        <h2>⏱ Absensi Harian Jukir (GPS)</h2>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
           <div style="background:#0f1d45; padding:10px; border-radius:12px; text-align:center;">
             <div style="font-size:10.5px; color:var(--muted);">Jam Masuk (Check-In)</div>
@@ -200,8 +203,8 @@
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="pill-btn btn-mint" onclick="absenJukir('IN')">🟢 Absen Masuk</button>
-          <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')">🔴 Absen Pulang</button>
+          <button class="pill-btn btn-mint" onclick="absenJukir('IN')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOn"></svg> Absen Masuk</button>
+          <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOff"></svg> Absen Pulang</button>
         </div>
       </div>
 
@@ -210,7 +213,7 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="bnav-btn active" id="bn-scan" onclick="switchNav('scan')"><span class="ico-wrap">📷</span>Scan</button>
+    <button class="bnav-btn active" id="bn-scan" onclick="switchNav('scan')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="camera"></svg></span>Scan</button>
     <button class="bnav-btn" id="bn-active" onclick="switchNav('active')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="car"></svg></span>Aktif</button>
     <button class="bnav-btn" id="bn-printer" onclick="switchNav('printer')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg></span>Printer</button>
     <button class="bnav-btn" id="bn-me" onclick="switchNav('me')"><span class="ico-wrap"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg></span>Profil</button>
@@ -263,13 +266,13 @@ async function toggleCamera() {
     return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return toast("⚠️ Kamera tidak didukung di browser ini.");
+    return toast("⚠ Kamera tidak didukung di browser ini.");
   }
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     vid.srcObject = camStream;
     wrap.style.display = "block";
-    btn.textContent = "⏹️ Tutup Kamera";
+    btn.textContent = "⏹ Tutup Kamera";
     toast("📷 Kamera belakang aktif! Arahkan ke QR User.");
   } catch (e) {
     toast("❌ Izin kamera ditolak. Aktifkan izin Kamera di Pengaturan HP.");
@@ -299,12 +302,12 @@ async function laporKendala() {
 }
 
 async function connectBluetooth() {
-  if (!navigator.bluetooth) return toast("ℹ️ Gunakan Mode WiFi/Print 58mm di browser ini.");
+  if (!navigator.bluetooth) return toast("ℹ Gunakan Mode WiFi/Print 58mm di browser ini.");
   try {
     const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
     document.getElementById("bt-status").textContent = "📶 " + (dev.name || "Thermal");
     toast("• Terhubung ke Printer Bluetooth!");
-  } catch { toast("⚠️ Koneksi Bluetooth dibatalkan."); }
+  } catch { toast("⚠ Koneksi Bluetooth dibatalkan."); }
 }
 
 function printThermal(s) {
@@ -370,7 +373,7 @@ async function syncData() {
 async function toggleGeo() {
   const val = document.getElementById("chk-geo").checked;
   await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { in_geofence: val });
-  toast(val ? "• Geo-Fence Valid" : "⚠️ Di Luar Zona (Scanner Diblokir)");
+  toast(val ? "• Geo-Fence Valid" : "⚠ Di Luar Zona (Scanner Diblokir)");
   syncData();
 }
 
