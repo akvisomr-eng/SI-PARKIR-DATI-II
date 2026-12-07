@@ -12,7 +12,7 @@ Pilihan ukuran tersimpan di `localStorage` per aplikasi (`jukir_print_size`, `ad
 ## SI PARKIR Jukir — tambahan
 - **Printer**: pengaturan Jenis Printer (Thermal 58/80mm ESC/POS, EDC Bank internal, Printer A4), Koneksi (Bluetooth, **USB kabel data — Web Serial + baud rate 9600–115200**, WiFi/LAN, EDC internal), Auto-Cut, Salinan, Test Print per ukuran.
 - **Profil**: Kartu Identitas Petugas (foto `assets/jukir-ahmad.png`, ID JK-042, zona, shift, BPJS, sertifikasi) + Cetak Kartu ID.
-- **Absensi**: Absen Masuk/Pulang kini **wajib verifikasi sidik jari** — WebAuthn platform authenticator (Touch ID / Face ID / Windows Hello / sensor sidik jari Android) dengan fallback simulasi sensor EDC bila perangkat tidak mendukung. Hasil tercatat ke tabel `siparkir_attendance` (1 baris per jukir per hari, unique index) + audit log.
+- **Absensi**: Absen Masuk/Pulang **wajib verifikasi sidik jari HANYA di aplikasi Android** (WebView APK / Capacitor / Chrome Android; WebAuthn platform authenticator + fallback simulasi sensor EDC bila perangkat tidak mendukung). Di browser/desktop, absensi langsung tercatat dan ditandai `MODE_BROWSER` di audit & catatan. Aplikasi lain (User, Admin Lahan, Super Admin) **tidak** menggunakan sidik jari. Hasil tercatat ke tabel `siparkir_attendance` (1 baris per jukir per hari, unique index) + audit log.
 - **A4**: Laporan Shift Harian, Slip Gaji, Rekap Setoran Token.
 - **Kendaraan Aktif**: tombol "• • Out" → ikon `mapPin` (Kirim posisi GPS ke HP User — tersimpan ke `siparkir_vehicle_locations`), ikon `print` (Cetak ulang karcis), ikon `logout` + "Out" (Check-Out).
 

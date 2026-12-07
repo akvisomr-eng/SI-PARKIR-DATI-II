@@ -316,6 +316,7 @@
           <button class="pill-btn btn-mint" onclick="absenJukir('IN')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Absen Masuk</button>
           <button class="pill-btn btn-ghost" onclick="absenJukir('OUT')" style="display:flex;align-items:center;justify-content:center;gap:8px;"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Absen Pulang</button>
         </div>
+        <div style="font-size:10px; color:var(--muted); margin-top:7px; display:flex; align-items:center; gap:6px;"><svg class="ic3d" width="14" height="14" viewBox="0 0 64 64" data-ic="fingerprint"></svg> Verifikasi sidik jari <b>wajib di aplikasi Android</b> (absensi jukir) · di browser tercatat sebagai absensi biasa.</div>
       </div>
 
       <button class="pill-btn" style="background:var(--coral); color:#fff;" onclick="laporKendala()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> Lapor Kendala / Darurat ke Dishub</button>
@@ -664,6 +665,15 @@ function printKartuID() {
   window.print();
 }
 
+/* ===== Deteksi platform: sidik jari HANYA di aplikasi Android (absensi jukir) ===== */
+function isAndroidApp() {
+  const ua = navigator.userAgent || '';
+  if (/android/i.test(ua)) return true;                       // APK WebView / PWABuilder / Chrome Android
+  try { if (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android') return true; } catch (_) {}
+  try { if (window.AndroidInterface || window.Android) return true; } catch (_) {}  // bridge WebView kustom
+  return false;
+}
+
 /* ===== Verifikasi Sidik Jari (WebAuthn biometrik + fallback simulasi aman) ===== */
 let _fpResolver = null, _fpTimer = null;
 function fpCancel() { clearInterval(_fpTimer); _fpResolver = null; document.getElementById('fp-modal').style.display = 'none'; toast('Verifikasi dibatalkan.'); }
@@ -721,8 +731,15 @@ async function gpsPing(plate, zone) {
 
 /* ===== Absensi: biometrik wajib + tulis ke siparkir_attendance ===== */
 async function absenJukir(type) {
-  const v = await verifyFingerprint();
-  if (!v.ok) return;
+  // Sidik jari diberlakukan HANYA di aplikasi Android — untuk absensi jukir.
+  // Di browser/desktop: absensi langsung tercatat (ditandai MODE_BROWSER di audit & catatan).
+  let v = { ok: true, method: 'MODE_BROWSER' };
+  if (isAndroidApp()) {
+    v = await verifyFingerprint();
+    if (!v.ok) return;
+  } else {
+    toast('Mode browser: sidik jari dilewati (wajib hanya di aplikasi Android).');
+  }
   const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const jam24 = new Date().toTimeString().slice(0, 8);
   const today = new Date().toISOString().slice(0, 10);
