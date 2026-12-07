@@ -87,14 +87,14 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'ZONE_CLOSED', 'message', 'Zona sedang ditutup untuk reservasi');
   END IF;
 
-  -- Overbooking guard: hitung booking aktif yang INTERVALNYA tumpang tindih
+  -- Overbooking guard: tumpang tindih INTERVAL half-open [slot, slot+durasi) menggunakan aritmetika TIME
   SELECT count(*) INTO v_used
     FROM siparkir_bookings
    WHERE zone_name = p_zone_name
      AND slot_date = p_slot_date
      AND status IN ('BOOKED_15M', 'ARRIVED')
-     AND daterange(slot_time::timestamp, (slot_time + make_interval(mins => duration_min))::timestamp, '[)')
-      && daterange(p_slot_time::timestamp, (p_slot_time + make_interval(mins => p_duration_min))::timestamp, '[)');
+     AND slot_time < (p_slot_time + make_interval(mins => p_duration_min))
+     AND (slot_time + make_interval(mins => duration_min)) > p_slot_time;
 
   IF v_used >= v_cap THEN
     RETURN jsonb_build_object('ok', false, 'error', 'ZONE_FULL',
