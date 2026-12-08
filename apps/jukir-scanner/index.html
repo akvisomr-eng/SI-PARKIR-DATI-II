@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SI-PARKIR Jukir — Midnight Focus UI (Meditation App Dark Style)</title>
 <link rel="manifest" href="manifest.json">
-<script src="../trial-guard.js"></script>
 <style>
   :root {
     --bg: #03174c;
@@ -168,6 +167,8 @@
           <div style="position:absolute; inset:28px 55px; border:2px solid #8e97fd; border-radius:12px; pointer-events:none;"></div>
           <div style="position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:11px; background:rgba(0,0,0,0.55); padding:3px;">Arahkan ke QR Dinamis User / Kartu Hybrid</div>
         </div>
+        <label for="scan-ref" style="font-size:11px;color:#98a1bd;display:block;margin-bottom:4px;">Hasil Scan QR / ID-Plat Warga <span style="color:#fca5a5;">*</span></label>
+        <input type="text" id="scan-ref" placeholder="Ketik/scan: mis. USR-001 atau B 1234 XYZ" autocomplete="off" style="width:100%;margin-bottom:8px;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
           <button class="pill-btn btn-indigo" id="btn-cam" onclick="toggleCamera()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="camera"></svg> Buka Kamera</button>
           <button class="pill-btn btn-mint" onclick="scanUserApp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="check"></svg> Check-In QR</button>
@@ -181,6 +182,7 @@
             <option value="R4">🚗 Roda 4</option>
           </select>
         </div>
+        <input type="text" id="fk-karcis" placeholder="No. Faktur Karcis Walk-In (opsional) — mis. WK-123456-78" autocomplete="off" style="width:100%;margin-bottom:8px;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="pill-btn btn-mint" onclick="scanPhysical('Kartu Fisik')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="wallet"></svg> Kartu Fisik</button>
           <button class="pill-btn btn-ghost" onclick="scanPhysical('Tamu / Lupa HP')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="qr"></svg> Tamu / Lupa HP</button>
@@ -284,6 +286,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px dashed rgba(255,255,255,.2);padding-top:8px;">
           <div style="font-family:monospace;font-size:12px;letter-spacing:3px;color:#FFD66E;">||| | |||| | || ||| | ||||</div>
           <button class="pill-btn btn-ghost btn-sm" onclick="printKartuID()">Cetak Kartu ID</button>
+          <button class="pill-btn btn-ghost btn-sm" onclick="registerFingerprint()" style="margin-left:8px;">Daftarkan Sidik Jari</button>
         </div>
       </div>
       <div class="card">
@@ -357,9 +360,12 @@
 <div id="toast"></div>
 
 <script src="../icons-3d.js"></script>
+<script src="../jsqr.js"></script>
+<script src="../qr-dynamic.js"></script>
 
 <script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
+<script>SIPARKIR_DB.requireAuth({ appName: 'Aplikasi Scanner Jukir · Dinas Perhubungan', roles: ['jukir', 'admin', 'superadmin'] });</script>
 <script>
 const JUKIR_ID = "JK-042";
 let jukir = null, tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 };
@@ -379,11 +385,90 @@ function switchNav(tab) {
 
 let camStream = null;
 
+/* ── Pemindai QR universal: BarcodeDetector (cepat) + jsQR (fallback semua browser) ──
+   Alur: kamera -> canvas -> decode (BD atau jsQR) -> SIPARKIR_QR.parse -> aksi.
+   QR karcis (WK-/EVT-) mengisi kolom Karcis; QR dinamis user mengisi scan-ref
+   dan langsung check-in. QR kedaluwarsa DITOLAK sebelum menyentuh data. */
+let bdDetector = null, scanTimer = null, scanBusy = false, jsqrCanvas = null, jsqrCtx = null;
+
+function stopBd() { if (scanTimer) { clearInterval(scanTimer); scanTimer = null; } bdDetector = null; scanBusy = false; }
+
+function onQrDecoded(rawVal) {
+  const val = String(rawVal || '').trim();
+  if (!val) return;
+  // QR karcis walk-in / event -> isi kolom Karcis saja, JANGAN auto check-in warga
+  if (window.SIPARKIR_QR && SIPARKIR_QR.isTicketCode(val)) {
+    document.getElementById("fk-karcis").value = val.toUpperCase();
+    toast("🎟️ QR Karcis terbaca: " + val.toUpperCase() + " — terisi di kolom No. Karcis. Lanjutkan Check-In.");
+    stopBd();
+    if (camStream) toggleCamera();
+    return;
+  }
+  const parsed = window.SIPARKIR_QR ? SIPARKIR_QR.parse(val) : { ok: true, kind: 'raw', code: val.toUpperCase() };
+  if (!parsed.ok) {
+    toast("❌ " + (parsed.reason || 'QR tidak valid.'));
+    return;
+  }
+  const code = parsed.kind === 'dynamic' ? parsed.uid : parsed.code;
+  document.getElementById("scan-ref").value = code;
+  toast("📷 QR terbaca: " + code + (parsed.kind === 'dynamic' ? " (QR dinamis ✓ terverifikasi)" : "") + " — memproses check-in…");
+  stopBd();
+  toggleCamera();
+  scanUserApp();
+}
+
+function scanFrameJsQR() {
+  const vid = document.getElementById("cam-video");
+  if (!camStream || vid.readyState < 2 || typeof jsQR !== 'function') return;
+  if (!jsqrCanvas) {
+    jsqrCanvas = document.createElement('canvas');
+    jsqrCtx = jsqrCanvas.getContext('2d', { willReadFrequently: true });
+  }
+  const w = vid.videoWidth, h = vid.videoHeight;
+  if (!w || !h) return;
+  if (jsqrCanvas.width !== w) jsqrCanvas.width = w;
+  if (jsqrCanvas.height !== h) jsqrCanvas.height = h;
+  jsqrCtx.drawImage(vid, 0, 0, w, h);
+  let img;
+  try { img = jsqrCtx.getImageData(0, 0, w, h); } catch (e) { return; }
+  const decoded = jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+  if (decoded && decoded.data) onQrDecoded(decoded.data);
+}
+
+async function startBd() {
+  // Fast-path 1: BarcodeDetector (Chrome/Android, Edge) bila tersedia
+  if ('BarcodeDetector' in window) {
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      if (sup.includes('qr_code')) bdDetector = new BarcodeDetector({ formats: ['qr_code'] });
+    } catch (e) { bdDetector = null; }
+  }
+  const vid = document.getElementById("cam-video");
+  let mode = bdDetector ? 'BarcodeDetector' : (typeof jsQR === 'function' ? 'jsQR' : null);
+  if (!mode) { toast("ℹ Scanner QR tidak tersedia — ketik ID/plat di kolom atas."); return; }
+  toast("🔍 Mode pindai: " + mode + " (aktif)");
+  scanTimer = setInterval(async () => {
+    if (!camStream || vid.readyState < 2) { if (!camStream) stopBd(); return; }
+    if (scanBusy) return;
+    scanBusy = true;
+    try {
+      if (bdDetector) {
+        const codes = await bdDetector.detect(vid);
+        if (codes && codes[0] && codes[0].rawValue) { onQrDecoded(codes[0].rawValue); }
+      } else {
+        scanFrameJsQR();
+      }
+    } catch (_) { /* frame belum siap — coba lagi */ }
+    scanBusy = false;
+  }, 250);
+}
+
 async function toggleCamera() {
   const wrap = document.getElementById("cam-wrap");
   const vid = document.getElementById("cam-video");
   const btn = document.getElementById("btn-cam");
   if (camStream) {
+    stopBd();
     camStream.getTracks().forEach(t => t.stop());
     camStream = null;
     wrap.style.display = "none";
@@ -398,6 +483,7 @@ async function toggleCamera() {
     vid.srcObject = camStream;
     wrap.style.display = "block";
     btn.textContent = "⏹ Tutup Kamera";
+    startBd();
     toast("📷 Kamera belakang aktif! Arahkan ke QR User.");
   } catch (e) {
     toast("❌ Izin kamera ditolak. Aktifkan izin Kamera di Pengaturan HP.");
@@ -675,6 +761,74 @@ function isAndroidApp() {
   return false;
 }
 
+/* ===== Absensi sidik jari Terverifikasi Server (Edge Function webauthn-attendance) ===== */
+const b64uToBytes = (s) => { const b64 = s.replace(/-/g,'+').replace(/_/g,'/'); const pad = '='.repeat((4 - (b64.length % 4)) % 4); const bin = atob(b64 + pad); return Uint8Array.from(bin, c => c.charCodeAt(0)); };
+const bytesToB64u = (buf) => { let s = ''; const b = new Uint8Array(buf); for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+async function webauthnCall(action, extra) {
+  const s = SIPARKIR_DB.session();
+  if (!s) throw new Error('Sesi Anda berakhir — silakan masuk ulang.');
+  const resp = await fetch(SIPARKIR_DB.url + '/functions/v1/webauthn-attendance', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.access_token },
+    body: JSON.stringify(Object.assign({ action, attendant_name: 'Ahmad Yani' }, extra || {}))
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+  return data;
+}
+async function serverVerifyFingerprint(type) {
+  const opts = await webauthnCall('auth-options', {});
+  const cred = await navigator.credentials.get({ publicKey: {
+    challenge: b64uToBytes(opts.challenge),
+    rpId: opts.rpId,
+    allowCredentials: (opts.allowCredentials || []).map(c => ({ id: b64uToBytes(c.id), type: 'public-key', transports: c.transports || ['internal'] })),
+    userVerification: 'required',
+    timeout: 60000
+  }});
+  const assertion = {
+    id: cred.id,
+    rawId: bytesToB64u(cred.rawId),
+    type: cred.type,
+    response: {
+      authenticatorData: bytesToB64u(cred.response.authenticatorData),
+      clientDataJSON: bytesToB64u(cred.response.clientDataJSON),
+      signature: bytesToB64u(cred.response.signature),
+      userHandle: cred.response.userHandle ? bytesToB64u(cred.response.userHandle) : undefined
+    },
+    clientExtensionResults: cred.getClientExtensionResults()
+  };
+  return webauthnCall('auth-verify', { response: assertion, type });
+}
+async function registerFingerprint() {
+  if (!window.PublicKeyCredential) { toast('Perangkat/browser ini tidak mendukung sidik jari.'); return; }
+  try {
+    const opts = await webauthnCall('register-options', {});
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: b64uToBytes(opts.challenge),
+      rp: opts.rp,
+      user: { id: b64uToBytes(opts.user.id), name: opts.user.name, displayName: opts.user.displayName || opts.user.name },
+      pubKeyCredParams: opts.pubKeyCredParams,
+      authenticatorSelection: opts.authenticatorSelection,
+      attestation: opts.attestation || 'none',
+      timeout: 60000
+    }});
+    const att = {
+      id: cred.id,
+      rawId: bytesToB64u(cred.rawId),
+      type: cred.type,
+      response: {
+        attestationObject: bytesToB64u(cred.response.attestationObject),
+        clientDataJSON: bytesToB64u(cred.response.clientDataJSON),
+        transports: cred.response.getTransports ? cred.response.getTransports() : ['internal']
+      },
+      clientExtensionResults: cred.getClientExtensionResults()
+    };
+    const out = await webauthnCall('register-verify', { response: att });
+    if (out && out.ok) { toast('Sidik jari terdaftar & terikat ke perangkat ini. Absensi kini terverifikasi server.'); SIPARKIR_DB.addAudit('WEBAUTHN_REGISTER', 'Jukir ' + JUKIR_ID + ' mendaftarkan sidik jari (platform authenticator)'); }
+    else toast('Pendaftaran sidik jari gagal.');
+  } catch (e) { console.error(e); toast('Pendaftaran sidik jari gagal: ' + (e.message || e)); }
+}
+
 /* ===== Verifikasi Sidik Jari (WebAuthn biometrik + fallback simulasi aman) ===== */
 let _fpResolver = null, _fpTimer = null;
 function fpCancel() { clearInterval(_fpTimer); _fpResolver = null; document.getElementById('fp-modal').style.display = 'none'; toast('Verifikasi dibatalkan.'); }
@@ -736,8 +890,23 @@ async function absenJukir(type) {
   // Di browser/desktop: absensi langsung tercatat (ditandai MODE_BROWSER di audit & catatan).
   let v = { ok: true, method: 'MODE_BROWSER' };
   if (isAndroidApp()) {
-    v = await verifyFingerprint();
-    if (!v.ok) return;
+    try {
+      const out = await serverVerifyFingerprint(type === 'OUT' ? 'out' : 'in');
+      if (!out || !out.ok) { toast('Sidik jari tidak valid — absensi ditolak.'); return; }
+      v = { ok: true, method: 'WEBAUTHN_SERVER' };
+    } catch (e) {
+      console.error(e);
+      toast('Verifikasi sidik jari gagal: ' + (e.message || 'periksa koneksi / daftarkan ulang sidik jari di Profil.'));
+      return;
+    }
+    // Absensi SUDAH ditulis SERVER (edge function webauthn-attendance) setelah sidik jari terverifikasi —
+    // sinkronkan UI saja, jangan tulis ganda dari perangkat.
+    const ja = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    localStorage.setItem(type === 'OUT' ? 'jukir_abs_out' : 'jukir_abs_in', ja);
+    const el = document.getElementById(type === 'OUT' ? 'abs-out' : 'abs-in'); if (el) el.textContent = ja + ' WIB';
+    toast((type === 'OUT' ? 'Absen Pulang' : 'Absen Masuk') + ' — sidik jari terverifikasi server pukul ' + ja);
+    if (typeof syncData === 'function') syncData();
+    return;
   } else {
     toast('Mode browser: sidik jari dilewati (wajib hanya di aplikasi Android).');
   }
@@ -825,7 +994,20 @@ async function toggleGeo() {
 
 async function scanUserApp() {
   if (jukir && !jukir.in_geofence) return toast("❌ Di luar zona tugas!");
-  const [u] = await SIPARKIR_DB.select("siparkir_users", "id=eq.USR-001");
+  let ref = (document.getElementById("scan-ref").value || "").trim();
+  if (!ref) return toast("⚠ Isi ID / plat warga (hasil scan QR) dulu — mis. USR-001.");
+  // Validasi payload QR dinamis (v1): tolak kedaluwarsa / QR asing sebelum menyentuh data
+  if (window.SIPARKIR_QR) {
+    const parsed = SIPARKIR_QR.parse(ref);
+    if (!parsed.ok) return toast("❌ " + (parsed.reason || "QR tidak valid."));
+    ref = parsed.kind === 'dynamic' ? parsed.uid : parsed.code;
+  }
+  let [u] = await SIPARKIR_DB.select("siparkir_users", "id=eq." + encodeURIComponent(ref));
+  if (!u) {
+    const [byPlate] = await SIPARKIR_DB.select("siparkir_users", "plate_number=eq." + encodeURIComponent(ref.toUpperCase()));
+    u = byPlate || null;
+  }
+  if (!u) return toast("❌ Warga tidak ditemukan: " + ref);
   const cost = tariffs[u.vehicle_type] ?? 1;
   if (u.token_balance < cost) return toast("❌ Saldo token user kurang!");
   await checkWatchlist(u.plate_number);
@@ -849,15 +1031,34 @@ async function scanPhysical(mediaType) {
   const plate = (document.getElementById("p-plate").value.trim() || "D 8821 AB").toUpperCase();
   const veh = document.getElementById("p-veh").value;
   const cost = tariffs[veh] ?? 1;
+  const fk = (document.getElementById("fk-karcis").value || "").trim().toUpperCase();
   await checkWatchlist(plate);
+  let media = mediaType, fkNote = "";
+  if (fk) {
+    const [fkRow] = await SIPARKIR_DB.select("siparkir_token_pos", "invoice_no=eq." + encodeURIComponent(fk));
+    if (fkRow) {
+      if (fkRow.redeemed_at) {
+        media = mediaType + " · KARCIS SUDAH DIPAKAI (" + new Date(fkRow.redeemed_at).toLocaleString("id-ID") + ")";
+        fkNote = ` Karcis ${fk} SUDAH DIPAKAI pada ${new Date(fkRow.redeemed_at).toLocaleString("id-ID")} oleh ${fkRow.redeemed_by || "-"}!`;
+        toast("❌ Karcis SUDAH DIPAKAI! Catat plat & laporkan ke Admin Lahan.");
+      } else {
+        media = mediaType + " · Karcis " + fk + " ✓";
+        fkNote = ` Karcis ${fk} TERVERIFIKASI & DITANDAI TERPAKAI (${fkRow.token_qty} Token, ${SIPARKIR_DB.formatRp(fkRow.total_rp)}).`;
+        try { await SIPARKIR_DB.update("siparkir_token_pos", "id=eq." + fkRow.id, { redeemed_at: new Date().toISOString(), redeemed_by: JUKIR_ID }); }
+        catch (e) { console.warn("gagal menandai karcis terpakai", e); }
+      }
+    } else { media = mediaType + " · Karcis TIDAK TERVERIFIKASI"; fkNote = ` Karcis ${fk} TIDAK terdaftar di POS!`; toast("⚠ Karcis " + fk + " tidak terdaftar — catat & laporkan!"); }
+  }
+  const rp = cost * 2000, pad = Math.round(rp * 0.60), comm = Math.round(rp * 0.25);
   const code = "TX-" + Math.floor(1000 + Math.random() * 9000);
   const payload = {
-    session_code: code, user_id: null, user_name: mediaType, plate_number: plate,
-    vehicle_type: veh, zone_name: jukir.zone_name, attendant_id: JUKIR_ID,
-    media_type: mediaType, token_cost: cost, status: "ACTIVE"
+    session_code: code, user_id: null, user_name: media, plate_number: plate,
+    vehicle_type: veh, zone_name: (jukir ? jukir.zone_name : "Zona A — Alun-Alun Kota"), attendant_id: JUKIR_ID,
+    media_type: media, token_cost: cost, pad_share_rp: pad, jukir_share_rp: comm, status: "ACTIVE"
   };
+  if (jukir) await SIPARKIR_DB.update("siparkir_attendants", `id=eq.${JUKIR_ID}`, { commission_rp: (jukir.commission_rp || 0) + comm });
   await SIPARKIR_DB.insert("siparkir_sessions", payload);
-  await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate}) via ${mediaType}`);
+  await SIPARKIR_DB.addAudit("CHECK_IN_GUEST", `${code} (${plate}) via ${media} · PAD +${SIPARKIR_DB.formatRp(pad)}${fkNote}`);
   toast(`• Check-In ${plate} berhasil! Membuka cetak karcis...`);
   syncData();
   setTimeout(() => printThermal(payload), 400);

@@ -72,8 +72,10 @@
   <button class="nav-btn" id="nav-forecast" onclick="openTab('forecast')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg> Simulator APBD &amp; Riset Pemda</button>
   <button class="nav-btn" id="nav-gps" onclick="openTab('gps')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="radio"></svg> GPS Nasional (Retensi 7 Hari)</button>
   <button class="nav-btn" id="nav-policy" onclick="openTab('policy')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Master Tarif &amp; Mitigasi DAK</button>
+  <button class="nav-btn" id="nav-akuntansi" onclick="openTab('akuntansi')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="building"></svg> Akuntansi RKUD &amp; Retribusi Parkir</button>
   <button class="nav-btn" id="nav-cms" onclick="openTab('cms')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="gear"></svg> Enterprise CMS (3 Aplikasi)</button>
   <button class="nav-btn" id="nav-audit" onclick="openTab('audit')"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="shield"></svg> Audit BPK, Invoice &amp; API Hub</button>
+  <button class="nav-btn" id="nav-event" onclick="window.location.href='../penyelenggara-event/index.html'"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="tent"></svg> SI PARKIR EVENT (Swasta)</button>
   <div style="margin-top:auto; font-size:11px; color:#7dd3fc; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15);">
     <svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="dotOn"></svg> Enterprise Live Supabase
   </div>
@@ -170,8 +172,64 @@
         <tbody id="sa-pay"></tbody>
       </table>
     </div>
-  </section>
 
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="users"></svg> Form Detil Data Pekerja (SDM Dishub se-Dati II)</h2>
+      <div class="form-grid">
+        <input id="stf-id" placeholder="ID Pegawai (mis. JK-045)">
+        <input id="stf-nik" placeholder="NIK KTP (16 digit)">
+        <input id="stf-name" placeholder="Nama Lengkap">
+        <select id="stf-pos"><option value="JUKIR">Juru Parkir (Jukir)</option><option value="KOORDINATOR">Koordinator Jukir</option><option value="STAFF_DISHUB">Staff Dinas Perhubungan</option><option value="ADMIN_LAHAN">Admin Lahan Parkir</option></select>
+        <input id="stf-gol" placeholder="Golongan / Pangkat (mis. II/a)">
+        <input id="stf-zone" placeholder="Zona / Penempatan">
+        <input id="stf-bank" placeholder="No. Rekening BPD">
+        <input id="stf-bpjs" placeholder="No. BPJS Ketenagakerjaan">
+        <input id="stf-phone" placeholder="No. HP / WA">
+        <input id="stf-addr" placeholder="Alamat Domisili">
+        <input id="stf-tmt" type="date" title="TMT Bergabung">
+        <select id="stf-status"><option value="AKTIF">AKTIF</option><option value="CUTI">CUTI</option><option value="NONAKTIF">NONAKTIF</option></select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveStaff()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan / Perbarui Data Pekerja</button>
+        <button class="btn btn-outline" onclick="clearStaffForm()">Bersihkan Form</button>
+      </div>
+      <table style="margin-top:10px;">
+        <thead><tr><th>ID</th><th>Nama</th><th>Jabatan</th><th>Gol</th><th>Zona</th><th>BPJS TK</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="sa-staff"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="qr"></svg> Generator Barcode ID (Code 39) — Jukir / Koordinator / Staff</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Pilih pegawai → barcode Code 39 dari ID ditampilkan → cetak Kartu ID resmi (A6) dengan Kop Pemda. Barcode memuat ID Pegawai (mis. JK-042).</p>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <select id="barcode-who"></select>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-green" onclick="renderBarcode()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="qr"></svg> Generate Barcode</button>
+        <button class="btn btn-amber" onclick="printIdCard()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Kartu ID + Barcode</button>
+      </div>
+      <div id="barcode-out" style="display:none; background:#fff; padding:14px 16px; border-radius:10px; width:max-content; box-shadow:0 4px 14px rgba(2,6,23,.25);"></div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Form Detil Payroll &amp; Slip Gaji (Komponen Lengkap)</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Gaji Pokok + Tunjangan + Komisi − BPJS − PPh21 − Potongan Lain = Netto. Tersimpan ke tabel payroll &amp; bisa dicetak sebagai slip ( Dishub / Bapenda).</p>
+      <div class="form-grid">
+        <select id="pr-staff"></select>
+        <input id="pr-period" value="Desember 2026" placeholder="Periode">
+        <input id="pr-basic" type="number" min="0" value="3500000" placeholder="Gaji Pokok (Rp)">
+        <input id="pr-allow" type="number" min="0" value="500000" placeholder="Tunjangan Jabatan/Kinerja (Rp)">
+        <input id="pr-comm" type="number" min="0" value="45000" placeholder="Komisi Variable (Rp)">
+        <input id="pr-bpjs" type="number" min="0" value="120000" placeholder="Potongan BPJS (Rp)">
+        <input id="pr-pph" type="number" min="0" value="0" placeholder="Potongan PPh21 (Rp)">
+        <input id="pr-other" type="number" min="0" value="0" placeholder="Potongan Lain (Rp)">
+      </div>
+      <div id="pr-preview" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:13px; color:#334155; margin-bottom:10px;">Netto: <strong>Rp 0</strong></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="savePayrollDetail()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan &amp; Terbitkan Slip</button>
+        <button class="btn btn-amber" onclick="printSlipDraft()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Pratinjau Slip (A5)</button>
+      </div>
+    </div>
+  </section>
   <!-- 4. CRM & SUBSIDI TOKEN (3 SUB-MODUL LENGKAP) -->
   <section id="pane-crm" class="tab-pane">
     <div class="card">
@@ -264,8 +322,26 @@
         <tbody id="sa-media"></tbody>
       </table>
     </div>
-  </section>
 
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="edit"></svg> Form Detil Berita Warga &amp; Putusan Editor</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Klik tombol <strong>Detil</strong> pada antrean moderasi untuk memuat berita ke form ini. Editor Manusia memegang keputusan akhir: simpan perubahan / skor AI / terbitkan.</p>
+      <input type="hidden" id="det-id">
+      <div class="form-grid">
+        <input id="det-title" placeholder="Judul Berita">
+        <select id="det-cat"><option>Lalu Lintas &amp; Parkir</option><option>Layanan Publik Pemda</option><option>Event &amp; UMKM Daerah</option><option>Peringatan Cuaca / BPBD</option><option>Aspirasi Warga</option></select>
+        <input id="det-author" placeholder="Penulis / Warga">
+        <input id="det-score" type="number" min="0" max="100" placeholder="Skor AI (0-100)">
+        <input id="det-reward" type="number" min="0" placeholder="Reward Token Penulis">
+        <select id="det-status"><option value="MENUNGGU_EDITOR">MENUNGGU_EDITOR</option><option value="TERBIT">TERBIT</option><option value="DITOLAK">DITOLAK</option></select>
+      </div>
+      <textarea id="det-content" rows="4" style="width:100%; box-sizing:border-box; border:1px solid #d1d5db; border-radius:8px; padding:10px; font-size:13px; margin-bottom:10px;" placeholder="Isi / konten berita warga..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" onclick="runAiEditorialForm()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="sparkle"></svg> Analisis AI</button>
+        <button class="btn btn-green" onclick="saveNewsDetail()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Perubahan / Putusan Editor</button>
+      </div>
+    </div>
+  </section>
   <!-- 5C. EKONOMI SIRKULAR & BAZNAS -->
   <section id="pane-circular" class="tab-pane">
     <div class="card">
@@ -284,8 +360,31 @@
         <tbody id="sa-circ"></tbody>
       </table>
     </div>
-  </section>
 
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="star"></svg> Form Detil Penyaluran BAZNAS &amp; Sirkular (Terverifikasi + No. BA)</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Setiap penyaluran dicatat dengan identitas penerima &amp; nomor Berita Acara — siap diaudit Inspektorat/BAZNAS. Tersambung ke Buku Besar Sirkular &amp; Jurnal Akuntansi.</p>
+      <div class="form-grid">
+        <select id="bz-program"><option>BAZNAS_DIST — Penyaluran ZIS</option><option>DLH_SAMPAH — Verifikasi Bank Sampah</option><option>UMKM_SUBSIDI — Subsidi Voucher UMKM</option><option>BEASISWA — Beasiswa Anak Jukir</option><option>BEDAH_RUMAH — Bedah Rumah Dhuafa</option></select>
+        <input id="bz-name" placeholder="Nama Penerima Manfaat">
+        <input id="bz-nik" placeholder="NIK Penerima (opsional)">
+        <input id="bz-amt" type="number" min="0" placeholder="Nominal (Rp)">
+        <input id="bz-token" type="number" min="0" value="0" placeholder="Token Diberikan (opsional)">
+        <input id="bz-doc" placeholder="No. Berita Acara / SK BAZNAS">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveBaznas()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Penyaluran Terverifikasi</button>
+        <button class="btn btn-amber" onclick="printBaznasReceipt()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak BA Penyaluran</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Buku Penyaluran BAZNAS / Sirkular Terverifikasi</h2>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Program</th><th>Penerima</th><th>Nominal</th><th>No. BA</th><th>Status</th></tr></thead>
+        <tbody id="sa-baznas"></tbody>
+      </table>
+    </div>
+  </section>
   <!-- 5D. ENTERPRISE TOKEN TREASURY & ALOKASI KUOTA LAHAN -->
   <section id="pane-treasury" class="tab-pane">
     <div class="card">
@@ -311,8 +410,38 @@
         <tbody id="sa-pos"></tbody>
       </table>
     </div>
-  </section>
 
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Form Detil Operasi Treasury (MINT / BURN / ALOKASI / TARIK) + BA</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Setiap gerak token tercatat di immutable treasury log. MINT tanpa zona = penambahan pasokan resmi (wajib No. BA); ALOKASI menambah kuota token zona terpilih; BURN/TARIK mengurangi pasokan (token kedaluwarsa / penarikan).</p>
+      <div class="form-grid">
+        <select id="tr2-op"><option value="ALOKASI">ALOKASI — Tambah Kuota Zona</option><option value="MINT">MINT — Terbitkan Token Baru</option><option value="BURN">BURN — Hanguskan Token</option><option value="TARIK">TARIK — Tarik dari Peredaran</option></select>
+        <select id="tr2-zone"><option value="ZN-A">Zona A — Alun-Alun</option><option value="ZN-B">Zona B — Pasar Utama</option><option value="ZN-C">Zona C — RSUD Daerah</option><option value="TREASURY">TREASURY — Kas Token Pemda</option></select>
+        <input id="tr2-amt" type="number" min="1" value="500" placeholder="Jumlah Token">
+        <input id="tr2-reason" placeholder="Alasan / Dasar Perda / SK">
+        <input id="tr2-doc" placeholder="No. Berita Acara / BA Treasury">
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveTreasuryOp()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Catat Operasi Treasury</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Immutable Treasury Log (Real-Time)</h2>
+      <table>
+        <thead><tr><th>Waktu</th><th>Operasi</th><th>Zona</th><th>Jumlah</th><th>Alasan / No. BA</th></tr></thead>
+        <tbody id="sa-treasury-log"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="building"></svg> Form Kuota Kapasitas Lahan Parkir (Sinkron ke Reservasi Warga)</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Perubahan kapasitas langsung dipakai modul reservasi (booking slot) untuk semua zona — hindari overbooking.</p>
+      <div class="form-grid">
+        <input id="zc-zone" placeholder="Nama Zona (mis. Zona A — Alun-Alun Kota)">
+        <input id="zc-cap" type="number" min="1" placeholder="Kapasitas Slot">
+      </div>
+      <button class="btn btn-green" onclick="saveZoneCapacity()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Kapasitas Lahan</button>
+    </div>
+  </section>
   <!-- 5D2. SIMULATOR APBD & RISET PEMDA (KEJUTAN ENTERPRISE) -->
   <section id="pane-forecast" class="tab-pane">
     <div class="card">
@@ -329,7 +458,42 @@
       </div>
       <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Laporan Eksekutif Bappeda / DPRD</button>
     </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Sub-Modul 2: Input Hasil Riset Pemda (Bappeda) — Bahan Simulator &amp; RKPD</h2>
+      <div class="form-grid">
+        <input id="rs-title" placeholder="Judul Riset (mis. Survei Kepuasan Warga Parkir 2026)">
+        <input id="rs-year" type="number" value="2026" placeholder="Tahun">
+        <input id="rs-resp" type="number" value="1200" placeholder="Jumlah Responden">
+        <input id="rs-loc" placeholder="Lokasi / Wilayah Riset">
+      </div>
+      <textarea id="rs-finding" rows="2" style="width:100%; box-sizing:border-box; border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:13px; margin-bottom:8px;" placeholder="Temuan utama (angka, persen, fakta lapangan)..."></textarea>
+      <textarea id="rs-rec" rows="2" style="width:100%; box-sizing:border-box; border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:13px; margin-bottom:10px;" placeholder="Rekomendasi kebijakan (Perda/ tarif/ kuota/ subsidi)..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="saveResearch()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Simpan Hasil Riset</button>
+        <button class="btn btn-outline" onclick="exportResearchCSV()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Export CSV Riset</button>
+      </div>
+      <table style="margin-top:10px;">
+        <thead><tr><th>Tahun</th><th>Judul Riset</th><th>Responden</th><th>Lokasi</th><th>Aksi</th></tr></thead>
+        <tbody id="sa-research"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Sub-Modul 3: Skema Mitigasi DAK / DBH / KPBU / CSR ke APBD</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Masukkan kontribusi per skema (Rp/tahun) — total mitigasi dijumlahkan otomatis dan bisa dicetak sebagai bahan Paparan Kepala Daerah / DPRD.</p>
+      <div class="form-grid">
+        <input id="mit-dak" type="number" min="0" value="25000000000" placeholder="DAK Transportasi (Rp)">
+        <input id="mit-dbh" type="number" min="0" value="15000000000" placeholder="DBH Pajak/Retribusi (Rp)">
+        <input id="mit-kpbu" type="number" min="0" value="10000000000" placeholder="KPBU / CSR Mitra Swasta (Rp)">
+        <input id="mit-csr" type="number" min="0" value="5000000000" placeholder="CSR BUMD / BPD (Rp)">
+      </div>
+      <div class="kpi-grid" style="margin-top:10px;">
+        <div class="kpi"><div class="l">Total Mitigasi DAK / DBH / KPBU / CSR</div><div class="v" id="mit-total" style="color:#059669;">Rp 0</div></div>
+        <div class="kpi"><div class="l">Kontribusi vs Target PAD</div><div class="v" id="mit-pct" style="color:#0f4c81;">0%</div></div>
+      </div>
+      <button class="btn btn-amber" style="margin-top:10px;" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Mitigasi Anggaran (A4)</button>
+    </div>
   </section>
+
 
   <!-- 5E. PELACAKAN GPS NASIONAL (RETENSI 7 HARI + FORM UPDATE) -->
   <section id="pane-gps" class="tab-pane">
@@ -356,6 +520,8 @@
     </div>
   </section>
 
+  <!-- 6. POLICY
+
   <!-- 6. POLICY & MITIGASI DAK -->
   <section id="pane-policy" class="tab-pane">
     <div class="card">
@@ -370,6 +536,32 @@
         <button class="btn btn-green" onclick="saveTariffs()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Update &amp; Terapkan Tarif Perda</button>
         <button class="btn btn-amber" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak SK Tarif</button>
       </div>
+      <div style="border-top:1px solid #e2e8f0; margin-top:12px; padding-top:12px;">
+        <div style="font-size:12.5px; font-weight:700; color:#334155; margin-bottom:8px;">Lampiran: Rincian Tarif &amp; Dasar Hukum (Cetak bersama SK)</div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <input id="tarif-r2-rp" type="number" value="2000" placeholder="R2 (Rp / token)">
+          <input id="tarif-r3-rp" type="number" value="4000" placeholder="R3 (Rp / token)">
+          <input id="tarif-r4-rp" type="number" value="6000" placeholder="R4 (Rp / token)">
+          <input id="tarif-denda" type="number" value="25000" placeholder="Denda Penyalahgunaan Token (Rp)">
+          <input id="tarif-sanksi" type="number" value="50000" placeholder="Sanksi Parkir Liar (Rp)">
+          <input id="tarif-sk-no" value="SK-DISHUB-2026/01" placeholder="No. SK / Keputusan Penerapan Tarif">
+        </div>
+        <p style="font-size:11.5px; color:#64748b;">Rincian ini dicetak pada SK Tarif bersama besaran token — lampirkan saat paparan ke DPRD / Bapenda.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="bank"></svg> Mitigasi DAK / DBH &amp; Rekapitulasi Risiko Kebijakan (Keterkaitan Perda)</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Ringkasan mitigasi risiko untuk paparan di DPRD: bila subsidi/DAK turun, berapa PAD yang perlu dioptimalkan dari parkir; diisi dan dicetak sebagai lampiran Perda/Perkada.</p>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <input id="mitpol-dak" type="number" min="0" value="25000000000" placeholder="DAK (Rp)">
+        <input id="mitpol-dbh" type="number" min="0" value="15000000000" placeholder="DBH (Rp)">
+        <input id="mitpol-gap" type="number" min="0" value="10000000000" placeholder="Estimasi Gap bila DAK Turun (Rp)">
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="l">Total Mitigasi DAK+DBH</div><div class="v" id="mitpol-total" style="color:#059669;">Rp 0</div></div>
+        <div class="kpi"><div class="l">Target Offset PAD Parkir</div><div class="v" id="mitpol-pct" style="color:#0f4c81;">0%</div></div>
+      </div>
+      <button class="btn btn-amber" style="margin-top:10px;" onclick="window.print()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak Lampiran Mitigasi Perda (A4)</button>
     </div>
   </section>
 
@@ -393,6 +585,66 @@
       </table>
     </div>
   </section>
+  <!-- 6C. AKUNTANSI RKUD & RETRIBUSI PARKIR (PERMENDAGRI) -->
+  <section id="pane-akuntansi" class="tab-pane">
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="building"></svg> Bagan Akun (Chart of Accounts) — Retribusi Parkir &amp; RKUD</h2>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Standar perkiraan ala Permendagri: 1-xxx Aset · 2-xxx Kewajiban · 3-xxx Ekuitas · 4-xxx Pendapatan · 5-xxx Belanja. Saldo akun dihitung otomatis dari Jurnal Umum.</p>
+      <table>
+        <thead><tr><th>Kode</th><th>Nama Akun</th><th>Tipe</th><th>Mutasi D</th><th>Mutasi K</th></tr></thead>
+        <tbody id="sa-coa"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="doc"></svg> Jurnal Umum (Double Entry — Debit = Kredit)</h2>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <input id="j-date" type="date">
+        <input id="j-desc" placeholder="Uraian transaksi (mis. Setoran retribusi parkir Zona A — 1–7 Des 2026)">
+      </div>
+      <div id="j-lines"></div>
+      <button class="btn btn-outline" style="margin-bottom:10px;" onclick="addJournalLine()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="plus"></svg> Tambah Baris Akun</button>
+      <div style="display:flex; gap:16px; font-size:13px; margin-bottom:10px; flex-wrap:wrap;">
+        <span>Total Debit: <strong id="j-tdeb">Rp 0</strong></span>
+        <span>Total Kredit: <strong id="j-tcred">Rp 0</strong></span>
+        <span>Selisih: <strong id="j-diff" style="color:#dc2626;">Rp 0</strong></span>
+      </div>
+      <button class="btn btn-green" onclick="saveJournal()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="save"></svg> Posting ke Buku Besar (Seimbang)</button>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="chart"></svg> Jurnal Terposting (20 Terbaru)</h2>
+      <table>
+        <thead><tr><th>No. Jurnal</th><th>Tanggal</th><th>Uraian</th><th>Aksi</th></tr></thead>
+        <tbody id="sa-journal"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="folder"></svg> Buku Besar per Akun</h2>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <select id="gl-acct" onchange="renderGl()"></select>
+      </div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>No. Jurnal</th><th>Uraian</th><th>Debit</th><th>Kredit</th></tr></thead>
+        <tbody id="gl-list"></tbody>
+        <tfoot><tr><td colspan="3"><strong>Saldo Akun</strong></td><td id="gl-deb"><strong>0</strong></td><td id="gl-cred"><strong>0</strong></td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Laporan Keuangan RKUD (Cetak A4)</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-green" onclick="showNeracaSaldo()">Neraca Saldo</button>
+        <button class="btn btn-green" onclick="showLabaRugi()">Laporan Operasional (L/R)</button>
+        <button class="btn btn-outline" onclick="exportJournalCSV()">Export CSV Jurnal</button>
+        <button class="btn btn-amber" onclick="printReport()"><svg class="ic3d" width="22" height="22" viewBox="0 0 64 64" data-ic="print"></svg> Cetak A4</button>
+      </div>
+      <div id="rkud-report" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; font-size:13px; color:#1e293b; min-height:80px;">Klik tombol laporan di atas untuk menampilkan.</div>
+    </div>
+  </section>
+
+  <!-- 7. AUDIT
 
   <!-- 7. AUDIT & API HUB -->
   <section id="pane-audit" class="tab-pane">
@@ -421,9 +673,11 @@
 <div id="toast"></div>
 
 <script src="../icons-3d.js"></script>
+<script src="../qrcode-generator.js"></script>
 
 <script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('svg.ic3d[data-ic]').forEach(function(el){el.outerHTML=window.IC3D.ic(el.getAttribute('data-ic'),22)})});</script>
 <script src="../supabase-client.js"></script>
+<script>SIPARKIR_DB.requireAuth({ appName: 'Dashboard Super Admin · Dishub & Bapenda', roles: ['superadmin'] });</script>
 <script>
 let cache = { sessions: [], assets: [], payroll: [], watchlist: [], logs: [], integrations: [] };
 
@@ -442,7 +696,7 @@ function openTab(tab) {
 
 async function syncData() {
   try {
-    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms, users, reports, mediaHub, attendance] = await Promise.all([
+    const [sessions, assets, payroll, watchlist, logs, integrations, tariffs, news, circular, zones, posTx, locs, leaves, cms, users, reports, mediaHub, attendance, staffRows, baznasRows, treasuryLogRows, researchRows, coaRows, journalRows, journalLinesRows, zoneCapacityRows] = await Promise.all([
       SIPARKIR_DB.select("siparkir_sessions", "select=*"),
       SIPARKIR_DB.select("siparkir_assets", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_payroll", "order=created_at.desc"),
@@ -460,9 +714,18 @@ async function syncData() {
       SIPARKIR_DB.select("siparkir_users", "order=id.asc"),
       SIPARKIR_DB.select("siparkir_reports", "order=created_at.desc&limit=20"),
       SIPARKIR_DB.select("siparkir_media_hub", "order=created_at.desc&limit=20"),
-      SIPARKIR_DB.select("siparkir_attendance", "order=work_date.desc,created_at.desc&limit=30")
+      SIPARKIR_DB.select("siparkir_attendance", "order=work_date.desc,created_at.desc&limit=30"),
+      SIPARKIR_DB.select("siparkir_staff", "order=employee_id.asc"),
+      SIPARKIR_DB.select("siparkir_baznas_disbursements", "order=created_at.desc&limit=15"),
+      SIPARKIR_DB.select("siparkir_treasury_log", "order=created_at.desc&limit=20"),
+      SIPARKIR_DB.select("siparkir_research", "order=created_at.desc&limit=25"),
+      SIPARKIR_DB.select("siparkir_coa", "order=sort_order.asc"),
+      SIPARKIR_DB.select("siparkir_journal", "order=created_at.desc&limit=30"),
+      SIPARKIR_DB.select("siparkir_journal_lines", "order=line_no.asc&limit=500"),
+      SIPARKIR_DB.select("siparkir_zone_capacity", "order=zone_name.asc")
     ]);
     cache = { sessions, assets, payroll, watchlist, logs, integrations };
+    cacheV2 = { staff: staffRows, baznas: baznasRows, treasuryLog: treasuryLogRows, research: researchRows, coa: coaRows, journal: journalRows, journalLines: journalLinesRows, zoneCapacity: zoneCapacityRows, news };
 
     if (!window._tl) {
       tariffs.forEach(t => { const el = document.getElementById(t.vehicle_type.toLowerCase()); if (el) el.value = t.token_cost; });
@@ -478,7 +741,7 @@ async function syncData() {
     document.getElementById("w-body").innerHTML = watchlist.map(w=>`<tr><td><strong style="color:#dc2626;">${w.plate_number}</strong></td><td>${w.reason}</td><td>${w.reported_by}</td><td><span class="pill p-red">${w.status}</span></td></tr>`).join("");
     document.getElementById("api-body").innerHTML = integrations.map(i=>`<tr><td><strong>${i.name}</strong></td><td>${i.category}</td><td style="font-family:monospace; font-size:11px;">${i.endpoint_url}</td><td><span class="pill ${i.is_enabled?'p-green':'p-red'}">${i.is_enabled?'Aktif':'Nonaktif'}</span></td><td><button class="btn btn-outline" onclick="toggleAPI('${i.id}',${i.is_enabled})">${i.is_enabled?'Matikan':'Aktifkan'}</button></td></tr>`).join("");
     document.getElementById("audit-list").innerHTML = logs.map(l=>`<div style="padding:5px 0; border-bottom:1px solid #f1f5f9;">[${SIPARKIR_DB.formatTime(l.created_at)}] <strong>${l.action_type}</strong>: ${l.message} #${l.tx_hash}</div>`).join("");
-    document.getElementById("sa-news").innerHTML = news.map(n=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td><button class="btn" onclick="runAiEditorial('${n.title.replace(/'/g,'')}','${n.category}',${n.ai_ethics_score})">🤖 Analisis AI</button> ${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">• Terbitkan</button>`:''}</td></tr>`).join("");
+    document.getElementById("sa-news").innerHTML = news.map((n,ni)=>`<tr><td><strong>${n.title}</strong><br><small style="color:#64748b;">${n.category}</small></td><td>${n.author_name}</td><td><span class="pill p-green">🤖 ${n.ai_ethics_score}/100</span></td><td><span class="pill ${n.editor_status==='TERBIT'?'p-green':'p-blue'}">${n.editor_status}</span></td><td><button class="btn btn-outline" onclick="fillNewsForm(${ni})">Detil</button> <button class="btn" onclick="runAiEditorial('${n.title.replace(/'/g,'')}','${n.category}',${n.ai_ethics_score})">🤖 Analisis AI</button> ${n.editor_status==='MENUNGGU_EDITOR'?`<button class="btn btn-green" onclick="publishNews('${n.id}','${n.author_id}',${n.reward_tokens},'${n.title.replace(/'/g,'')}')">• Terbitkan</button>`:''}</td></tr>`).join("");
     document.getElementById("crm-users").innerHTML = users.map(u=>`<tr><td><strong>${u.id}</strong></td><td>${u.full_name}</td><td>${u.plate_number}</td><td><strong>${u.token_balance} Tkn</strong></td><td>${u.poin_kota||0}</td><td>${u.gps_tracker_imei||'—'}</td></tr>`).join("");
     document.getElementById("crm-reports").innerHTML = reports.map(r=>`<tr><td>${SIPARKIR_DB.formatTime(r.created_at)}</td><td>${r.reporter_name}</td><td>${r.description}</td><td><span class="pill ${r.status==='SELESAI'?'p-green':'p-red'}">${r.status}</span></td><td>${r.status!=='SELESAI'?`<button class="btn btn-green" onclick="resolveTicket('${r.id}')">• Selesaikan</button>`:'—'}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Tidak ada tiket pengaduan aktif.</td></tr>`;
     document.getElementById("sa-media").innerHTML = mediaHub.map(m=>`<tr><td><span class="pill ${m.media_type==='LIVE_EMERGENCY'?'p-red':'p-blue'}">${m.media_type}</span></td><td><strong>${m.title}</strong><br><small style="color:#64748b;">${m.category}</small></td><td>${m.reporter_name}<br><small>${m.gps_coords||''}</small></td><td><span class="pill ${m.status==='LIVE_112'?'p-red':'p-green'}">${m.status}</span></td><td>${m.status==='LIVE_112'?`<button class="btn btn-green" onclick="dispatch112('${m.id}')">🚒 Konfirmasi 112</button>`:m.status==='SIAP_MEDSOS'?`<button class="btn btn-amber" onclick="restreamMedsos('${m.id}')">📲 Restream Medsos</button>`:'—'}</td></tr>`).join("");
@@ -498,6 +761,7 @@ async function syncData() {
     const absenToday = (attendance || []).filter(a => a.work_date === todayId);
     document.getElementById("sa-absen").innerHTML = (absenToday.length ? absenToday.map(a=>`<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;"><strong>${a.attendant_name || a.attendant_id}</strong> · Masuk ${a.check_in || '-'} · Pulang ${a.check_out || '-'} · <span class="pill ${a.status==='HADIR'?'p-green':'p-amber'}">${a.status}</span> <span style="font-size:10.5px;color:#64748b;">${a.note || ''}</span></div>`).join("") : "") + (absenLogs.length ? '<div style="font-size:10.5px;color:#64748b;margin-top:6px;">Log audit absensi:</div>' + absenLogs.slice(0,5).map(a=>`<div style="padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:11.5px;">[${SIPARKIR_DB.formatTime(a.created_at)}] <strong>${a.action_type}</strong> — ${a.message}</div>`).join("") : (absenToday.length ? "" : "Belum ada absensi jukir hari ini."));
     document.getElementById("sa-cms").innerHTML = cms.map(c=>`<tr><td><span class="pill p-blue">${c.target_app}</span></td><td><strong>${c.section_key}</strong></td><td><strong>${c.title}</strong><br><small style="color:#64748b;">${c.content}</small></td><td><span class="pill ${c.is_active?'p-green':'p-red'}">${c.is_active?'AKTIF':'NONAKTIF'}</span></td><td><button class="btn" onclick="toggleCms('${c.id}',${!c.is_active})">${c.is_active?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join("");
+    renderV2();
     runSim();
   } catch (e) { console.error(e); }
 }
@@ -640,7 +904,7 @@ async function publishEditorialNews() {
   const category = document.getElementById("ed-cat").value;
   const body = document.getElementById("ed-body").value.trim() || "Informasi resmi dari Pemerintah Daerah.";
   if (!title) return toast("Isi judul berita resmi!");
-  await SIPARKIR_DB.insert("siparkir_news", { author_id: "PEMDA", author_name: "Redaksi Pemda", title, category, body, ai_ethics_score: 100, editor_status: "TERBIT", reward_tokens: 0 });
+  await SIPARKIR_DB.insert("siparkir_news", { author_id: "PEMDA", author_name: "Redaksi Pemda", title, category, content: body, ai_ethics_score: 100, editor_status: "TERBIT", reward_tokens: 0 });
   toast("📢 Berita resmi Pemda langsung tayang di Aplikasi User!");
   syncData();
 }
@@ -729,6 +993,474 @@ function exportAuditCSV() {
   a.download = "audit_bpk_siparkir_pemda.csv";
   a.click();
 }
+
+
+// ============ SIPARKIR ENTERPRISE FORMS V2 (HRD / Payroll / Treasury / Akuntansi / Riset) ============
+let cacheV2 = { staff: [], baznas: [], treasuryLog: [], research: [], coa: [], journal: [], journalLines: [], zoneCapacity: [], news: [] };
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmtDate = iso => { if (!iso) return "-"; return new Date(iso).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }); };
+
+function renderV2() {
+  // --- Staff / SDM ---
+  const staffRows = (cacheV2.staff || []).map((s, i) => `<tr><td><strong>${esc(s.employee_id)}</strong></td><td>${esc(s.full_name)}</td><td>${esc(s.position)}</td><td>${esc(s.golongan || "-")}</td><td>${esc(s.zone_name || "-")}</td><td style="font-family:monospace;font-size:11px;">${esc(s.bpjs_tk || "-")}</td><td><span class="pill ${s.status === "AKTIF" ? "p-green" : "p-amber"}">${esc(s.status)}</span></td><td><button class="btn btn-outline" onclick="fillStaffForm(${i})">Edit</button> <button class="btn btn-amber" onclick="printIdCardFor('${esc(s.employee_id)}')">Kartu</button></td></tr>`).join("");
+  document.getElementById("sa-staff").innerHTML = staffRows || `<tr><td colspan="8" style="color:#64748b;">Belum ada data pekerja terdaftar. Gunakan form di atas.</td></tr>`;
+  // --- BAZNAS ---
+  document.getElementById("sa-baznas").innerHTML = (cacheV2.baznas || []).map(b => `<tr><td>${fmtDate(b.created_at)}</td><td><span class="pill p-blue">${esc(b.program)}</span></td><td>${esc(b.recipient_name)}</td><td>${SIPARKIR_DB.formatRp(b.amount_rp || 0)}</td><td style="font-family:monospace;font-size:11px;">${esc(b.doc_no || "-")}</td><td><span class="pill p-green">${esc(b.status)}</span></td></tr>`).join("") || `<tr><td colspan="6" style="color:#64748b;">Belum ada penyaluran terverifikasi.</td></tr>`;
+  // --- Treasury log ---
+  document.getElementById("sa-treasury-log").innerHTML = (cacheV2.treasuryLog || []).map(t => `<tr><td>${fmtDate(t.created_at)}</td><td><span class="pill ${t.op === "MINT" ? "p-green" : t.op === "BURN" || t.op === "TARIK" ? "p-red" : "p-blue"}">${esc(t.op)}</span></td><td>${esc(t.zone_name || "TREASURY")}</td><td><strong>${t.amount} Tkn</strong></td><td style="font-family:monospace;font-size:11px;">${esc(t.reason || "-")}${t.doc_no ? " · " + esc(t.doc_no) : ""}</td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada operasi treasury tercatat.</td></tr>`;
+  // --- Research ---
+  document.getElementById("sa-research").innerHTML = (cacheV2.research || []).map((r, i) => `<tr><td>${esc(r.year || "-")}</td><td><strong>${esc(r.title)}</strong><br><small style="color:#64748b;">${esc(r.finding ? String(r.finding).slice(0, 80) : "")}${r.finding && String(r.finding).length > 80 ? "…" : ""}</small></td><td>${esc(r.respondents || "-")}</td><td>${esc(r.location || "-")}</td><td><button class="btn btn-red" onclick="deleteResearch('${esc(r.id)}')">Hapus</button></td></tr>`).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada riset tersimpan.</td></tr>`;
+  renderCoa();
+  renderJournalList();
+  populatePeopleSelects();
+  populateCoaSelects();
+}
+
+// ---- SQL-like upsert helper (PostgREST: PATCH by PK, fallback POST) ----
+async function upsertByPk(table, pkCol, pkVal, payload) {
+  const [existing] = await SIPARKIR_DB.select(table, `${pkCol}=eq.${encodeURIComponent(pkVal)}`);
+  if (existing) { await SIPARKIR_DB.update(table, `${pkCol}=eq.${encodeURIComponent(pkVal)}`, payload); return "updated"; }
+  await SIPARKIR_DB.insert(table, { [pkCol]: pkVal, ...payload });
+  return "inserted";
+}
+
+// ---- HRD / SDM ----
+function fillStaffForm(i) {
+  const s = cacheV2.staff[i]; if (!s) return;
+  document.getElementById("stf-id").value = s.employee_id || "";
+  document.getElementById("stf-nik").value = s.nik || "";
+  document.getElementById("stf-name").value = s.full_name || "";
+  document.getElementById("stf-pos").value = s.position || "JUKIR";
+  document.getElementById("stf-gol").value = s.golongan || "";
+  document.getElementById("stf-zone").value = s.zone_name || "";
+  document.getElementById("stf-bank").value = s.bank_account || "";
+  document.getElementById("stf-bpjs").value = s.bpjs_tk || "";
+  document.getElementById("stf-phone").value = s.phone || "";
+  document.getElementById("stf-addr").value = s.address || "";
+  document.getElementById("stf-tmt").value = s.tmt || "";
+  document.getElementById("stf-status").value = s.status || "AKTIF";
+  toast("Data " + s.full_name + " dimuat ke form detil.");
+}
+function clearStaffForm() {
+  ["stf-id","stf-nik","stf-name","stf-gol","stf-zone","stf-bank","stf-bpjs","stf-phone","stf-addr","stf-tmt"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("stf-pos").value = "JUKIR";
+  document.getElementById("stf-status").value = "AKTIF";
+}
+async function saveStaff() {
+  const id = document.getElementById("stf-id").value.trim().toUpperCase();
+  const full_name = document.getElementById("stf-name").value.trim();
+  if (!id || !full_name) return toast("ID Pegawai dan Nama wajib diisi!");
+  const payload = {
+    nik: document.getElementById("stf-nik").value.trim() || null,
+    full_name,
+    position: document.getElementById("stf-pos").value,
+    golongan: document.getElementById("stf-gol").value.trim() || null,
+    zone_name: document.getElementById("stf-zone").value.trim() || null,
+    bank_account: document.getElementById("stf-bank").value.trim() || null,
+    bpjs_tk: document.getElementById("stf-bpjs").value.trim() || null,
+    phone: document.getElementById("stf-phone").value.trim() || null,
+    address: document.getElementById("stf-addr").value.trim() || null,
+    tmt: document.getElementById("stf-tmt").value || null,
+    status: document.getElementById("stf-status").value
+  };
+  const action = await upsertByPk("siparkir_staff", "employee_id", id, payload);
+  await SIPARKIR_DB.addAudit("HRD_STAFF_" + (action === "inserted" ? "INSERT" : "UPDATE"), `Data pekerja ${full_name} (${id}) ${action === "inserted" ? "ditambahkan" : "diperbarui"} oleh Super Admin`);
+  toast(`Data pekerja ${full_name} (${id}) tersimpan!`);
+  syncData();
+}
+
+// ---- Code 39 Barcode + Kartu ID ----
+const CODE39 = {"0":"NNNWWNWNN","1":"WNNWNNNNW","2":"NNWWNNNNW","3":"WNWWNNNNN","4":"NNNWWNNNW","5":"WNNWWNNNN","6":"NNWWWNNNN","7":"NNNWNNWNW","8":"WNNWNNWNN","9":"NNWWNNWNN","A":"WNNNNWNNW","B":"NNWNNWNNW","C":"WNWNNWNNN","D":"NNNNWWNNW","E":"WNNNWWNNN","F":"NNWNWWNNN","G":"NNNNNWWNW","H":"WNNNNWWNN","I":"NNWNNWWNN","J":"NNNNWWWNN","K":"WNNNNNNWW","L":"NNWNNNNWW","M":"WNWNNNNWN","N":"NNNNWNNWW","O":"WNNNWNNWN","P":"NNWNWNNWN","Q":"NNNNNNWWW","R":"WNNNNNWWN","S":"NNWNNNWWN","T":"NNNNWNWWN","U":"WWNNNNNNW","V":"NWWNNNNNW","W":"WWWNNNNNN","X":"NWNNWNNNW","Y":"WWNNWNNNN","Z":"NWWNWNNNN","-":"NWNNNNWNW",".":"WWNNNNWNN"," ":"NWWNNNWNN","$":"NWNWNWNNN","/":"NWNWNNNWN","+":"NWNNNWNWN","%":"NNNWNWNWN","*":"NWNNWNWNN"};
+function qrSvgTag(text, cellSize) {
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(String(text));
+    qr.make();
+    return qr.createSvgTag({ cellSize: cellSize || 3, margin: 0, scalable: false });
+  } catch (e) { console.warn('QR gagal dibuat', e); return ''; }
+}
+function code39SVG(text) {
+  const clean = "*" + String(text || "").toUpperCase().replace(/[^0-9A-Z\-. $\/+%]/g, "") + "*";
+  const NARROW = 2, WIDE = 6, GAP = 2, H = 56, QUIET = 12;
+  let x = QUIET; const rects = [];
+  for (const ch of clean) {
+    const pat = CODE39[ch]; if (!pat) continue;
+    let bar = true;
+    for (const el of pat) {
+      const w = el === "W" ? WIDE : NARROW;
+      if (bar) rects.push(`<rect x="${x}" y="0" width="${w}" height="${H}" fill="#0B2530"/>`);
+      x += w; bar = !bar;
+    }
+    x += GAP;
+  }
+  const W = x + QUIET;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}" role="img" aria-label="Barcode ${esc(clean)}">${rects.join("")}</svg>`;
+}
+function staffById(id) { return (cacheV2.staff || []).find(s => s.employee_id === id) || null; }
+function populatePeopleSelects() {
+  const opts = (cacheV2.staff || []).map(s => `<option value="${esc(s.employee_id)}">${esc(s.employee_id)} — ${esc(s.full_name)} (${esc(s.position)})</option>`).join("");
+  ["barcode-who", "pr-staff"].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    const cur = el.value; el.innerHTML = opts || `<option value="">— Belum ada pegawai —</option>`; if (cur) el.value = cur;
+  });
+}
+function renderBarcode() {
+  const sel = document.getElementById("barcode-who");
+  const id = sel.value; if (!id) return toast("Pilih pegawai terlebih dahulu!");
+  const s = staffById(id);
+  const out = document.getElementById("barcode-out");
+  out.style.display = "block";
+  out.innerHTML = `<div style="font-family:monospace;font-weight:800;letter-spacing:2px;font-size:15px;color:#0B2530;">${esc(id)}</div>${code39SVG(id)}<div style="font-size:11px;color:#0B2530;">${esc(s ? s.full_name + " — " + s.position : "")}</div>`;
+  toast("Barcode Code 39 untuk " + id + " dibuat.");
+}
+function printIdCardFor(id) {
+  const s = staffById(id);
+  const sel = document.getElementById("barcode-who");
+  if (s && sel) sel.value = id;
+  printIdCard();
+}
+function printIdCard() {
+  const id = document.getElementById("barcode-who").value;
+  if (!id) return toast("Pilih pegawai terlebih dahulu!");
+  const s = staffById(id) || { employee_id: id, full_name: "-", position: "-", zone_name: "-", bpjs_tk: "", bank_account: "" };
+  const w = window.open("", "_blank", "width=520,height=760");
+  if (!w) return toast("Popup diblokir — izinkan pop-up untuk mencetak kartu.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>KARTU ID — ${esc(id)}</title><style>@page{size:A6 landscape;margin:8mm}body{font-family:Georgia,serif;margin:0;padding:14px;color:#0B2530}.card{border:3px double #0B2530;border-radius:14px;padding:16px 18px;max-width:480px}.kop{text-align:center;border-bottom:2.5px solid #0B2530;padding-bottom:8px;margin-bottom:10px}.kop b{font-size:15px}.kop div{font-size:10px;letter-spacing:.5px}.row{display:flex;gap:16px;align-items:center}.photo{width:86px;height:108px;background:linear-gradient(#cbd5e1,#94a3b8);border:2px solid #0B2530;display:flex;align-items:center;justify-content:center;font-size:11px;color:#0B2530;border-radius:8px}.info{font-size:12px;line-height:1.55}.info td{padding:1px 4px}.barcode{margin-top:10px;text-align:center;border-top:1.5px dashed #0B2530;padding-top:8px}.foot{font-size:9.5px;margin-top:10px;display:flex;justify-content:space-between}</style></head><body><div class="card"><div class="kop"><b>PEMERINTAH DAERAH TINGKAT II</b><div>DINAS PERHUBUNGAN — BAPENDA / UPTD PARKIR</div><div>KARTU TANDA ANGGOTA RESMI &nbsp;·&nbsp; SI-PARKIR DATI II</div></div><div class="row"><div class="photo">FOTO 3×4</div><table class="info"><tr><td>ID</td><td><strong>${esc(s.employee_id)}</strong></td></tr><tr><td>Nama</td><td><strong>${esc(s.full_name)}</strong></td></tr><tr><td>Jabatan</td><td>${esc(s.position)}</td></tr><tr><td>Golongan</td><td>${esc(s.golongan || "-")}</td></tr><tr><td>Penempatan</td><td>${esc(s.zone_name || "-")}</td></tr><tr><td>BPJS TK</td><td>${esc(s.bpjs_tk || "-")}</td></tr></table></div><div class="barcode"><table style="margin:0 auto;border-collapse:collapse;"><tr><td style="padding:0 10px;">${code39SVG(s.employee_id)}<div style="font-family:monospace;letter-spacing:3px;font-weight:700;text-align:center;">${esc(s.employee_id)}</div></td><td style="padding:0 10px;text-align:center;">${qrSvgTag(s.employee_id, 3)}<div style="font-size:8px;color:#334155;margin-top:2px;">QR ID Pegawai</div></td></tr></table></div><div class="foot"><span>Berlaku s.d.: 31 Des 2026</span><span>Plt. KEPALA DINAS PERHUBUNGAN</span></div></div><scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+  w.document.close();
+}
+
+// ---- Payroll ----
+function computePayroll() {
+  const g = id => parseFloat(document.getElementById(id).value) || 0;
+  const basic = g("pr-basic"), allow = g("pr-allow"), comm = g("pr-comm"), bpjs = g("pr-bpjs"), pph = g("pr-pph"), other = g("pr-other");
+  const earn = basic + allow + comm, ded = bpjs + pph + other, net = earn - ded;
+  document.getElementById("pr-preview").innerHTML = `Penerimaan: <strong>${SIPARKIR_DB.formatRp(earn)}</strong> &nbsp;−&nbsp; Potongan: <strong>${SIPARKIR_DB.formatRp(ded)}</strong> &nbsp;=&nbsp; Netto: <strong style="color:${net >= 0 ? "#059669" : "#dc2626"}">${SIPARKIR_DB.formatRp(net)}</strong>`;
+  return { basic, allow, comm, bpjs, pph, other, earn, ded, net };
+}
+async function savePayrollDetail() {
+  const sel = document.getElementById("pr-staff");
+  const id = sel.value; if (!id) return toast("Pilih pegawai!");
+  const s = staffById(id) || { full_name: id };
+  const c = computePayroll();
+  const period = document.getElementById("pr-period").value.trim() || "Desember 2026";
+  await SIPARKIR_DB.insert("siparkir_payroll", { period, attendant_id: id, attendant_name: s.full_name, base_salary_rp: Math.round(c.basic + c.allow), commission_rp: Math.round(c.comm), bpjs_deduction_rp: Math.round(c.bpjs + c.pph + c.other), net_pay_rp: Math.round(c.net), status: "TERBIT" });
+  await SIPARKIR_DB.addAudit("PAYROLL_SLIP_ISSUED", `Slip gaji ${period} diterbitkan untuk ${s.full_name} (${id}) — Netto ${SIPARKIR_DB.formatRp(c.net)}`);
+  toast(`Slip gaji ${period} untuk ${s.full_name} tersimpan!`);
+  syncData();
+}
+function payrollRowsHtml() {
+  const c = computePayroll();
+  const li = (l, v) => `<tr><td style="padding:4px 6px;">${l}</td><td style="padding:4px 6px;text-align:right;">${SIPARKIR_DB.formatRp(v)}</td></tr>`;
+  return li("Gaji Pokok", c.basic) + li("Tunjangan Jabatan / Kinerja", c.allow) + li("Komisi / Insentif Variabel", c.comm) + `<tr><td style="padding:4px 6px;border-top:1px solid #0B2530;"><strong>Total Penerimaan</strong></td><td style="padding:4px 6px;border-top:1px solid #0B2530;text-align:right;"><strong>${SIPARKIR_DB.formatRp(c.earn)}</strong></td></tr>` + li("BPJS Ketenagakerjaan (4%)", c.bpjs) + li("PPh 21 (Ditanggung Karyawan)", c.pph) + li("Potongan Lain (Koperasi/Kasbon)", c.other) + `<tr><td style="padding:4px 6px;border-top:1px solid #0B2530;"><strong>Total Potongan</strong></td><td style="padding:4px 6px;border-top:1px solid #0B2530;text-align:right;"><strong>${SIPARKIR_DB.formatRp(c.ded)}</strong></td></tr>`;
+}
+function printSlipDraft() {
+  const sel = document.getElementById("pr-staff");
+  const id = sel.value; if (!id) return toast("Pilih pegawai!");
+  const s = staffById(id) || { full_name: id, position: "-", golongan: "-", zone_name: "-", bank_account: "-" };
+  const period = document.getElementById("pr-period").value.trim() || "Desember 2026";
+  const c = computePayroll();
+  const w = window.open("", "_blank", "width=560,height=760");
+  if (!w) return toast("Popup diblokir — izinkan pop-up untuk mencetak slip.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>SLIP GAJI — ${esc(id)}</title><style>@page{size:A5;margin:10mm}body{font-family:Georgia,serif;margin:0;color:#0B2530}.kop{text-align:center;border-bottom:2.5px solid #0B2530;padding-bottom:6px;margin-bottom:10px}.kop b{font-size:14px}.kop div{font-size:9px;letter-spacing:.5px}table{width:100%;border-collapse:collapse;font-size:12px}.netto{margin-top:10px;background:#0B2530;color:#F4C542;padding:10px 14px;border-radius:8px;font-size:15px;display:flex;justify-content:space-between}.foot{margin-top:18px;display:flex;justify-content:space-between;font-size:10px}</style></head><body><div class="kop"><b>PEMERINTAH DAERAH TINGKAT II</b><div>DINAS PERHUBUNGAN — BAPENDA / UPTD PARKIR</div><div><strong>SLIP GAJI ${esc(period.toUpperCase())}</strong></div></div><p style="font-size:11.5px;line-height:1.6;">Nama: <strong>${esc(s.full_name)}</strong><br>ID: ${esc(id)} &nbsp;·&nbsp; Jabatan: ${esc(s.position)} &nbsp;·&nbsp; Gol: ${esc(s.golongan || "-")} &nbsp;·&nbsp; Penempatan: ${esc(s.zone_name || "-")}<br>Rekening BPD: ${esc(s.bank_account || "-")}</p><table>${payrollRowsHtml()}</table><div class="netto"><span>NETTO DITERIMA</span><span>${SIPARKIR_DB.formatRp(c.net)}</span></div><div class="foot"><span>Dicetak: ${new Date().toLocaleDateString("id-ID")}<br>Bendahara Pengeluaran</span><span>Mengetahui,<br>Plt. Kepala Dishub</span></div><scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+  w.document.close();
+}
+
+// ---- Berita Warga (form detil + AI) ----
+function fillNewsForm(ni) {
+  const n = (cacheV2.news || [])[ni]; if (!n) return;
+  document.getElementById("det-id").value = n.id;
+  document.getElementById("det-title").value = n.title || "";
+  document.getElementById("det-cat").value = n.category || "Lalu Lintas & Parkir";
+  document.getElementById("det-author").value = n.author_name || "";
+  document.getElementById("det-score").value = n.ai_ethics_score || 0;
+  document.getElementById("det-reward").value = n.reward_tokens || 0;
+  document.getElementById("det-status").value = n.editor_status || "MENUNGGU_EDITOR";
+  document.getElementById("det-content").value = n.content || "";
+  toast("Berita dimuat ke Form Detil.");
+}
+function runAiEditorialForm() {
+  const title = document.getElementById("det-title").value.trim() || "(tanpa judul)";
+  const cat = document.getElementById("det-cat").value;
+  const score = parseInt(document.getElementById("det-score").value) || 0;
+  const verdict = score >= 85 ? "• LAYAK TERBIT (Rekomendasi AI)" : "⚠ PERLU REVISI BAHASA";
+  document.getElementById("ai-editorial-box").innerHTML = `<strong>🤖 Laporan Analisis AI Editorial Otonom (Form Detil):</strong><br>\n• <strong>Judul:</strong> ${esc(title)} (${esc(cat)})<br>\n• <strong>Saran Judul Pers/EYD:</strong> "[Info ${esc(cat)}] ${esc(title)} — Laporan Warga Terverifikasi"<br>\n• <strong>Audit Etika, Anti-SARA &amp; Anti-Hoax:</strong> Skor <strong>${score}/100</strong><br>\n• <strong>Rekomendasi Otonom AI:</strong> <strong style="color:${score >= 85 ? "#059669" : "#d97706"};">${verdict}</strong> — Menunggu keputusan akhir <strong>Editor Manusia</strong>.`;
+  toast("🤖 Analisis AI selesai.");
+}
+async function saveNewsDetail() {
+  const id = document.getElementById("det-id").value;
+  if (!id) return toast("Muat berita dulu lewat tombol Detil pada antrean moderasi!");
+  const title = document.getElementById("det-title").value.trim();
+  if (!title) return toast("Judul tidak boleh kosong!");
+  await SIPARKIR_DB.update("siparkir_news", `id=eq.${id}`, {
+    title,
+    category: document.getElementById("det-cat").value,
+    author_name: document.getElementById("det-author").value.trim(),
+    content: document.getElementById("det-content").value,
+    ai_ethics_score: parseInt(document.getElementById("det-score").value) || 0,
+    reward_tokens: parseInt(document.getElementById("det-reward").value) || 0,
+    editor_status: document.getElementById("det-status").value
+  });
+  await SIPARKIR_DB.addAudit("NEWS_EDITOR_DECISION", `Editor memutuskan berita "${title}" → ${document.getElementById("det-status").value}`);
+  toast("Putusan editor tersimpan!");
+  syncData();
+}
+
+
+// ---- Ekonomi Sirkular & BAZNAS ----
+async function saveBaznas() {
+  const program = document.getElementById("bz-program").value;
+  const recipient_name = document.getElementById("bz-name").value.trim();
+  const nik = document.getElementById("bz-nik").value.trim();
+  const amount_rp = parseInt(document.getElementById("bz-amt").value) || 0;
+  const token_delta = parseInt(document.getElementById("bz-token").value) || 0;
+  const doc_no = document.getElementById("bz-doc").value.trim();
+  if (!recipient_name) return toast("Nama penerima manfaat wajib diisi!");
+  if (amount_rp <= 0) return toast("Nominal harus lebih dari Rp 0!");
+  if (!doc_no) return toast("No. Berita Acara / SK BAZNAS wajib untuk penyaluran terverifikasi!");
+  await SIPARKIR_DB.insert("siparkir_baznas_disbursements", { program, recipient_name, nik: nik || null, amount_rp, token_delta, doc_no, status: "TERSALUR" });
+  await SIPARKIR_DB.insert("siparkir_circular_logs", { user_id: "PEMDA", feature_type: "BAZNAS_DIST", description: `Penyaluran ${program} → ${recipient_name} (${SIPARKIR_DB.formatRp(amount_rp)}, ${doc_no})`, token_delta, poin_delta: 0 });
+  await SIPARKIR_DB.addAudit("BAZNAS_DISBURSEMENT", `BAZNAS menyalurkan ${SIPARKIR_DB.formatRp(amount_rp)} ke ${recipient_name} [${doc_no}]`);
+  document.getElementById("bz-name").value = ""; document.getElementById("bz-nik").value = ""; document.getElementById("bz-amt").value = ""; document.getElementById("bz-token").value = "0"; document.getElementById("bz-doc").value = "";
+  toast("Penyaluran terverifikasi tercatat ke Buku Sirkular!");
+  syncData();
+}
+function printBaznasReceipt() {
+  const program = document.getElementById("bz-program").value;
+  const name = document.getElementById("bz-name").value.trim() || "(isi nama penerima)";
+  const nik = document.getElementById("bz-nik").value.trim() || "-";
+  const amt = parseInt(document.getElementById("bz-amt").value) || 0;
+  const doc = document.getElementById("bz-doc").value.trim() || "-";
+  const w = window.open("", "_blank", "width=560,height=720");
+  if (!w) return toast("Popup diblokir — izinkan pop-up untuk mencetak BA.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>BA PENYALURAN — ${esc(doc)}</title><style>@page{size:A5;margin:12mm}body{font-family:Georgia,serif;color:#0B2530}.kop{text-align:center;border-bottom:2.5px solid #0B2530;padding-bottom:6px;margin-bottom:12px}.kop b{font-size:13px}.kop div{font-size:9px;letter-spacing:.5px}table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}td{padding:5px 4px;border-bottom:1px solid #e2e8f0}.foot{margin-top:26px;display:flex;justify-content:space-between;font-size:10px;text-align:center}</style></head><body><div class="kop"><b>PEMERINTAH DAERAH TINGKAT II</b><div>DINAS SOSIAL — KERJA SAMA BAZNAS KABUPATEN/KOTA</div><div><strong>BERITA ACARA PENYALURAN BANTUAN</strong></div></div><p style="font-size:12px;">Pada hari ini, berdasarkan ${esc(doc)}, telah disalurkan bantuan dalam program <strong>${esc(program)}</strong> kepada:</p><table><tr><td>Nama Penerima</td><td><strong>${esc(name)}</strong></td></tr><tr><td>NIK</td><td>${esc(nik)}</td></tr><tr><td>Nominal</td><td><strong>${SIPARKIR_DB.formatRp(amt)}</strong></td></tr><tr><td>Dasar Hukum</td><td>${esc(doc)}</td></tr><tr><td>Sumber Dana</td><td>ZIS / APBD / CSR (sesuai program)</td></tr></table><p style="font-size:11px;">Penerima menyatakan menerima bantuan dengan sebenar-benarnya. Berita Acara ini untuk digunakan sebagaimana mestinya.</p><div class="foot"><span>Penerima Manfaat<br><br><br>( ${esc(name)} )</span><span>Mengetahui,<br>Ketua BAZNAS / Kepala Dinas Sosial<br><br><br>( .............................. )</span></div><scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+  w.document.close();
+}
+
+// ---- Token Treasury & Kuota Lahan ----
+async function saveTreasuryOp() {
+  const op = document.getElementById("tr2-op").value;
+  const zone = document.getElementById("tr2-zone").value;
+  const amount = parseInt(document.getElementById("tr2-amt").value) || 0;
+  const reason = document.getElementById("tr2-reason").value.trim();
+  const doc_no = document.getElementById("tr2-doc").value.trim();
+  if (amount <= 0) return toast("Jumlah token harus > 0!");
+  if (!reason) return toast("Alasan / dasar hukum wajib diisi!");
+  if (!doc_no) return toast("No. Berita Acara Treasury wajib diisi!");
+  const who = (SIPARKIR_DB.user && SIPARKIR_DB.user() ? (SIPARKIR_DB.user().email || "superadmin") : "superadmin");
+  await SIPARKIR_DB.insert("siparkir_treasury_log", { op, zone_name: zone === "TREASURY" ? "TREASURY" : zone, amount, reason, doc_no, created_by: who });
+  if (op === "ALOKASI" && zone !== "TREASURY") {
+    const [z] = await SIPARKIR_DB.select("siparkir_zones", `id=eq.${zone}`);
+    if (z) await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zone}`, { token_quota: (z.token_quota || 500) + amount });
+  }
+  if (op === "BURN" && zone !== "TREASURY") {
+    const [z] = await SIPARKIR_DB.select("siparkir_zones", `id=eq.${zone}`);
+    if (z) await SIPARKIR_DB.update("siparkir_zones", `id=eq.${zone}`, { token_quota: Math.max(0, (z.token_quota || 500) - amount) });
+  }
+  await SIPARKIR_DB.addAudit("TREASURY_" + op, `${op} ${amount} Token (${zone}) — ${reason} [${doc_no}] oleh ${who}`);
+  document.getElementById("tr2-reason").value = ""; document.getElementById("tr2-doc").value = "";
+  toast(`Operasi Treasury ${op} ${amount} Token tercatat!`);
+  syncData();
+}
+async function saveZoneCapacity() {
+  const zone_name = document.getElementById("zc-zone").value.trim();
+  const capacity = parseInt(document.getElementById("zc-cap").value) || 0;
+  if (!zone_name) return toast("Nama zona wajib diisi!");
+  if (capacity <= 0) return toast("Kapasitas harus > 0!");
+  const action = await upsertByPk("siparkir_zone_capacity", "zone_name", zone_name, { capacity });
+  await SIPARKIR_DB.addAudit("ZONE_CAPACITY_" + (action === "inserted" ? "INSERT" : "UPDATE"), `Kapasitas lahan "${zone_name}" diset ${capacity} slot (dipakai modul reservasi warga)`);
+  document.getElementById("zc-zone").value = ""; document.getElementById("zc-cap").value = "";
+  toast("Kapasitas lahan tersimpan & sinkron ke reservasi!");
+  syncData();
+}
+
+// ---- Riset Pemda (Bappeda) ----
+async function saveResearch() {
+  const title = document.getElementById("rs-title").value.trim();
+  if (!title) return toast("Judul riset wajib diisi!");
+  const year = parseInt(document.getElementById("rs-year").value) || new Date().getFullYear();
+  const respondents = parseInt(document.getElementById("rs-resp").value) || null;
+  const location = document.getElementById("rs-loc").value.trim() || null;
+  const finding = document.getElementById("rs-finding").value.trim() || null;
+  const recommendation = document.getElementById("rs-rec").value.trim() || null;
+  await SIPARKIR_DB.insert("siparkir_research", { title, year, respondents, location, finding, recommendation });
+  await SIPARKIR_DB.addAudit("RESEARCH_SAVED", `Riset Bappeda "${title}" (${year}) disimpan${respondents ? " — " + respondents + " responden" : ""}`);
+  document.getElementById("rs-title").value = ""; document.getElementById("rs-loc").value = ""; document.getElementById("rs-finding").value = ""; document.getElementById("rs-rec").value = "";
+  toast("Hasil riset tersimpan ke basis data Pemda!");
+  syncData();
+}
+async function deleteResearch(id) {
+  await SIPARKIR_DB.del("siparkir_research", `id=eq.${id}`);
+  await SIPARKIR_DB.addAudit("RESEARCH_DELETED", `Riset #${id} dihapus`);
+  toast("Riset dihapus.");
+  syncData();
+}
+function exportResearchCSV() {
+  const rows = [["Tahun","Judul","Responden","Lokasi","Temuan","Rekomendasi"]];
+  (cacheV2.research || []).forEach(r => rows.push([r.year || "", `"${String(r.title || "").replace(/"/g, "'")}"`, r.respondents || "", `"${String(r.location || "").replace(/"/g, "'")}"`, `"${String(r.finding || "").replace(/"/g, "'").replace(/\n/g, " ")}"`, `"${String(r.recommendation || "").replace(/"/g, "'").replace(/\n/g, " ")}"`]));
+  downloadCsv("riset_pemda.csv", rows);
+}
+
+// ---- Akuntansi RKUD & Retribusi Parkir ----
+function coaOptionHtml() { return (cacheV2.coa || []).map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join(""); }
+function populateCoaSelects() {
+  const gl = document.getElementById("gl-acct");
+  if (gl) { const cur = gl.value; gl.innerHTML = coaOptionHtml() || '<option value="">— Bagan akun kosong —</option>'; if (cur) gl.value = cur; }
+}
+function addJournalLine() {
+  const wrap = document.getElementById("j-lines"); if (!wrap) return;
+  const line = document.createElement("div");
+  line.className = "j-line";
+  line.style.cssText = "display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:6px; margin-bottom:6px; align-items:center;";
+  line.innerHTML = `<select class="j-acct">${coaOptionHtml()}</select><input inputmode="numeric" type="number" min="0" class="j-deb" placeholder="Debit (Rp)"><input inputmode="numeric" type="number" min="0" class="j-cred" placeholder="Kredit (Rp)"><button class="btn btn-red" type="button" title="Hapus baris">×</button>`;
+  line.querySelectorAll("input").forEach(i => i.addEventListener("input", updateJournalTotals));
+  line.querySelector(".j-cred").addEventListener("input", updateJournalTotals);
+  line.querySelector("button").addEventListener("click", () => { line.remove(); updateJournalTotals(); });
+  wrap.appendChild(line);
+}
+function updateJournalTotals() {
+  let d = 0, c = 0;
+  document.querySelectorAll("#j-lines .j-line").forEach(l => { d += parseFloat(l.querySelector(".j-deb").value) || 0; c += parseFloat(l.querySelector(".j-cred").value) || 0; });
+  document.getElementById("j-tdeb").textContent = SIPARKIR_DB.formatRp(d);
+  document.getElementById("j-tcred").textContent = SIPARKIR_DB.formatRp(c);
+  const diff = d - c;
+  const el = document.getElementById("j-diff");
+  el.textContent = SIPARKIR_DB.formatRp(Math.abs(diff));
+  el.style.color = diff === 0 ? "#059669" : "#dc2626";
+}
+async function saveJournal() {
+  const journal_date = document.getElementById("j-date").value || new Date().toISOString().slice(0, 10);
+  const description = document.getElementById("j-desc").value.trim();
+  if (!description) return toast("Uraian transaksi wajib diisi!");
+  const lines = [...document.querySelectorAll("#j-lines .j-line")].map((l, i) => ({ line_no: i + 1, account_code: l.querySelector(".j-acct").value, debit: Math.round(parseFloat(l.querySelector(".j-deb").value) || 0), credit: Math.round(parseFloat(l.querySelector(".j-cred").value) || 0) })).filter(l => l.account_code && (l.debit > 0 || l.credit > 0));
+  if (lines.length < 2) return toast("Minimal 2 baris akun (debit & kredit)!");
+  const deb = lines.reduce((a, b) => a + b.debit, 0), cred = lines.reduce((a, b) => a + b.credit, 0);
+  if (deb !== cred) return toast(`Tidak seimbang! Selisih ${SIPARKIR_DB.formatRp(Math.abs(deb - cred))}. Jurnal harus seimbang.`);
+  if (deb === 0) return toast("Total jurnal tidak boleh 0!");
+  const who = (SIPARKIR_DB.user && SIPARKIR_DB.user() ? (SIPARKIR_DB.user().email || "superadmin") : "superadmin");
+  const journal_no = "JU-" + journal_date.replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const [j] = await SIPARKIR_DB.insert("siparkir_journal", { journal_no, journal_date, description, source: "MANUAL", created_by: who });
+  if (!j || !j.id) throw new Error("Gagal menyimpan jurnal (respons kosong).");
+  await SIPARKIR_DB.insert("siparkir_journal_lines", lines.map(l => ({ journal_id: j.id, ...l })));
+  await SIPARKIR_DB.addAudit("JOURNAL_POSTED", `Jurnal ${journal_no} diposting: ${description} — ${SIPARKIR_DB.formatRp(deb)}`);
+  document.getElementById("j-desc").value = ""; document.getElementById("j-lines").innerHTML = ""; updateJournalTotals(); addJournalLine(); addJournalLine();
+  toast(`Jurnal ${journal_no} terposting ke Buku Besar!`);
+  syncData();
+}
+function glCompute() {
+  const lines = cacheV2.journalLines || [], journals = cacheV2.journal || [];
+  const jmap = {}; journals.forEach(j => jmap[j.id] = j);
+  const sums = {}; lines.forEach(l => { const s = sums[l.account_code] = sums[l.account_code] || { d: 0, c: 0, lines: [] }; s.d += Number(l.debit) || 0; s.c += Number(l.credit) || 0; s.lines.push(l); });
+  return { lines, jmap, sums };
+}
+function renderCoa() {
+  const { sums } = glCompute();
+  document.getElementById("sa-coa").innerHTML = (cacheV2.coa || []).map(c => {
+    const s = sums[c.code] || { d: 0, c: 0 };
+    return `<tr><td><strong>${esc(c.code)}</strong></td><td>${esc(c.name)}</td><td><span class="pill p-blue">${esc(c.type)}</span></td><td>${SIPARKIR_DB.formatRp(s.d)}</td><td>${SIPARKIR_DB.formatRp(s.c)}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:#64748b;">Bagan akun kosong.</td></tr>`;
+}
+function renderJournalList() {
+  const lines = cacheV2.journalLines || [];
+  document.getElementById("sa-journal").innerHTML = (cacheV2.journal || []).map(j => {
+    const n = lines.filter(l => l.journal_id === j.id).length;
+    return `<tr><td><strong>${esc(j.journal_no)}</strong></td><td>${fmtDate(j.journal_date)}</td><td>${esc(j.description)} <small style="color:#64748b;">(${n} baris)</small></td><td><button class="btn btn-outline" onclick="printJournal('${j.id}')">Cetak</button></td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:#64748b;">Belum ada jurnal terposting.</td></tr>`;
+}
+function renderGl() {
+  const code = document.getElementById("gl-acct").value;
+  const { lines, jmap } = glCompute();
+  const mine = lines.filter(l => l.account_code === code);
+  let d = 0, c = 0;
+  document.getElementById("gl-list").innerHTML = mine.map(l => {
+    d += Number(l.debit) || 0; c += Number(l.credit) || 0;
+    const j = jmap[l.journal_id] || {};
+    return `<tr><td>${fmtDate(j.journal_date)}</td><td>${esc(j.journal_no || "-")}</td><td>${esc(j.description || "-")}</td><td>${l.debit > 0 ? SIPARKIR_DB.formatRp(l.debit) : "-"}</td><td>${l.credit > 0 ? SIPARKIR_DB.formatRp(l.credit) : "-"}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:#64748b;">Belum ada mutasi pada akun ini.</td></tr>`;
+  document.getElementById("gl-deb").innerHTML = `<strong>${SIPARKIR_DB.formatRp(d)}</strong>`;
+  document.getElementById("gl-cred").innerHTML = `<strong>${SIPARKIR_DB.formatRp(c)}</strong>`;
+}
+function showNeracaSaldo() {
+  const { sums } = glCompute();
+  let rows = "", td = 0, tc = 0, sd = 0, sc = 0;
+  (cacheV2.coa || []).forEach(c => {
+    const s = sums[c.code] || { d: 0, c: 0 }; td += s.d; tc += s.c;
+    const net = s.d - s.c;
+    const sdAcc = Math.max(0, net), scAcc = Math.max(0, -net);
+    sd += sdAcc; sc += scAcc;
+    if (s.d || s.c) rows += `<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${SIPARKIR_DB.formatRp(s.d)}</td><td>${SIPARKIR_DB.formatRp(s.c)}</td><td>${sdAcc ? SIPARKIR_DB.formatRp(sdAcc) : "-"}</td><td>${scAcc ? SIPARKIR_DB.formatRp(scAcc) : "-"}</td></tr>`;
+  });
+  const bal = sd === sc;
+  document.getElementById("rkud-report").innerHTML = `<h3 style="margin:0 0 8px 0;">NERACA SALDO — per ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</h3><table style="width:100%;font-size:12px;"><thead><tr><th>Kode</th><th>Akun</th><th>Mutasi D</th><th>Mutasi K</th><th>Saldo D</th><th>Saldo K</th></tr></thead><tbody>${rows || '<tr><td colspan="6" style="color:#64748b;">Belum ada jurnal terposting — Neraca Saldo kosong.</td></tr>'}</tbody><tfoot><tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>${SIPARKIR_DB.formatRp(td)}</strong></td><td><strong>${SIPARKIR_DB.formatRp(tc)}</strong></td><td><strong>${SIPARKIR_DB.formatRp(sd)}</strong></td><td><strong>${SIPARKIR_DB.formatRp(sc)}</strong></td></tr></tfoot></table><p style="margin-top:8px;font-size:11px;color:${bal ? "#059669" : "#dc2626"};"><strong>${bal ? "✓ Neraca Saldo SEIMBANG (total Saldo Debit = total Saldo Kredit)." : "⚠ Neraca Saldo TIDAK seimbang — periksa jurnal yang belum seimbang!"}</strong></p>`;
+}
+function showLabaRugi() {
+  const { sums } = glCompute();
+  let rev = 0, exp = 0; const revRows = [], expRows = [];
+  (cacheV2.coa || []).forEach(c => {
+    const s = sums[c.code] || { d: 0, c: 0 }; const net = s.c - s.d;
+    if (c.type === "PENDAPATAN" && net !== 0) { rev += net; revRows.push(`<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td style="text-align:right;">${SIPARKIR_DB.formatRp(net)}</td></tr>`); }
+    if (c.type === "BELANJA" && -net !== 0) { exp += -net; expRows.push(`<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td style="text-align:right;">${SIPARKIR_DB.formatRp(-net)}</td></tr>`); }
+  });
+  const surplus = rev - exp;
+  document.getElementById("rkud-report").innerHTML = `<h3 style="margin:0 0 8px 0;">LAPORAN OPERASIONAL (Laba/Rugi) — Tahun Anggaran ${new Date().getFullYear()}</h3><table style="width:100%;font-size:12px;"><thead><tr><th>Kode</th><th>Pendapatan</th><th style="text-align:right;">Rp</th></tr></thead><tbody>${revRows.join("") || '<tr><td colspan="3" style="color:#64748b;">Belum ada pendapatan terposting.</td></tr>'}<tr><td colspan="2"><strong>TOTAL PENDAPATAN</strong></td><td style="text-align:right;"><strong>${SIPARKIR_DB.formatRp(rev)}</strong></td></tr></tbody><thead><tr><th>Kode</th><th>Belanja</th><th style="text-align:right;">Rp</th></tr></thead><tbody>${expRows.join("") || '<tr><td colspan="3" style="color:#64748b;">Belum ada belanja terposting.</td></tr>'}<tr><td colspan="2"><strong>TOTAL BELANJA</strong></td><td style="text-align:right;"><strong>${SIPARKIR_DB.formatRp(exp)}</strong></td></tr></tbody></table><div style="margin-top:10px;background:#0B2530;color:#F4C542;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;font-size:14px;"><span><strong>${surplus >= 0 ? "SURPLUS OPERASIONAL" : "DEFISIT OPERASIONAL"}</strong></span><span><strong>${SIPARKIR_DB.formatRp(Math.abs(surplus))}</strong></span></div>`;
+}
+function printReport() {
+  const html = document.getElementById("rkud-report").innerHTML;
+  const w = window.open("", "_blank", "width=860,height=720");
+  if (!w) return toast("Popup diblokir — izinkan pop-up untuk mencetak.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>LAPORAN RKUD — RETRIBUSI PARKIR</title><style>@page{size:A4;margin:14mm}body{font-family:Georgia,serif;color:#0B2530}table{width:100%;border-collapse:collapse}th,td{padding:4px 6px;border-bottom:1px solid #e2e8f0;text-align:left}h3{margin:0 0 8px 0}</style></head><body><div style="text-align:center;border-bottom:2.5px solid #0B2530;padding-bottom:6px;margin-bottom:12px;"><b>PEMERINTAH DAERAH TINGKAT II</b><br><span style="font-size:11px;">DINAS PERHUBUNGAN — BAPENDA / UPTD PARKIR</span><br><span style="font-size:10px;">Laporan Keuangan Retribusi Parkir — RKUD</span></div>${html}<scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+  w.document.close();
+}
+function printJournal(id) {
+  const j = (cacheV2.journal || []).find(x => x.id === id); if (!j) return;
+  const lines = (cacheV2.journalLines || []).filter(l => l.journal_id === id);
+  const coaName = code => { const c = (cacheV2.coa || []).find(x => x.code === code); return c ? `${c.code} — ${c.name}` : code; };
+  const rows = lines.map(l => `<tr><td>${esc(coaName(l.account_code))}</td><td style="text-align:right;">${l.debit > 0 ? SIPARKIR_DB.formatRp(l.debit) : ""}</td><td style="text-align:right;">${l.credit > 0 ? SIPARKIR_DB.formatRp(l.credit) : ""}</td></tr>`).join("");
+  const deb = lines.reduce((a, b) => a + Number(b.debit || 0), 0);
+  const w = window.open("", "_blank", "width=640,height=640");
+  if (!w) return toast("Popup diblokir — izinkan pop-up untuk mencetak jurnal.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>VOUCHER JURNAL — ${esc(j.journal_no)}</title><style>@page{size:A5;margin:10mm}body{font-family:Georgia,serif;color:#0B2530}.kop{text-align:center;border-bottom:2.5px solid #0B2530;padding-bottom:6px;margin-bottom:10px}.kop b{font-size:13px}.kop div{font-size:9px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}.tot td{border-top:2px solid #0B2530;font-weight:700}</style></head><body><div class="kop"><b>PEMERINTAH DAERAH TINGKAT II</b><div>DINAS PERHUBUNGAN — BAPENDA / UPTD PARKIR</div><div><strong>VOUCHER JURNAL UMUM</strong></div></div><p style="font-size:12px;">No. Jurnal: <strong>${esc(j.journal_no)}</strong><br>Tanggal: ${fmtDate(j.journal_date)}<br>Uraian: ${esc(j.description)}</p><table><thead><tr><th>Akun</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Kredit</th></tr></thead><tbody>${rows}<tr class="tot"><td>TOTAL</td><td style="text-align:right;">${SIPARKIR_DB.formatRp(deb)}</td><td style="text-align:right;">${SIPARKIR_DB.formatRp(deb)}</td></tr></tbody></table><div style="display:flex;justify-content:space-between;margin-top:22px;font-size:10px;text-align:center;"><span>Dibuat oleh,<br><br><br>( ${esc(j.created_by || "Super Admin")} )</span><span>Diperiksa oleh,<br><br><br>( Bendahara / KPA )</span></div><scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+  w.document.close();
+}
+function downloadCsv(filename, rows) {
+  const a = document.createElement("a");
+  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(rows.map(r => r.join(",")).join("\n"));
+  a.download = filename; a.click();
+}
+function exportJournalCSV() {
+  const jmap = {}; (cacheV2.journal || []).forEach(j => jmap[j.id] = j);
+  const rows = [["No Jurnal","Tanggal","Uraian","Kode Akun","Debit","Kredit"]];
+  (cacheV2.journalLines || []).forEach(l => { const j = jmap[l.journal_id] || {}; rows.push([j.journal_no || "", j.journal_date || "", `"${String(j.description || "").replace(/"/g, "'")}"`, l.account_code, l.debit, l.credit]); });
+  downloadCsv("jurnal_umum_rkud.csv", rows);
+}
+
+
+// ---- Mitigasi DAK (forecast & policy) ----
+function updateMitigation() {
+  const g = id => parseFloat((document.getElementById(id) || {}).value) || 0;
+  const dak = g("mit-dak"), dbh = g("mit-dbh"), kpbu = g("mit-kpbu"), csr = g("mit-csr");
+  const tot = dak + dbh + kpbu + csr;
+  const mitTotal = document.getElementById("mit-total"); if (mitTotal) mitTotal.textContent = SIPARKIR_DB.formatRp(tot);
+  const z = parseFloat((document.getElementById("sim-zones") || {}).value) || 50;
+  const v = parseFloat((document.getElementById("sim-veh") || {}).value) || 120;
+  const pad = z * v * 2500 * 365 * 0.6;
+  const mitPct = document.getElementById("mit-pct"); if (mitPct) mitPct.textContent = (pad > 0 ? Math.min(100, tot / pad * 100) : 0).toFixed(1) + "%";
+  const tot2 = g("mitpol-dak") + g("mitpol-dbh");
+  const mitpolTotal = document.getElementById("mitpol-total"); if (mitpolTotal) mitpolTotal.textContent = SIPARKIR_DB.formatRp(tot2);
+  const gap = g("mitpol-gap");
+  const mitpolPct = document.getElementById("mitpol-pct"); if (mitpolPct) mitpolPct.textContent = (gap > 0 ? Math.min(100, tot2 / gap * 100) : 100).toFixed(1) + "%";
+}
+
+// ---- Init ----
+(function initEnterpriseForms() {
+  const jd = document.getElementById("j-date"); if (jd) jd.value = new Date().toISOString().slice(0, 10);
+  const jl = document.getElementById("j-lines");
+  if (jl && !jl.children.length) { addJournalLine(); addJournalLine(); }
+  ["pr-basic","pr-allow","pr-comm","pr-bpjs","pr-pph","pr-other"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", computePayroll); });
+  if (document.getElementById("pr-preview")) computePayroll();
+  ["mit-dak","mit-dbh","mit-kpbu","mit-csr","mitpol-dak","mitpol-dbh","mitpol-gap"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", updateMitigation); });
+  ["sim-zones","sim-veh"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", updateMitigation); });
+  updateMitigation();
+})();
 
 syncData();
 setInterval(syncData, 4000);

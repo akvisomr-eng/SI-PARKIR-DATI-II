@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SI-PARKIR User — Calm Civic UI (Meditation App Style)</title>
 <link rel="manifest" href="manifest.json">
-<script src="../trial-guard.js"></script>
 <script src="../icons-3d.js"></script>
+<script src="../qrcode-generator.js"></script>
+<script src="../qr-dynamic.js"></script>
 <script>window.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-ic]').forEach(function(el){var n=el.getAttribute('data-ic');var sz=(el.classList.contains('ec-ico')?44:el.classList.contains('hc-icon')?30:(parseInt(el.getAttribute('width'))||22));if(el.tagName.toLowerCase()==='svg'){el.outerHTML=window.IC3D.ic(n,sz);}else{el.innerHTML=window.IC3D.ic(n,sz);}})});</script>
 <style>
   :root {
@@ -380,7 +381,7 @@
             <div class="hc-sub" id="u-rp">Rp 24.000 · DAK</div>
           </div>
           <div class="hc-foot">
-            <span style="font-size:10px;">QRIS / BPD</span>
+            <span style="font-size:10px;">Simulasi · resmi via POS</span>
             <button class="pill-btn pill-white" onclick="topUp(5)">+5 TKN</button>
           </div>
         </div>
@@ -475,11 +476,10 @@
         <button class="veh-pill" id="v-R4" onclick="setVeh('R4')"><svg class="ic3d" width="36" height="36" viewBox="0 0 64 64" data-ic="car"></svg><br>Roda 4<br><small id="t-R4">3 Tkn</small></button>
       </div>
       <div class="qr-card">
-        <div id="qr-svg"></div>
-        <div style="font-family:monospace; font-weight:800; font-size:14px; color:var(--indigo); margin-top:6px;" id="qr-code">TKN-USR001</div>
-        <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">QR otomatis berganti dalam <strong id="qr-cd">30</strong> detik</div>
+        <div id="qr-svg" role="button" tabindex="0" title="Ketuk untuk memperbesar" onclick="openQrFullscreen()" onkeydown="if(event.key==='Enter')openQrFullscreen()" style="cursor:zoom-in;display:flex;justify-content:center;align-items:center;min-height:150px;"></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">QR dinamis terverifikasi · berganti dalam <strong id="qr-cd">30</strong> detik · ketuk untuk memperbesar</div>
       </div>
-      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="topUp(10)">+ Top-Up 10 Token via QRIS / BPD</button>
+      <button class="pill-btn pill-indigo" style="width:100%; padding:13px;" onclick="topUp(10)">+ Top-Up 10 Token (Simulasi — bayar resmi di POS)</button>
     </div>
 
     <!-- TAB 3: PETA & LOKASI KENDARAAN -->
@@ -759,12 +759,17 @@
   <div style="color:#cbd5e1; font-size:12px; margin-top:12px;">Ketuk di mana saja untuk menutup (Zoom Out)</div>
 </div>
 <div id="user-slip"></div>
+<div id="qr-fs" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(4,24,32,.94); align-items:center; justify-content:center; flex-direction:column; gap:16px;" onclick="closeQrFullscreen()">
+  <div id="qr-fs-box" style="background:#fff; padding:20px; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.5);"></div>
+  <div style="color:#bfe3ff; font-size:12px;">QR dinamis — berlaku ±45 detik · bagikan langsung ke Jukir · ketuk di mana saja untuk menutup</div>
+</div>
 <div id="toast"></div>
 
 <script src="../supabase-client.js"></script>
+<script>SIPARKIR_DB.requireAuth({ appName: 'Aplikasi Warga · Portal Resmi', roles: null });</script>
 <script>
 const USER_ID = "USR-001";
-let userData = null, tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 }, qrSeed = 11, cd = 30;
+let userData = null, tariffs = { SP: 0, R2: 1, R3: 2, R4: 3 }, cd = 30;
 
 function toast(m) {
   const el = document.getElementById("toast");
@@ -780,15 +785,29 @@ function switchNav(tab) {
   if (navBtn) navBtn.classList.add("active");
 }
 
-function drawQR(seed) {
-  let r = "";
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const c = (x < 3 && y < 3) || (x > 4 && y < 3) || (x < 3 && y > 4);
-    if (c || ((x * 11 + y * 19 + seed * 7) % 5) < 2)
-      r += `<rect x="${x*15+5}" y="${y*15+5}" width="13" height="13" rx="3" fill="#3f414e"/>`;
-  }
-  return `<svg viewBox="0 0 130 130" width="130" height="130">${r}</svg>`;
+/* ===== QR DINAMIS ASLI (ISO/IEC 18004) — payload v1 =====
+   Isi: {"v":1,"app":"siparkir","uid":USER_ID,"veh":vehicle_type,"exp":<unix-detik>}
+   QR digenerate lokal (qrcode-generator, MIT) — tanpa server & tanpa internet. */
+function buildQrPayload() {
+  const vt = userData ? userData.vehicle_type : 'R2';
+  return window.SIPARKIR_QR.buildUserPayload(USER_ID, vt, 45);
 }
+function drawQR(cellSize, margin) {
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(buildQrPayload());
+    qr.make();
+    return qr.createSvgTag({ cellSize: cellSize || 5, margin: margin == null ? 2 : margin, scalable: true });
+  } catch (e) {
+    console.warn('QR gagal dibuat:', e);
+    return '<div style="padding:20px;color:#b91c1c;font-size:12px;">QR gagal dibuat — muat ulang halaman.</div>';
+  }
+}
+function openQrFullscreen() {
+  document.getElementById('qr-fs-box').innerHTML = drawQR(11, 3);
+  document.getElementById('qr-fs').style.display = 'flex';
+}
+function closeQrFullscreen() { document.getElementById('qr-fs').style.display = 'none'; }
 
 
 /* ===== Zona catalog & Booking Flow ===== */
@@ -1059,8 +1078,8 @@ async function setVeh(v) {
 async function topUp(n) {
   if (!userData) return;
   await SIPARKIR_DB.update("siparkir_users", `id=eq.${USER_ID}`, { token_balance: userData.token_balance + n });
-  await SIPARKIR_DB.addAudit("TOP_UP", `User ${userData.full_name} Top-Up +${n} Token`);
-  toast(`✅ Top-Up +${n} Token tersimpan di Supabase!`);
+  await SIPARKIR_DB.addAudit("TOP_UP_SIMULASI", `SIMULASI: User ${userData.full_name} +${n} Token tanpa pembayaran — pengisian resmi hanya via POS kasir lahan`);
+  toast(`✅ (Simulasi) +${n} Token tercatat. Pengisian resmi: POS kasir lahan.`);
   syncData();
 }
 
@@ -1623,12 +1642,11 @@ async function submitPungliForm() {
 
 async function sendReport() { openProfMenu("report_pungli"); }
 
-document.getElementById("qr-svg").innerHTML = drawQR(qrSeed);
+document.getElementById("qr-svg").innerHTML = drawQR(5, 2);
 setInterval(() => {
   cd--;
-  if (cd <= 0) { cd = 30; qrSeed++; document.getElementById("qr-svg").innerHTML = drawQR(qrSeed); }
+  if (cd <= 0) { cd = 30; document.getElementById("qr-svg").innerHTML = drawQR(5, 2); }
   document.getElementById("qr-cd").textContent = cd;
-  document.getElementById("qr-code").textContent = `TKN-${qrSeed*97}-${userData ? userData.vehicle_type : 'R2'}`;
 }, 1000);
 
 syncData();

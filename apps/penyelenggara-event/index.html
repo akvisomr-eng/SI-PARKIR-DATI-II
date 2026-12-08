@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SI PARKIR EVENT — Portal Penyelenggara (Bazar · Konser · Pasar Rakyat)</title>
+<link rel="icon" href="../assets/logo-3d.png">
+<script src="../qrcode-generator.js"></script>
+<script src="../jsqr.js"></script>
+<style>
+:root { --navy:#0b2545; --navy2:#123a63; --gold:#d4a017; --gold2:#ffd66e; --bg:#eef2f7; --card:#ffffff; --line:#dbe3ee; --ok:#0f7b57; --warn:#b45309; --err:#b91c1c; --muted:#64748b; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:#0f172a; }
+.app { display:flex; min-height:100vh; }
+.side { width:250px; background:linear-gradient(180deg,var(--navy) 0%,#081c33 100%); color:#dbe7f5; padding:18px 14px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; overflow:auto; }
+.brand { display:flex; gap:10px; align-items:center; padding:4px 6px 14px; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:6px; }
+.brand img { width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid rgba(255,214,110,.6); }
+.brand h1 { font-size:17px; margin:0; letter-spacing:.5px; color:#fff; }
+.brand h1 b { color:var(--gold2); }
+.brand small { display:block; font-size:9.5px; color:#8fb1d6; font-weight:600; letter-spacing:.4px; margin-top:2px; }
+.nav-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; color:#c4d6ea; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; }
+.nav-btn:hover { background:rgba(255,255,255,.08); }
+.nav-btn.active { background:#fff; color:var(--navy); box-shadow:0 6px 16px rgba(0,0,0,.3); }
+.side-foot { margin-top:auto; border-top:1px solid rgba(255,255,255,.12); padding-top:10px; font-size:11px; color:#8fb1d6; }
+.side-foot b { color:#fff; }
+.logout { margin-top:8px; width:100%; background:#b45309; color:#fff; border:0; border-radius:10px; padding:9px; font-weight:700; cursor:pointer; }
+.content { flex:1; padding:18px 22px 60px; max-width:1100px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+.topbar h2 { margin:0; font-size:19px; color:var(--navy); }
+.pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:11px; font-weight:800; }
+.pill.draft { background:#e2e8f0; color:#475569; } .pill.aktif { background:#d1fae5; color:#065f46; } .pill.selesai { background:#fef3c7; color:#92400e; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
+.card h3 { margin:0 0 10px; font-size:14px; color:var(--navy); letter-spacing:.02em; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+.kpi { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px; }
+.kpi div { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.kpi b { font-size:21px; color:var(--navy); display:block; margin-top:2px; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+input, select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; font-family:inherit; background:#fff; }
+label.small { font-size:10.5px; color:var(--muted); display:block; margin-bottom:3px; font-weight:700; }
+.btn { border:0; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:800; cursor:pointer; background:#e2e8f0; color:#0f172a; }
+.btn:hover { filter:brightness(.96); }
+.btn-gold { background:linear-gradient(135deg,#f5d76e,#d4a017); color:#3a2604; }
+.btn-navy { background:var(--navy2); color:#fff; }
+.btn-green { background:#0f7b57; color:#fff; }
+.btn-red { background:#b91c1c; color:#fff; }
+.btn-outline { background:#fff; border:1px solid var(--navy); color:var(--navy); }
+.pane { display:none; } .pane.active { display:block; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; }
+th { background:#f1f5f9; color:#334155; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+td .btn { padding:5px 9px; font-size:11px; }
+.capbar { background:#e2e8f0; border-radius:99px; height:14px; overflow:hidden; }
+.capfill { background:linear-gradient(90deg,#10b981,#0f7b57); height:100%; border-radius:99px; transition:width .4s; }
+.capfill.full { background:linear-gradient(90deg,#f87171,#b91c1c); }
+.banner { display:none; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; border-radius:12px; padding:12px 14px; font-size:12px; line-height:1.6; margin-bottom:12px; }
+.banner code { background:#fde68a; border-radius:4px; padding:0 4px; }
+.result { border-radius:12px; padding:14px; font-size:13px; line-height:1.55; display:none; margin-top:10px; }
+.result.ok { background:#d1fae5; border:1px solid #10b981; color:#065f46; }
+.result.err { background:#fee2e2; border:1px solid #ef4444; color:#991b1b; }
+.result.warn { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; }
+.gate-input { font-size:22px !important; padding:14px !important; letter-spacing:.08em; font-weight:800; text-align:center; }
+#toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; font-size:13px; padding:10px 18px; border-radius:12px; display:none; z-index:9999; max-width:90vw; }
+.right { text-align:right; } .muted { color:var(--muted); font-size:11.5px; }
+@media (max-width:900px) {
+  .app { flex-direction:column; }
+  .side { width:100%; height:auto; position:static; flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px; padding:10px; }
+  .brand { border:0; padding:0 6px 0 0; } .brand small { display:none; } .brand h1 { font-size:15px; }
+  .nav-btn { width:auto; padding:8px 10px; font-size:12px; }
+  .side-foot { display:none; } .content { padding:12px; }
+}
+@media print { body * { visibility:hidden !important; } #print-area, #print-area * { visibility:visible !important; } #print-area { position:absolute; left:0; top:0; width:100%; display:block !important; } #toast, .side, .topbar, .no-print { display:none !important; } }
+#print-area { display:none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="side">
+    <div class="brand">
+      <img src="../assets/logo-3d.png" alt="SI PARKIR" onerror="this.style.display='none'">
+      <div>
+        <h1>SI PARKIR <b>EVENT</b></h1>
+        <small>PORTAL PENYELENGGARA · NON-PEMDA</small>
+      </div>
+    </div>
+    <button class="nav-btn active" id="nav-home" onclick="switchPane('home')">🏠 Beranda Event</button>
+    <button class="nav-btn" id="nav-kelola" onclick="switchPane('kelola')">📋 Kelola Event</button>
+    <button class="nav-btn" id="nav-pos" onclick="switchPane('pos')">🎟️ POS Gerbang (Jual Karcis)</button>
+    <button class="nav-btn" id="nav-gate" onclick="switchPane('gate')">🚧 Gerbang Masuk / Keluar</button>
+    <button class="nav-btn" id="nav-laporan" onclick="switchPane('laporan')">🧾 Laporan &amp; Settlement</button>
+    <div class="side-foot">
+      <div>Penyelenggara:<br><b id="foot-org">—</b></div>
+      <div id="foot-role" class="muted">—</div>
+      <button class="logout" onclick="SIPARKIR_DB.signOut().then(()=>location.reload())">Keluar</button>
+    </div>
+  </aside>
+
+  <!-- ═══════════ KONTEN ═══════════ -->
+  <main class="content">
+    <div class="topbar">
+      <h2>SI PARKIR EVENT <span class="muted">— Bazar · Konser · Pasar Rakyat · Olahraga · Event Swasta</span></h2>
+      <span class="pill aktif" id="top-role">…</span>
+    </div>
+
+    <div class="banner" id="setup-banner">⚠ <strong>Tabel Event belum tersedia.</strong> Jalankan <code>supabase/migrations/009_event_tenant.sql</code> di SQL Editor (file sudah tersedia di repo) — lalu muat ulang halaman. Detail aktivasi: <code>docs/ARSITEKTUR_MODE_EVENT.md</code>.</div>
+
+    <!-- ── PANE: BERANDA ─────────────────────────────── -->
+    <section class="pane active" id="pane-home">
+      <div class="card no-print">
+        <label class="small" for="home-event">Event yang dipantau</label>
+        <select id="home-event" onchange="renderHome()"><option value="">— Pilih event —</option></select>
+      </div>
+      <div class="card">
+        <h3 id="home-title">Ringkasan Event</h3>
+        <div class="kpis">
+          <div class="kpi"><div>Karcis Terjual</div><b id="k-sold">0</b></div>
+          <div class="kpi"><div>Omzet Kotor</div><b id="k-omzet">Rp 0</b></div>
+          <div class="kpi"><div>Kendaraan Masuk</div><b id="k-in">0</b></div>
+          <div class="kpi"><div>Masih di Dalam</div><b id="k-inside">0</b></div>
+        </div>
+        <div style="margin-top:12px;" id="home-caps"></div>
+      </div>
+      <div class="card">
+        <h3>Transaksi Terakhir</h3>
+        <table><thead><tr><th>No. Karcis</th><th>Event</th><th>Kendaraan</th><th>Plat</th><th>Harga</th><th>Status</th></tr></thead><tbody id="home-recent"><tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── PANE: KELOLA EVENT ────────────────────────── -->
+    <section class="pane" id="pane-kelola">
+      <div class="card no-print">
+        <h3>Form Event <span class="pill draft" id="ev-mode">MODE TAMBAH</span></h3>
+        <input type="hidden" id="ev-id">
+        <div class="form-grid">
+          <div><label class="small">Nama Penyelenggara *</label><input id="ev-org" placeholder="CV Surya Konser / Panitia Bazar…"></div>
+          <div><label class="small">Nama Event *</label><input id="ev-name" placeholder="Bazar UMKM Akbar 2026"></div>
+          <div><label class="small">Venue / Lokasi *</label><input id="ev-venue" placeholder="Gelanggang Olahraga / Halaman Mall…"></div>
+          <div><label class="small">Mulai</label><input id="ev-start" type="datetime-local"></div>
+          <div><label class="small">Selesai</label><input id="ev-end" type="datetime-local"></div>
+          <div><label class="small">Porsi Penyelenggara (%)</label><input id="ev-share" type="number" min="0" max="100" value="70"></div>
+          <div><label class="small">Kuota R2</label><input id="ev-cap-r2" type="number" min="0" value="50"></div>
+          <div><label class="small">Kuota R3</label><input id="ev-cap-r3" type="number" min="0" value="20"></div>
+          <div><label class="small">Kuota R4</label><input id="ev-cap-r4" type="number" min="0" value="20"></div>
+          <div><label class="small">Tarif R2 (Rp)</label><input id="ev-price-r2" type="number" min="0" value="2000"></div>
+          <div><label class="small">Tarif R3 (Rp)</label><input id="ev-price-r3" type="number" min="0" value="4000"></div>
+          <div><label class="small">Tarif R4 (Rp)</label><input id="ev-price-r4" type="number" min="0" value="6000"></div>
+          <div><label class="small">Tarif Sepeda (Rp)</label><input id="ev-price-sp" type="number" min="0" value="0"></div>
+          <div><label class="small">Status</label><select id="ev-status"><option>DRAFT</option><option selected>AKTIF</option><option>SELESAI</option></select></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="saveEvent()">💾 Simpan Event</button>
+          <button class="btn btn-outline" onclick="resetEventForm()">↺ Reset Form</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Daftar Event Saya</h3>
+        <table><thead><tr><th>Event</th><th>Venue</th><th>Jadwal</th><th>Kuota (R2/R3/R4)</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ev-list"><tr><td colspan="6" class="muted">Memuat…</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── PANE: POS GERBANG ──────────────────────────── -->
+    <section class="pane" id="pane-pos">
+      <div class="card no-print">
+        <h3>🎟️ Jual Karcis Event di Gerbang</h3>
+        <div class="form-grid">
+          <div><label class="small">Event (AKTIF) *</label><select id="pos-event" onchange="posPreview()"><option value="">— Pilih event —</option></select></div>
+          <div><label class="small">Jenis Kendaraan *</label><select id="pos-veh" onchange="posPreview()">
+            <option value="R2">🏍 Roda 2</option><option value="R3">🛺 Roda 3</option><option value="R4">🚗 Roda 4</option><option value="SP">🚲 Sepeda</option>
+          </select></div>
+          <div><label class="small">Plat Nomor (opsional)</label><input id="pos-plate" placeholder="B 1234 XYZ" autocomplete="off"></div>
+          <div><label class="small">Metode Bayar</label><select id="pos-pay"><option>TUNAI</option><option>QRIS</option><option>DEBIT BPD</option><option>TRANSFER BANK</option><option>E-WALLET</option></select></div>
+          <div><label class="small">Harga (otomatis)</label><input id="pos-price" readonly value="Rp 0" style="background:#f1f5f9;font-weight:800;"></div>
+          <div><label class="small">Sisa Kuota Jenis Ini</label><input id="pos-sisa" readonly value="-" style="background:#f1f5f9;"></div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:10px;" onclick="sellTicket()">⚡ Jual Karcis &amp; Cetak</button>
+      </div>
+      <div class="card" id="pos-receipt" style="display:none; border:2px dashed var(--gold);">
+        <h3>🧾 KARCIS EVENT</h3>
+        <div id="pos-receipt-body" style="font-size:13px; line-height:1.65;"></div>
+        <button class="btn btn-navy no-print" style="margin-top:8px;" onclick="printKarcis()">🖨️ Cetak Karcis</button>
+      </div>
+      <div class="card">
+        <h3>Penjualan Terakhir</h3>
+        <table><thead><tr><th>No. Karcis</th><th>Event</th><th>Kendaraan</th><th>Plat</th><th>Harga</th><th>Metode</th><th>Aksi</th></tr></thead><tbody id="pos-recent"><tr><td colspan="7" class="muted">Belum ada penjualan.</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── PANE: GERBANG ──────────────────────────────── -->
+    <section class="pane" id="pane-gate">
+      <div class="card no-print">
+        <h3>🚧 Gerbang Masuk / Keluar — Scan No. Karcis</h3>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+          <label class="small" style="margin:0;">Nama Gerbang</label>
+          <input id="gate-name" value="Gate-1" style="width:120px;">
+        </div>
+        <div id="gate-cam-wrap" style="display:none; margin-bottom:8px;">
+          <video id="gate-cam-video" autoplay playsinline muted style="width:100%; height:200px; object-fit:cover; border-radius:10px; background:#000; display:block;"></video>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Arahkan ke QR karcis — No. Karcis terisi otomatis, lalu pilih MASUK / KELUAR.</div>
+        </div>
+        <button class="btn btn-navy no-print" id="gate-cam-btn" style="margin-bottom:8px;" onclick="toggleGateCamera()">📷 Scan QR Karcis</button>
+        <input id="gate-no" class="gate-input" placeholder="Ketik / scan: EVT-…" autocomplete="off" onkeydown="if(event.key==='Enter')gateCheck('IN')">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <button class="btn btn-green" style="padding:14px; font-size:15px;" onclick="gateCheck('IN')">⬇️ Kendaraan MASUK</button>
+          <button class="btn btn-navy" style="padding:14px; font-size:15px;" onclick="gateCheck('OUT')">⬆️ Kendaraan KELUAR</button>
+        </div>
+        <div class="result" id="gate-result"></div>
+      </div>
+      <div class="card">
+        <h3>Kendaraan Masih di Dalam</h3>
+        <table><thead><tr><th>No. Karcis</th><th>Plat</th><th>Kendaraan</th><th>Masuk</th></tr></thead><tbody id="gate-inside"><tr><td colspan="4" class="muted">Tidak ada kendaraan di dalam.</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ── PANE: LAPORAN ──────────────────────────────── -->
+    <section class="pane" id="pane-laporan">
+      <div class="card no-print">
+        <h3>🧾 Rekonsiliasi &amp; Settlement Event</h3>
+        <div class="form-grid">
+          <div><label class="small">Event</label><select id="lap-event" onchange="renderLaporan()"><option value="">— Semua Event —</option></select></div>
+          <div><label class="small">Dari Tanggal</label><input id="lap-from" type="date" onchange="renderLaporan()"></div>
+          <div><label class="small">Sampai Tanggal</label><input id="lap-to" type="date" onchange="renderLaporan()"></div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="exportCsv()">⬇️ Export CSV</button>
+          <button class="btn btn-navy" onclick="printLaporan()">🖨️ Cetak A4 / Settlement</button>
+        </div>
+      </div>
+      <div class="card" id="lap-box">
+        <h3>Ringkasan</h3>
+        <div class="kpis">
+          <div class="kpi"><div>Tiket Terjual</div><b id="l-tiket">0</b></div>
+          <div class="kpi"><div>Kendaraan Masuk</div><b id="l-in">0</b></div>
+          <div class="kpi"><div>Kendaraan Keluar</div><b id="l-out">0</b></div>
+          <div class="kpi"><div>Omzet Kotor</div><b id="l-omzet">Rp 0</b></div>
+          <div class="kpi"><div>Porsi Penyelenggara</div><b id="l-org">Rp 0</b></div>
+          <div class="kpi"><div>Porsi Pemda / Lahan</div><b id="l-pemda">Rp 0</b></div>
+        </div>
+        <table style="margin-top:12px;"><thead><tr><th>Kendaraan</th><th>Terjual</th><th>Masuk</th><th>Keluar</th><th>Omzet</th><th>Porsi Penyelenggara</th></tr></thead><tbody id="l-table"></tbody></table>
+        <p class="muted" style="margin-top:8px;">Porsi dihitung dari <code>organizer_share_pct</code> event (default 70/30). Settlement final = laporan ini ditandatangani dua pihak; jurnal akuntansi dibukukan oleh Pemda.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="print-area"></div>
+
+<script src="../supabase-client.js"></script>
+<script>SIPARKIR_DB.requireAuth({ appName: 'SI PARKIR EVENT · Portal Penyelenggara (Swasta)', roles: ['eventadmin', 'admin', 'superadmin'] });</script>
+<script>
+const MY = (SIPARKIR_DB.session() || {}).user || {};
+const MY_ROLE = SIPARKIR_DB.role();
+const IS_PEMDA = (MY_ROLE === 'admin' || MY_ROLE === 'superadmin');
+document.getElementById('foot-org').textContent = MY.email || '—';
+document.getElementById('foot-role').textContent = 'Peran: ' + MY_ROLE.toUpperCase();
+document.getElementById('top-role').textContent = IS_PEMDA ? 'PENGAWAS PEMDA' : 'PENYELENGGARA';
+
+let cache = { events: [], tickets: [] };
+const $ = (id) => document.getElementById(id);
+
+/* ===== QR Karcis asli + scanner gerbang (jsQR) ===== */
+function qrSvgTag(text, cellSize) {
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(String(text));
+    qr.make();
+    return qr.createSvgTag({ cellSize: cellSize || 4, margin: 1, scalable: false });
+  } catch (e) { console.warn('QR gagal dibuat', e); return ''; }
+}
+let gateStream = null, gateTimer = null, gateCanvas = null, gateCtx = null;
+function gateStopCam() {
+  if (gateTimer) { clearInterval(gateTimer); gateTimer = null; }
+  if (gateStream) { gateStream.getTracks().forEach(t => t.stop()); gateStream = null; }
+  const w = $('gate-cam-wrap'); if (w) w.style.display = 'none';
+  const b = $('gate-cam-btn'); if (b) b.textContent = '📷 Scan QR Karcis';
+}
+async function toggleGateCamera() {
+  if (gateStream) { gateStopCam(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('⚠ Kamera tidak didukung di browser ini.');
+  try {
+    gateStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    const vid = $('gate-cam-video');
+    vid.srcObject = gateStream;
+    $('gate-cam-wrap').style.display = 'block';
+    $('gate-cam-btn').textContent = '⏹ Tutup Kamera';
+    if (!gateCanvas) { gateCanvas = document.createElement('canvas'); gateCtx = gateCanvas.getContext('2d', { willReadFrequently: true }); }
+    gateTimer = setInterval(() => {
+      if (!gateStream || vid.readyState < 2 || typeof jsQR !== 'function') return;
+      const w = vid.videoWidth, h = vid.videoHeight; if (!w || !h) return;
+      if (gateCanvas.width !== w) gateCanvas.width = w; if (gateCanvas.height !== h) gateCanvas.height = h;
+      gateCtx.drawImage(vid, 0, 0, w, h);
+      let img; try { img = gateCtx.getImageData(0, 0, w, h); } catch (e) { return; }
+      const dec = jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (dec && dec.data) {
+        const code = String(dec.data).trim().toUpperCase();
+        $('gate-no').value = code;
+        toast('📷 QR karcis terbaca: ' + code + ' — pilih MASUK / KELUAR.');
+        gateStopCam();
+        $('gate-no').focus();
+      }
+    }, 250);
+  } catch (e) { toast('❌ Izin kamera ditolak. Aktifkan izin Kamera di Pengaturan.'); }
+}
+const rp = (n) => SIPARKIR_DB.formatRp(n);
+const VEH_LABEL = { SP: '🚲 Sepeda', R2: '🏍 Roda 2', R3: '🛺 Roda 3', R4: '🚗 Roda 4' };
+const EVENT_PRICE = (ev, vt) => ({ SP: ev.price_sp, R2: ev.price_r2, R3: ev.price_r3, R4: ev.price_r4 })[vt] ?? 0;
+const EVENT_CAP = (ev, vt) => ({ R2: ev.capacity_r2, R3: ev.capacity_r3, R4: ev.capacity_r4, SP: 9999 })[vt] ?? 0;
+
+function toast(m) { const el = $('toast'); el.textContent = m; el.style.display = 'block'; clearTimeout(window.__t); window.__t = setTimeout(() => el.style.display = 'none', 3200); }
+function switchPane(name) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  $('pane-' + name).classList.add('active');
+  $('nav-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function statusPill(st) { const c = st === 'AKTIF' ? 'aktif' : (st === 'SELESAI' ? 'selesai' : 'draft'); return `<span class="pill ${c}">${st}</span>`; }
+function ticketsOf(eventId) { return cache.tickets.filter(t => t.event_id === eventId); }
+function soldOf(eventId, vt) { return cache.tickets.filter(t => t.event_id === eventId && t.vehicle_type === vt).length; }
+function aktifEvents() { return cache.events.filter(e => e.status === 'AKTIF'); }
+
+async function refresh() {
+  try {
+    const [events, tickets] = await Promise.all([
+      SIPARKIR_DB.select('siparkir_events', 'order=created_at.desc'),
+      SIPARKIR_DB.select('siparkir_event_tickets', 'order=created_at.desc&limit=500')
+    ]);
+    cache.events = events || []; cache.tickets = tickets || [];
+    $('setup-banner').style.display = 'none';
+  } catch (e) {
+    $('setup-banner').style.display = 'block';
+    console.error('Event tables error:', e);
+  }
+  fillEventSelects();
+  renderHome(); renderKelola(); renderPosRecent(); renderGateInside(); renderLaporan();
+}
+function fillEventSelects() {
+  const opts = '<option value="">— Pilih event —</option>' + cache.events.map(e => `<option value="${e.id}">${e.event_name} (${e.status})</option>`).join('');
+  const aktifOpts = '<option value="">— Pilih event AKTIF —</option>' + aktifEvents().map(e => `<option value="${e.id}">${e.event_name}</option>`).join('');
+  const allOpts = '<option value="">— Semua Event —</option>' + cache.events.map(e => `<option value="${e.id}">${e.event_name}</option>`).join('');
+  const hv = $('home-event').value, pv = $('pos-event').value, lv = $('lap-event').value;
+  $('home-event').innerHTML = opts; $('home-event').value = hv;
+  $('pos-event').innerHTML = aktifOpts; $('pos-event').value = pv;
+  $('lap-event').innerHTML = allOpts; $('lap-event').value = lv;
+  posPreview();
+}
+
+/* ───────── BERANDA ───────── */
+function renderHome() {
+  const evId = $('home-event').value;
+  const ev = cache.events.find(e => e.id === evId);
+  $('home-title').textContent = ev ? `Ringkasan — ${ev.event_name}` : 'Ringkasan Event';
+  const t = ev ? ticketsOf(ev.id) : cache.tickets;
+  const sold = t.length, omzet = t.reduce((a, b) => a + (b.price_rp || 0), 0);
+  const masuk = t.filter(x => x.in_at).length, keluar = t.filter(x => x.status === 'KELUAR').length;
+  $('k-sold').textContent = sold;
+  $('k-omzet').textContent = rp(omzet);
+  $('k-in').textContent = masuk;
+  $('k-inside').textContent = masuk - keluar;
+  const caps = $('home-caps');
+  if (ev) {
+    caps.innerHTML = ['R2', 'R3', 'R4'].map(vt => {
+      const cap = EVENT_CAP(ev, vt), used = soldOf(ev.id, vt), pct = cap > 0 ? Math.min(100, Math.round(used / cap * 100)) : 0;
+      return `<div style="margin:6px 0;"><div class="muted" style="display:flex;justify-content:space-between;"><span>${VEH_LABEL[vt]}</span><span>${used} / ${cap} terjual</span></div><div class="capbar"><div class="capfill ${pct >= 100 ? 'full' : ''}" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  } else caps.innerHTML = '';
+  $('home-recent').innerHTML = t.slice(0, 5).map(x => {
+    const e = cache.events.find(y => y.id === x.event_id);
+    return `<tr><td><strong>${x.ticket_no}</strong></td><td>${e ? e.event_name : '—'}</td><td>${VEH_LABEL[x.vehicle_type] || x.vehicle_type}</td><td>${x.plate_number || '-'}</td><td>${rp(x.price_rp)}</td><td>${statusPill(x.status)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>';
+}
+
+/* ───────── KELOLA EVENT ───────── */
+function resetEventForm() {
+  ['ev-id', 'ev-org', 'ev-name', 'ev-venue', 'ev-start', 'ev-end'].forEach(i => $(i).value = '');
+  $('ev-share').value = 70; $('ev-cap-r2').value = 50; $('ev-cap-r3').value = 20; $('ev-cap-r4').value = 20;
+  $('ev-price-r2').value = 2000; $('ev-price-r3').value = 4000; $('ev-price-r4').value = 6000; $('ev-price-sp').value = 0;
+  $('ev-status').value = 'AKTIF'; $('ev-mode').textContent = 'MODE TAMBAH'; $('ev-mode').className = 'pill draft';
+}
+async function saveEvent() {
+  const org = $('ev-org').value.trim(), name = $('ev-name').value.trim(), venue = $('ev-venue').value.trim();
+  const start = $('ev-start').value, end = $('ev-end').value;
+  if (!org || !name || !venue || !start || !end) return toast('⚠ Nama penyelenggara, event, venue, dan jadwal wajib diisi.');
+  if (new Date(end) <= new Date(start)) return toast('⚠ Tanggal selesai harus setelah tanggal mulai.');
+  const payload = {
+    organizer_name: org, event_name: name, venue,
+    starts_at: new Date(start).toISOString(), ends_at: new Date(end).toISOString(),
+    capacity_r2: +$('ev-cap-r2').value || 0, capacity_r3: +$('ev-cap-r3').value || 0, capacity_r4: +$('ev-cap-r4').value || 0,
+    price_r2: +$('ev-price-r2').value || 0, price_r3: +$('ev-price-r3').value || 0, price_r4: +$('ev-price-r4').value || 0, price_sp: +$('ev-price-sp').value || 0,
+    organizer_share_pct: Math.min(100, Math.max(0, +$('ev-share').value || 70)),
+    status: $('ev-status').value
+  };
+  const id = $('ev-id').value;
+  try {
+    if (id) await SIPARKIR_DB.update('siparkir_events', `id=eq.${id}`, payload);
+    else await SIPARKIR_DB.insert('siparkir_events', payload);
+    toast(id ? '✅ Event tersimpan.' : '✅ Event dibuat.');
+    resetEventForm(); refresh();
+  } catch (e) { console.error(e); toast('❌ Gagal menyimpan event: ' + e.message.slice(0, 120)); }
+}
+function editEvent(id) {
+  const e = cache.events.find(x => x.id === id); if (!e) return;
+  $('ev-id').value = e.id; $('ev-org').value = e.organizer_name; $('ev-name').value = e.event_name; $('ev-venue').value = e.venue;
+  $('ev-start').value = (e.starts_at || '').slice(0, 16); $('ev-end').value = (e.ends_at || '').slice(0, 16);
+  $('ev-share').value = e.organizer_share_pct; $('ev-cap-r2').value = e.capacity_r2; $('ev-cap-r3').value = e.capacity_r3; $('ev-cap-r4').value = e.capacity_r4;
+  $('ev-price-r2').value = e.price_r2; $('ev-price-r3').value = e.price_r3; $('ev-price-r4').value = e.price_r4; $('ev-price-sp').value = e.price_sp;
+  $('ev-status').value = e.status; $('ev-mode').textContent = 'EDIT: ' + e.event_name; $('ev-mode').className = 'pill aktif';
+  window.scrollTo(0, 0);
+}
+async function setEventStatus(id, status) {
+  try { await SIPARKIR_DB.update('siparkir_events', `id=eq.${id}`, { status }); toast('Status → ' + status); refresh(); }
+  catch (e) { toast('❌ ' + e.message.slice(0, 120)); }
+}
+async function deleteEvent(id) {
+  const e = cache.events.find(x => x.id === id); if (!e) return;
+  if (!confirm(`HAPUS event "${e.event_name}"? Semua karcis & log gerbang ikut terhapus (cascade). Lanjutkan?`)) return;
+  try { await SIPARKIR_DB.del('siparkir_events', `id=eq.${id}`); toast('Event dihapus.'); refresh(); }
+  catch (err) { toast('❌ ' + err.message.slice(0, 120)); }
+}
+function renderKelola() {
+  $('ev-list').innerHTML = cache.events.map(e => `
+    <tr><td><strong>${e.event_name}</strong><br><span class="muted">${e.organizer_name}</span></td>
+      <td>${e.venue}</td><td class="muted">${new Date(e.starts_at).toLocaleDateString('id-ID')} → ${new Date(e.ends_at).toLocaleDateString('id-ID')}</td>
+      <td>${e.capacity_r2}/${e.capacity_r3}/${e.capacity_r4}</td><td>${statusPill(e.status)}</td>
+      <td style="white-space:nowrap;"><button class="btn" onclick="editEvent('${e.id}')">Edit</button>
+        ${e.status !== 'AKTIF' ? `<button class="btn btn-gold" onclick="setEventStatus('${e.id}','AKTIF')">AKTIF</button>` : ''}
+        ${e.status !== 'SELESAI' ? `<button class="btn btn-navy" onclick="setEventStatus('${e.id}','SELESAI')">SELESAI</button>` : ''}
+        <button class="btn btn-red" onclick="deleteEvent('${e.id}')">Hapus</button></td></tr>`).join('')
+    || '<tr><td colspan="6" class="muted">Belum ada event. Buat event pertama Anda di form di atas.</td></tr>';
+}
+
+/* ───────── POS GERBANG ───────── */
+function posPreview() {
+  const ev = cache.events.find(e => e.id === $('pos-event').value);
+  const vt = $('pos-veh').value;
+  $('pos-price').value = ev ? rp(EVENT_PRICE(ev, vt)) : 'Rp 0';
+  $('pos-sisa').value = ev ? String(Math.max(0, EVENT_CAP(ev, vt) - soldOf(ev.id, vt))) + ' karcis' : '-';
+}
+async function sellTicket() {
+  const ev = cache.events.find(e => e.id === $('pos-event').value);
+  if (!ev) return toast('⚠ Pilih event AKTIF terlebih dahulu.');
+  const vt = $('pos-veh').value, plate = $('pos-plate').value.trim().toUpperCase(), pay = $('pos-pay').value;
+  const cap = EVENT_CAP(ev, vt), sold = soldOf(ev.id, vt);
+  if (vt !== 'SP' && sold >= cap) return toast('❌ Kuota ' + VEH_LABEL[vt] + ' penuh (' + cap + '). Naikkan kuota di Kelola Event.');
+  const price = EVENT_PRICE(ev, vt);
+  const ticketNo = 'EVT-' + Date.now().toString(36).toUpperCase().slice(-6) + '-' + Math.floor(10 + Math.random() * 89);
+  try {
+    const rows = await SIPARKIR_DB.insert('siparkir_event_tickets', {
+      event_id: ev.id, ticket_no: ticketNo, vehicle_type: vt,
+      plate_number: plate || null, payment_method: pay, price_rp: price, status: 'TERJUAL', sold_by: 'Event POS'
+    });
+    const t = (rows && rows[0]) || {};
+    $('pos-receipt').style.display = 'block';
+    $('pos-receipt-body').innerHTML =
+      `<div style="text-align:center;font-weight:800;border-bottom:1px dashed #94a3b8;padding-bottom:6px;margin-bottom:6px;">SI PARKIR EVENT<br><span style="font-weight:600;font-size:11px;">${ev.organizer_name}</span></div>` +
+      `<strong>${ev.event_name}</strong><br>Venue: ${ev.venue}<br>` +
+      `No. Karcis : <strong style="font-size:17px;">${ticketNo}</strong><br>Kendaraan : ${VEH_LABEL[vt]}<br>Plat &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${plate || '-'}<br>Harga &nbsp;&nbsp;&nbsp;&nbsp;: ${rp(price)} (${pay})<br>Tanggal &nbsp;&nbsp;&nbsp;: ${new Date().toLocaleString('id-ID')}<br>` +
+      `<div style="text-align:center;border-top:1px dashed #94a3b8;padding-top:6px;margin-top:6px;font-size:10px;">KARCIS INI BERLAKU 1 KENDARAAN · 1 KALI MASUK · 1 KALI KELUAR<br>Tunjukkan ke petugas gerbang. Tidak dapat diuangkan kembali.</div>` +
+      `<div style="text-align:center;margin-top:8px;"><div id="pos-receipt-qr"></div><div style="font-size:10px;color:#475569;">Scan QR ini di gerbang</div></div>`;
+    const qrEl = $('pos-receipt-qr'); if (qrEl) qrEl.innerHTML = qrSvgTag(ticketNo, 4);
+    $('pos-plate').value = '';
+    await SIPARKIR_DB.addAudit('EVENT_POS_SALE', `Karcis ${ticketNo} terjual (${VEH_LABEL[vt]} ${rp(price)}, ${pay}) untuk event "${ev.event_name}"`).catch(() => {});
+    toast('✅ Karcis ' + ticketNo + ' terjual.');
+    refresh();
+  } catch (e) { console.error(e); toast('❌ Gagal jual karcis: ' + e.message.slice(0, 140)); }
+}
+function posReprint(id) {
+  const x = cache.tickets.find(t => t.id === id); if (!x) return;
+  const ev = cache.events.find(e => e.id === x.event_id) || {};
+  $('pos-receipt').style.display = 'block';
+  $('pos-receipt-body').innerHTML =
+    `<strong>${ev.event_name || 'Event'}</strong><br>No. Karcis : <strong>${x.ticket_no}</strong><br>Kendaraan : ${VEH_LABEL[x.vehicle_type] || x.vehicle_type}<br>Plat : ${x.plate_number || '-'}<br>Harga : ${rp(x.price_rp)} (${x.payment_method})<br>Tanggal : ${new Date(x.created_at).toLocaleString('id-ID')}` +
+    `<div style="text-align:center;margin-top:8px;"><div id="pos-receipt-qr"></div><div style="font-size:10px;color:#475569;">Scan QR ini di gerbang</div></div>`;
+  const qrEl = $('pos-receipt-qr'); if (qrEl) qrEl.innerHTML = qrSvgTag(x.ticket_no, 4);
+  switchPane('pos');
+  setTimeout(printKarcis, 150);
+}
+function renderPosRecent() {
+  $('pos-recent').innerHTML = cache.tickets.slice(0, 10).map(x => {
+    const e = cache.events.find(y => y.id === x.event_id);
+    return `<tr><td><strong>${x.ticket_no}</strong></td><td>${e ? e.event_name : '—'}</td><td>${VEH_LABEL[x.vehicle_type] || x.vehicle_type}</td><td>${x.plate_number || '-'}</td><td>${rp(x.price_rp)}</td><td>${x.payment_method}</td><td><button class="btn" onclick="posReprint('${x.id}')">Cetak</button></td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">Belum ada penjualan.</td></tr>';
+}
+
+/* ───────── GERBANG ───────── */
+async function gateCheck(dir) {
+  const no = $('gate-no').value.trim().toUpperCase();
+  const res = $('gate-result'); res.style.display = 'block';
+  if (!no) { res.className = 'result warn'; res.innerHTML = '⚠ Ketik / scan No. Karcis dahulu.'; return; }
+  const gate = ($('gate-name').value || 'Gate-1').trim() || 'Gate-1';
+  try {
+    const rows = await SIPARKIR_DB.select('siparkir_event_tickets', 'ticket_no=eq.' + encodeURIComponent(no) + '&limit=1');
+    const x = rows && rows[0];
+    if (!x) { res.className = 'result err'; res.innerHTML = `❌ Karcis <b>${no}</b> tidak ditemukan. Jangan loloskan kendaraan; arahkan ke loket.`; return; }
+    const ev = cache.events.find(e => e.id === x.event_id) || {};
+    if (ev.status && ev.status !== 'AKTIF') { res.className = 'result warn'; res.innerHTML = `⚠ Event <b>${ev.event_name}</b> berstatus <b>${ev.status}</b> — tidak menerima kendaraan baru.`; return; }
+    if (dir === 'IN') {
+      if (x.status !== 'TERJUAL') { res.className = 'result err'; res.innerHTML = `❌ Karcis <b>${no}</b> berstatus <b>${x.status}</b> — sudah digunakan MASUK.`; return; }
+      await SIPARKIR_DB.update('siparkir_event_tickets', `id=eq.${x.id}`, { status: 'MASUK', in_at: new Date().toISOString() });
+      await SIPARKIR_DB.insert('siparkir_event_gate_logs', { ticket_id: x.id, event_id: x.event_id, direction: 'IN', gate_name: gate });
+      await SIPARKIR_DB.addAudit('EVENT_GATE_IN', `${no} MASUK di ${gate} · ${ev.event_name || ''}`).catch(() => {});
+      res.className = 'result ok'; res.innerHTML = `✅ Selamat datang!<br>Karcis <b>${no}</b> — ${VEH_LABEL[x.vehicle_type] || x.vehicle_type}${x.plate_number ? ' · ' + x.plate_number : ''}<br>Event: ${ev.event_name || '-'}`;
+    } else {
+      if (x.status !== 'MASUK') { res.className = 'result err'; res.innerHTML = `❌ Karcis <b>${no}</b> berstatus <b>${x.status}</b> — tidak bisa KELUAR${x.status === 'KELUAR' ? ' (sudah keluar)' : ' (belum check-in)'}.`; return; }
+      await SIPARKIR_DB.update('siparkir_event_tickets', `id=eq.${x.id}`, { status: 'KELUAR', out_at: new Date().toISOString() });
+      await SIPARKIR_DB.insert('siparkir_event_gate_logs', { ticket_id: x.id, event_id: x.event_id, direction: 'OUT', gate_name: gate });
+      await SIPARKIR_DB.addAudit('EVENT_GATE_OUT', `${no} KELUAR di ${gate} · ${ev.event_name || ''}`).catch(() => {});
+      res.className = 'result ok'; res.innerHTML = `✅ Terima kasih!<br>Karcis <b>${no}</b> tercatat KELUAR di ${gate}.<br>Sampai jumpa di event berikutnya 🙏`;
+    }
+    $('gate-no').value = ''; $('gate-no').focus();
+    refresh();
+  } catch (e) { console.error(e); res.className = 'result err'; res.innerHTML = '❌ Gagal: ' + e.message.slice(0, 160); }
+}
+function renderGateInside() {
+  const rows = cache.tickets.filter(t => t.status === 'MASUK').slice(0, 50);
+  $('gate-inside').innerHTML = rows.map(x => `<tr><td><strong>${x.ticket_no}</strong></td><td>${x.plate_number || '-'}</td><td>${VEH_LABEL[x.vehicle_type] || x.vehicle_type}</td><td>${x.in_at ? new Date(x.in_at).toLocaleString('id-ID') : '-'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">Tidak ada kendaraan di dalam.</td></tr>';
+}
+
+/* ───────── LAPORAN & SETTLEMENT ───────── */
+function lapFiltered() {
+  const evId = $('lap-event').value, from = $('lap-from').value, to = $('lap-to').value;
+  return cache.tickets.filter(t => {
+    if (evId && t.event_id !== evId) return false;
+    const d = (t.created_at || '').slice(0, 10);
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+  });
+}
+function renderLaporan() {
+  const rows = lapFiltered();
+  const omzet = rows.reduce((a, b) => a + (b.price_rp || 0), 0);
+  const share = rows.length ? Math.round(omzet * (orgShareOf(rows) / 100)) : 0;
+  $('l-tiket').textContent = rows.length;
+  $('l-in').textContent = rows.filter(t => t.in_at).length;
+  $('l-out').textContent = rows.filter(t => t.status === 'KELUAR').length;
+  $('l-omzet').textContent = rp(omzet);
+  $('l-org').textContent = rp(share);
+  $('l-pemda').textContent = rp(omzet - share);
+  $('l-table').innerHTML = ['R2', 'R3', 'R4', 'SP'].map(vt => {
+    const list = rows.filter(t => t.vehicle_type === vt);
+    const o = list.reduce((a, b) => a + (b.price_rp || 0), 0);
+    const pct = orgShareOf(list);
+    return `<tr><td>${VEH_LABEL[vt]}</td><td>${list.length}</td><td>${list.filter(t => t.in_at).length}</td><td>${list.filter(t => t.status === 'KELUAR').length}</td><td>${rp(o)}</td><td>${rp(Math.round(o * pct / 100))} (${pct}%)</td></tr>`;
+  }).join('');
+}
+function orgShareOf(rows) {
+  if (!rows.length) return 70;
+  // gunakan share dari event pertama yang ada di scope (semua event milik penyelenggara berbagi aturan masing-masing)
+  const ev = cache.events.find(e => e.id === rows[0].event_id);
+  return ev && Number.isFinite(+ev.organizer_share_pct) ? +ev.organizer_share_pct : 70;
+}
+function exportCsv() {
+  const rows = lapFiltered();
+  const head = ['No. Karcis', 'Event', 'Tanggal', 'Kendaraan', 'Plat', 'Harga (Rp)', 'Metode', 'Status', 'Masuk', 'Keluar'];
+  const lines = rows.map(t => {
+    const e = cache.events.find(y => y.id === t.event_id);
+    return [t.ticket_no, e ? e.event_name : '', (t.created_at || '').slice(0, 19).replace('T', ' '), VEH_LABEL[t.vehicle_type] || t.vehicle_type, t.plate_number || '', t.price_rp, t.payment_method, t.status, t.in_at ? t.in_at.slice(0, 19).replace('T', ' ') : '', t.out_at ? t.out_at.slice(0, 19).replace('T', ' ') : ''].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',');
+  });
+  const csv = '\uFEFF' + [head.join(',')].concat(lines).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'settlement_si-parkir-event.csv'; a.click(); URL.revokeObjectURL(a.href);
+  toast('CSV settlement diunduh.');
+}
+function printLaporan() {
+  const rows = lapFiltered();
+  const omzet = rows.reduce((a, b) => a + (b.price_rp || 0), 0);
+  const pct = orgShareOf(rows), orgShare = Math.round(omzet * pct / 100);
+  const evId = $('lap-event').value, ev = cache.events.find(e => e.id === evId);
+  $('print-area').innerHTML = `<div style="font-family:Arial,sans-serif;color:#111;padding:24px;">
+    <h2 style="margin:0;">SETTLEMENT PARKIR EVENT</h2>
+    <div style="font-size:12px;color:#555;margin:4px 0 12px;">SI PARKIR EVENT — Portal Penyelenggara · ${ev ? ev.event_name : 'Semua Event'}${ev ? ' · ' + ev.venue : ''} · Dicetak ${new Date().toLocaleString('id-ID')}</div>
+    <hr>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>${['No. Karcis', 'Tanggal', 'Kendaraan', 'Plat', 'Harga', 'Metode', 'Status'].map(h => `<th style="border:1px solid #999;padding:5px;background:#eee;text-align:left;">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(t => `<tr><td style="border:1px solid #999;padding:5px;">${t.ticket_no}</td><td style="border:1px solid #999;padding:5px;">${(t.created_at || '').slice(0, 16).replace('T', ' ')}</td><td style="border:1px solid #999;padding:5px;">${t.vehicle_type}</td><td style="border:1px solid #999;padding:5px;">${t.plate_number || '-'}</td><td style="border:1px solid #999;padding:5px;text-align:right;">${Number(t.price_rp).toLocaleString('id-ID')}</td><td style="border:1px solid #999;padding:5px;">${t.payment_method}</td><td style="border:1px solid #999;padding:5px;">${t.status}</td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:14px;font-size:14px;line-height:1.9;">
+      <strong>Tiket terjual:</strong> ${rows.length} &nbsp;·&nbsp; <strong>Omzet kotor:</strong> Rp ${omzet.toLocaleString('id-ID')}<br>
+      <strong>Porsi Penyelenggara (${pct}%):</strong> Rp ${orgShare.toLocaleString('id-ID')}<br>
+      <strong>Porsi Pemda / Pemilik Lahan (${100 - pct}%):</strong> Rp ${(omzet - orgShare).toLocaleString('id-ID')}
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:36px;font-size:12px;">
+      <div>Penyelenggara Event<br><br><br>( ____________________ )</div>
+      <div>Petugas Pemda / Pengelola<br><br><br>( ____________________ )</div>
+    </div></div>`;
+  window.print();
+}
+function printKarcis() {
+  // @media print hanya menampilkan #print-area — salin karcis (termasuk QR) ke sana dulu
+  const body = $('pos-receipt-body');
+  if (!body || !body.innerHTML.trim()) return toast('⚠ Belum ada karcis untuk dicetak.');
+  $('print-area').innerHTML =
+    '<div style="font-family:monospace;width:300px;margin:0 auto;font-size:12.5px;line-height:1.65;padding:8px;border:1px dashed #94a3b8;">'
+    + body.innerHTML + '</div>';
+  setTimeout(() => window.print(), 100);
+}
+
+/* init */
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
