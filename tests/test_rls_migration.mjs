@@ -3,6 +3,7 @@ import fs from 'node:fs';
 
 const migration = fs.readFileSync(new URL('../supabase/migrations/005_rls_lockdown.sql', import.meta.url), 'utf8');
 const scanner = fs.readFileSync(new URL('../apps/jukir-scanner/index.html', import.meta.url), 'utf8');
+const walkinMigration = fs.readFileSync(new URL('../supabase/migrations/010_walkin_atomic_ticket_redeem.sql', import.meta.url), 'utf8');
 
 assert.match(migration, /ALTER TABLE public\.%I ENABLE ROW LEVEL SECURITY/,
   '005 must enable RLS on every SIPARKIR table, not merely add policies');
@@ -18,6 +19,12 @@ assert.match(migration, /AND redeemed_at IS NULL[\s\S]*?RETURNING \* INTO v_tick
   'walk-in RPC must only claim an unused ticket');
 assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.siparkir_redeem_walkin\(text, text\) TO authenticated/,
   'authenticated jukir clients need execute permission for ticket redemption');
+assert.match(walkinMigration, /CREATE OR REPLACE FUNCTION public\.siparkir_redeem_walkin/,
+  'the standalone additive migration must deploy atomic ticket redemption independently');
+assert.match(walkinMigration, /DUPLICATE_INVOICE/,
+  'the RPC must reject ambiguous duplicate invoice numbers instead of claiming multiple rows');
+assert.match(walkinMigration, /REVOKE ALL ON FUNCTION public\.siparkir_redeem_walkin\(text, text\) FROM PUBLIC, anon/,
+  'walk-in redemption must not be executable by anonymous clients');
 assert.match(scanner, /SIPARKIR_DB\.rpc\("siparkir_redeem_walkin"/,
   'scanner must redeem walk-in tickets through the atomic RPC');
 assert.match(scanner, /Karcis SUDAH DIPAKAI! Check-in ditolak[\s\S]*?return;/,

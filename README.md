@@ -55,3 +55,6 @@ Lalu buka `http://localhost:8080` di browser Anda.
 ## Database Supabase
 Seluruh tabel telah di-deploy ke project Supabase (lihat juga `007_baseline_live_schema.sql` untuk rekonstruksi penuh & `009_event_tenant.sql` untuk Mode Event):
 `https://supabase.com/dashboard/project/jchezcgblexrjnsxjxhr`
+
+- **Status operasional & keamanan live (2026-12-14):** lihat [`docs/STATUS_LIVE_2026-12-14.md`](docs/STATUS_LIVE_2026-12-14.md). Catatan penting: policy demo di tabel inti masih mengizinkan akses publik; migration lockdown 005 tetap ditahan sampai pemetaan `auth.uid()` dan RPC sensitif selesai.
+- **Karcis Walk-In sekali pakai:** migration `010_walkin_atomic_ticket_redeem.sql` sudah diterapkan pada database live; karcis diklaim atomik oleh satu jukir saja. Signup Auth publik juga dinonaktifkan; akun dibuat administrator.
