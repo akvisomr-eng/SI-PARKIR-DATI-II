@@ -3,6 +3,8 @@ import {
   createParkingLayout, summarizeSlots, makeScenario, occupySlot, releaseSlot,
   reserveSlot, freeReservation, VEHICLE_PRICES, createCrossAppFlow, cancelCrossAppFlow,
   scanCrossAppFlow, reconcileCrossAppFlow, acknowledgePemdaFlow, completeCrossAppFlow,
+  findParkedVehicle, flagVehicleForReview, reviewVehicleFlag,
+  serveEntryQueue, serveExitQueue, estimateQueueWait,
 } from './simulasi-core.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -52,6 +54,16 @@ let integrationEvents = [];
 let integrationSeq = 0;
 let userTokenBalance = 12;
 let padTotal = 0, jukirCommissionTotal = 0, operationsTotal = 0;
+let scenarioTab = 'no-phone';
+let manualTickets = [];
+let manualTicketSeq = 0;
+let trackedVehicle = null;
+let trackingMessage = '';
+let securityReports = [];
+let securitySeq = 0;
+let entryQueue = [], exitQueue = [];
+let entryLanes = 1, exitLanes = 1, queueSeq = 0;
+let queueModels = { entry: [], exit: [] };
 const vehicleColors = ['#55c7ab', '#6fa8ff', '#f0b455', '#e77d89', '#a18aea', '#e5edf0', '#4ba4a0'];
 
 function mat(color, roughness = 0.76, extra = {}) {
@@ -69,6 +81,7 @@ materials.free = mat('#19795f', 0.6, { transparent: true, opacity: 0.42, side: T
 materials.busy = mat('#9b3847', 0.6, { transparent: true, opacity: 0.48, side: THREE.DoubleSide });
 materials.reserved = mat('#ae7a2e', 0.6, { transparent: true, opacity: 0.5, side: THREE.DoubleSide });
 materials.focus = mat('#51e0b4', 0.55, { transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+materials.flagged = mat('#e6a545', 0.52, { transparent: true, opacity: 0.7, side: THREE.DoubleSide, emissive: '#7b4511', emissiveIntensity: 0.35 });
 
 scene.add(new THREE.HemisphereLight('#d8fff2', '#243642', 2.0));
 const sun = new THREE.DirectionalLight('#fff3d4', 3.1);
@@ -155,7 +168,7 @@ createSceneBase();
 function makeSlot(slot) {
   const { row, x, z: rowZ } = slot;
   const pad = plane(scene, 2.22, 3.28, x, rowZ, 0.065, materials.free.clone());
-  pad.userData.slot = slot; slot.pad = pad; slot.padMaterials = { free: pad.material, busy: materials.busy.clone(), reserved: materials.reserved.clone(), focus: materials.focus.clone() }; slotMeshes.push(pad);
+  pad.userData.slot = slot; slot.pad = pad; slot.padMaterials = { free: pad.material, busy: materials.busy.clone(), reserved: materials.reserved.clone(), focus: materials.focus.clone(), flagged: materials.flagged.clone() }; slotMeshes.push(pad);
   const borderMat = mat('#d5e0d0', 0.8, { transparent: true, opacity: 0.75 });
   const border = new THREE.Group(); scene.add(border); slot.edge = border;
   const zFront = rowZ + 1.62, zBack = rowZ - 1.62;
@@ -244,6 +257,56 @@ function removeVehicleGroup(slot) {
   slot.group = null;
   vehicleGroups.delete(slot.id);
 }
+function clearSecurityMarker(slot) {
+  if (!slot.securityMarker) return;
+  scene.remove(slot.securityMarker);
+  slot.securityMarker.traverse(obj => {
+    obj.geometry?.dispose();
+    for (const material of (Array.isArray(obj.material) ? obj.material : [obj.material])) material?.dispose();
+  });
+  slot.securityMarker = null;
+}
+function setSecurityMarker(slot) {
+  clearSecurityMarker(slot);
+  const marker = new THREE.Group(); marker.position.set(slot.x, 2.15, slot.z);
+  const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), new THREE.MeshStandardMaterial({ color:'#ffc15d', emissive:'#d36d13', emissiveIntensity:1.1, roughness:0.35 }));
+  beacon.castShadow = true; marker.add(beacon);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.055, 8, 24), new THREE.MeshStandardMaterial({ color:'#ffd17b', emissive:'#ad5110', emissiveIntensity:0.55 }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = -0.32; marker.add(ring);
+  marker.userData.floaty = true; marker.userData.phase = slot.index; scene.add(marker); slot.securityMarker = marker;
+}
+function disposeQueueModel(group) {
+  if (!group) return;
+  scene.remove(group);
+  const sharedMaterials = new Set(Object.values(materials));
+  group.traverse(obj => {
+    obj.geometry?.dispose();
+    for (const material of (Array.isArray(obj.material) ? obj.material : [obj.material])) {
+      if (material && !sharedMaterials.has(material)) material.dispose();
+    }
+  });
+}
+function refreshQueueModels() {
+  for (const direction of ['entry','exit']) {
+    queueModels[direction].forEach(disposeQueueModel);
+    const queue = direction === 'entry' ? entryQueue : exitQueue;
+    queueModels[direction] = queue.slice(0, 4).map((item, index) => {
+      const group = item.type === 'R4' ? carModel(vehicleColors[(queueSeq + index) % vehicleColors.length]) : motorModel(vehicleColors[(queueSeq + index) % vehicleColors.length], item.type === 'R3', item.type === 'SP');
+      group.position.set(-18.2, 0.08, direction === 'entry' ? -4.0 - index * 2.8 : 3.3 + index * 2.8);
+      group.rotation.y = direction === 'entry' ? 0 : Math.PI;
+      group.scale.setScalar(direction === 'exit' ? 0.94 : 1);
+      group.traverse(obj => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
+      scene.add(group); return group;
+    });
+  }
+}
+function resetScenarioState() {
+  manualTickets = []; manualTicketSeq = 0; trackedVehicle = null; trackingMessage = '';
+  securityReports = []; securitySeq = 0; entryQueue = []; exitQueue = []; queueSeq = 0;
+  entryLanes = 1; exitLanes = 1;
+  refreshQueueModels();
+  slots.forEach(slot => { clearSecurityMarker(slot); slot.securityFlag = null; });
+}
 
 function resetIntegrationState() {
   integrationFlow = null; integrationEvents = []; integrationSeq = 0; userTokenBalance = 12;
@@ -260,8 +323,9 @@ function recordRevenueSplit(amount) {
 
 function seed(scenarioIndex = currentScenarioIndex) {
   resetIntegrationState();
+  resetScenarioState();
   currentScenarioIndex = scenarioIndex;
-  slots.forEach(slot => { removeVehicleGroup(slot); slot.state = 'free'; slot.vehicle = null; slot.reservation = null; });
+  slots.forEach(slot => { removeVehicleGroup(slot); clearSecurityMarker(slot); slot.securityFlag = null; slot.state = 'free'; slot.vehicle = null; slot.reservation = null; });
   revenue = 0;
   const scenario = makeScenario(slots, scenarioIndex);
   scenario.vehicles.forEach(item => createVehicle(
@@ -279,12 +343,13 @@ function seed(scenarioIndex = currentScenarioIndex) {
 
 function visibleType(type) { return currentFilter === 'ALL' || currentFilter === type; }
 function updateSlotVisual(slot) {
-  if (slot.state === 'occupied') slot.pad.material = slot.padMaterials.busy;
+  if (slot.securityFlag?.status === 'reported') slot.pad.material = slot.padMaterials.flagged;
+  else if (slot.state === 'occupied') slot.pad.material = slot.padMaterials.busy;
   else if (slot.state === 'reserved') slot.pad.material = slot.padMaterials.reserved;
   else slot.pad.material = (selectedSlot === slot) ? slot.padMaterials.focus : slot.padMaterials.free;
   slot.pad.material.needsUpdate = true;
-  slot.sensor.material.color.set(slot.state === 'occupied' ? '#f16d7d' : slot.state === 'reserved' ? '#ffc86b' : '#55e0b5');
-  slot.sensor.material.emissive.set(slot.state === 'occupied' ? '#7b1827' : slot.state === 'reserved' ? '#6a4612' : '#13795f');
+  slot.sensor.material.color.set(slot.securityFlag?.status === 'reported' ? '#ffb347' : slot.state === 'occupied' ? '#f16d7d' : slot.state === 'reserved' ? '#ffc86b' : '#55e0b5');
+  slot.sensor.material.emissive.set(slot.securityFlag?.status === 'reported' ? '#8b4c09' : slot.state === 'occupied' ? '#7b1827' : slot.state === 'reserved' ? '#6a4612' : '#13795f');
   const matches = !slot.vehicle || visibleType(slot.vehicle.type);
   slot.pad.material.opacity = matches ? (slot.state === 'free' ? 0.42 : 0.5) : 0.12;
   if (slot.group) slot.group.visible = matches;
@@ -306,6 +371,7 @@ function updateUI() {
   $('zone-caption').textContent = $('zone-select').selectedOptions[0].textContent.replace(' · ', ' · ');
   slots.forEach(updateSlotVisual);
   renderIntegration();
+  renderScenarios();
 }
 function logEvent(title, desc, kind = 'in') {
   const row = document.createElement('div'); row.className = 'event';
@@ -410,6 +476,45 @@ function renderIntegration() {
   }
 }
 function flowForQr() { return integrationFlow?.stage === 'qr_ready'; }
+function scenarioPanelMarkup() {
+  const plates = slots.filter(slot => slot.state === 'occupied').map(slot => escapeHtml(slot.vehicle.plate));
+  const ticketRows = manualTickets.slice(-8).reverse().map(ticket => `<div class="scenario-row"><span><strong>${escapeHtml(ticket.code)}</strong> · ${escapeHtml(ticket.plate)} · Petak ${escapeHtml(ticket.slot.id)} · ${ticket.status === 'active' ? 'aktif' : 'selesai'}</span>${ticket.status === 'active' ? `<button type="button" class="primary-btn" data-scenario-action="finish-ticket" data-ticket-id="${escapeHtml(ticket.id)}">Validasi tiket &amp; keluar</button>` : '<span>✓ selesai</span>'}</div>`).join('');
+  if (scenarioTab === 'no-phone') {
+    return `<h4>Pengunjung lupa ponsel atau tidak memiliki ponsel</h4><p class="scenario-copy">Jalur alternatif berbantuan petugas: catat jenis dan nomor kendaraan, berikan tiket kertas berkode, lalu cocokkan tiket/plat saat keluar. Jangan meminta PIN, OTP, atau akses akun pengguna. Semua tiket berikut hanya data demo.</p>
+      <div class="scenario-grid"><div class="scenario-block"><h5>Check-in manual oleh petugas</h5><div class="scenario-controls"><select id="manual-vehicle-type" aria-label="Jenis kendaraan tiket manual"><option value="R2">Motor · Roda 2</option><option value="R3">Kendaraan roda 3</option><option value="R4">Mobil · Roda 4</option><option value="SP">Sepeda</option></select><input id="manual-plate" maxlength="14" autocomplete="off" placeholder="Plat (opsional, contoh S 1234 AB)" aria-label="Nomor plat untuk tiket manual"><button class="primary-btn" type="button" data-scenario-action="issue-manual">＋ Terbitkan tiket &amp; parkir</button></div><div class="scenario-note">Jika plat tidak diisi, nomor demo dibuat otomatis. Petugas tetap harus mengonfirmasi kendaraan dan memberi bukti parkir fisik.</div></div>
+      <div class="scenario-block"><h5>Tiket manual aktif / riwayat</h5><div class="scenario-list">${ticketRows || '<div class="feed-empty">Belum ada tiket manual. Coba terbitkan tiket tanpa ponsel.</div>'}</div></div></div>`;
+  }
+  if (scenarioTab === 'find') {
+    const result = trackedVehicle ? `<div class="scenario-result">Kendaraan <strong>${escapeHtml(trackedVehicle.plate)}</strong> ditemukan di <strong>${escapeHtml($('zone-select').selectedOptions[0].textContent)}</strong>, petak <strong>${escapeHtml(trackedVehicle.slot.id)}</strong> · baris ${escapeHtml(trackedVehicle.slot.id.split('-')[0])}. Tampilan 3D diarahkan ke petak tersebut.</div>` : trackingMessage ? `<div class="scenario-note warn">${escapeHtml(trackingMessage)}</div>` : '<div class="scenario-note">Pilih plat dari daftar kendaraan yang sedang parkir, lalu tekan “Cari lokasi”. Tidak ada GPS ponsel yang dibaca.</div>';
+    return `<h4>Temukan kendaraan dari aplikasi User</h4><p class="scenario-copy">Simulasi fitur “kendaraan saya”: User mencari berdasarkan plat/tiket yang terhubung ke sesi parkir, lalu aplikasi menunjukkan zona dan petak. Lokasi berasal dari catatan petak/sensor parkir demo, bukan pelacakan GPS atau pelacakan orang.</p><div class="scenario-controls"><input id="track-plate" list="track-plate-options" maxlength="14" autocomplete="off" placeholder="Pilih atau ketik plat kendaraan" aria-label="Plat kendaraan yang dicari"><datalist id="track-plate-options">${plates.map(plate => `<option value="${plate}"></option>`).join('')}</datalist><button class="primary-btn" type="button" data-scenario-action="track">⌖ Cari lokasi kendaraan</button></div>${result}`;
+  }
+  if (scenarioTab === 'security') {
+    const reportRows = securityReports.slice(-6).reverse().map(report => {
+      const stateLabel = report.status === 'reported' ? 'Perlu verifikasi' : report.status === 'escalated' ? 'Dirujuk · menunggu tindak lanjut' : report.status === 'vehicle_exited_unverified' ? 'Kendaraan keluar · belum terverifikasi' : report.status === 'followed_up' ? 'Tindak lanjut dicatat' : 'Identitas tervalidasi';
+      const actions = report.status === 'reported'
+        ? `<button type="button" data-scenario-action="resolve-report" data-case-id="${escapeHtml(report.caseId)}">Identitas tervalidasi</button><button type="button" class="primary-btn" data-scenario-action="escalate-report" data-case-id="${escapeHtml(report.caseId)}">Rujuk ke petugas berwenang</button>`
+        : report.status === 'escalated' ? `<button type="button" class="primary-btn" data-scenario-action="close-escalation" data-case-id="${escapeHtml(report.caseId)}">Catat tindak lanjut selesai</button>` : '<span>✓ tercatat</span>';
+      return `<div class="scenario-row"><span><strong>${escapeHtml(report.caseId)}</strong> · Plat ${escapeHtml(report.reportedPlate)} · ${escapeHtml(report.reason)} · ${stateLabel}${report.slot ? ` · Petak ${escapeHtml(report.slot.id)}` : ' · Tidak ditemukan di zona demo'}</span>${actions}</div>`;
+    }).join('');
+    return `<h4>Laporan kendaraan yang dicurigai / dilaporkan hilang</h4><p class="scenario-copy">Buat laporan untuk diuji alur eskalasi. “Mencurigakan” bukan bukti pencurian: cocokkan identitas, dokumen, nomor rangka/mesin oleh petugas berwenang, jaga rekaman akses, dan hubungi pemilik/pihak berwenang sesuai SOP. Jangan menghadang atau menuduh pengemudi hanya berdasarkan kecocokan plat.</p><div class="scenario-grid"><div class="scenario-block"><h5>Catat indikasi (demo)</h5><div class="scenario-controls"><input id="security-plate" list="security-plate-options" maxlength="14" autocomplete="off" placeholder="Plat yang dilaporkan" aria-label="Plat kendaraan yang dilaporkan"><datalist id="security-plate-options">${plates.map(plate => `<option value="${plate}"></option>`).join('')}</datalist><select id="security-reason" aria-label="Alasan laporan"><option>Laporan kehilangan dari pemilik</option><option>Ketidaksesuaian identitas kendaraan</option><option>Verifikasi rutin oleh petugas</option></select><button class="primary-btn" type="button" data-scenario-action="report-security">⚑ Catat laporan lokal</button></div><div class="scenario-note warn">Penanda amber di peta berarti “perlu pemeriksaan”, bukan vonis. Tidak ada notifikasi polisi atau laporan live yang dikirim.</div></div><div class="scenario-block"><h5>Kasus &amp; tindak lanjut</h5><div class="scenario-list">${reportRows || '<div class="feed-empty">Belum ada laporan simulasi.</div>'}</div></div></div>`;
+  }
+  const entryRows = entryQueue.length ? entryQueue.slice(0,6).map((item,index) => `<div class="queue-car">${index + 1}. ${escapeHtml(item.plate)} <span>· ${escapeHtml(item.type)}</span></div>`).join('') : '<span class="feed-empty">Antrean masuk kosong</span>';
+  const exitRows = exitQueue.length ? exitQueue.slice(0,6).map((item,index) => `<div class="queue-car">${index + 1}. ${escapeHtml(item.plate)} <span>· ${escapeHtml(item.slot.id)}</span></div>`).join('') : '<span class="feed-empty">Antrean keluar kosong</span>';
+  const capacity = counts();
+  const fullWarning = capacity.free === 0 ? '<div class="scenario-note warn">Zona penuh: tahan check-in baru, informasikan kapasitas, arahkan pengunjung ke zona alternatif, dan prioritaskan arus keluar.</div>' : capacity.free <= 5 ? '<div class="scenario-note warn">Kapasitas hampir penuh: periksa okupansi dan jangan lepaskan antrean masuk melebihi jumlah petak kosong.</div>' : '<div class="scenario-note">SOP lonjakan: pra-validasi tiket/plat, buka lajur tambahan bila aman, arahkan kendaraan berurutan ke petak kosong, dan hentikan penerimaan bila zona penuh.</div>';
+  return `<h4>Penumpukan kendaraan di pintu masuk / keluar</h4><p class="scenario-copy">Tambahkan kendaraan ke antrean virtual yang tampak di lajur gerbang 3D. Satu kali “Layani antrean” mewakili satu pulsa layanan; buka 1 atau 2 lajur demo untuk melihat kapasitas pelayanan berubah. Estimasi waktu memakai asumsi simulasi 45 detik per kendaraan per lajur, bukan SLA nyata.</p>
+    <div class="queue-columns"><div class="queue-lane"><div class="queue-lane-head"><strong>↘ Pintu masuk</strong><span class="queue-count">${entryQueue.length} menunggu · ${entryLanes} lajur</span></div><div class="queue-list">${entryRows}</div><div class="queue-estimate">Estimasi tunggu demo: ±${estimateQueueWait(entryQueue.length,entryLanes)} detik · kapasitas kosong ${capacity.free} petak</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="entry-one">+1 kendaraan</button><button class="soft-btn" type="button" data-scenario-action="entry-wave">Lonjakan +5</button><button class="soft-btn" type="button" data-scenario-action="entry-lanes">Lajur: ${entryLanes} → ${entryLanes === 1 ? 2 : 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-entry" ${entryQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div>
+    <div class="queue-lane"><div class="queue-lane-head"><strong>↗ Pintu keluar</strong><span class="queue-count">${exitQueue.length} menunggu · ${exitLanes} lajur</span></div><div class="queue-list">${exitRows}</div><div class="queue-estimate">Estimasi tunggu demo: ±${estimateQueueWait(exitQueue.length,exitLanes)} detik · ${capacity.active} kendaraan di zona</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="exit-one">+1 kendaraan keluar</button><button class="soft-btn" type="button" data-scenario-action="exit-wave">Lonjakan +3</button><button class="soft-btn" type="button" data-scenario-action="exit-lanes">Lajur: ${exitLanes} → ${exitLanes === 1 ? 2 : 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-exit" ${exitQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div></div>${fullWarning}<div class="scenario-note">Kendaraan yang belum dilayani tetap menunggu; check-in tidak dipaksakan ke petak terisi. Pada situasi riil, petugas harus mengikuti prosedur keselamatan, akses darurat, dan arahan pengelola.</div>`;
+}
+function renderScenarios() {
+  const panel = $('scenario-panel');
+  if (!panel) return;
+  panel.innerHTML = scenarioPanelMarkup();
+  document.querySelectorAll('[data-scenario-tab]').forEach(tab => {
+    const active = tab.dataset.scenarioTab === scenarioTab;
+    tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active));
+  });
+}
 function setIntegrationRole(role) { integrationRole = role; renderIntegration(); }
 function runIntegrationAction(action) {
   if (action === 'create') {
@@ -456,6 +561,124 @@ function runIntegrationAction(action) {
 $('role-panel').addEventListener('click', event => { const button = event.target.closest('[data-integration-action]'); if (button) runIntegrationAction(button.dataset.integrationAction); });
 document.querySelectorAll('[data-role-tab]').forEach(tab => tab.addEventListener('click', () => setIntegrationRole(tab.dataset.roleTab)));
 document.querySelectorAll('[data-flow-step]').forEach(step => step.addEventListener('click', () => setIntegrationRole(step.dataset.flowStep)));
+document.querySelectorAll('[data-scenario-tab]').forEach(tab => tab.addEventListener('click', () => {
+  scenarioTab = tab.dataset.scenarioTab; renderScenarios();
+}));
+$('scenario-panel').addEventListener('click', event => {
+  const button = event.target.closest('[data-scenario-action]');
+  if (button) runScenarioAction(button.dataset.scenarioAction, button.dataset);
+});
+function enqueueEntry(count) {
+  const types = ['R2','R2','R4','R3','SP'];
+  for (let index = 0; index < count; index++) {
+    queueSeq++;
+    const type = types[Math.floor(Math.random() * types.length)];
+    entryQueue.push({ id:`IN-${String(queueSeq).padStart(3,'0')}`, plate:plateFor(type), type, queuedAt:Date.now() });
+  }
+  refreshQueueModels(); logEvent('Antrean masuk', `${count} kendaraan demo ditambahkan · ${entryQueue.length} menunggu.`, 'reserve');
+  renderScenarios();
+}
+function enqueueExit(count) {
+  const queuedSlots = new Set(exitQueue.map(item => item.slot));
+  const candidates = slots.filter(slot => slot.state === 'occupied' && !queuedSlots.has(slot));
+  const selected = candidates.slice(0, count);
+  for (const slot of selected) {
+    queueSeq++;
+    exitQueue.push({ id:`OUT-${String(queueSeq).padStart(3,'0')}`, plate:slot.vehicle.plate, type:slot.vehicle.type, slot, queuedAt:Date.now() });
+  }
+  if (selected.length) {
+    refreshQueueModels(); logEvent('Antrean keluar', `${selected.length} kendaraan masuk antrean keluar demo.`, 'reserve');
+  } else showToast('Tidak ada kendaraan tersedia untuk antrean keluar.');
+  renderScenarios();
+}
+function serveEntryBatch() {
+  const result = serveEntryQueue(entryQueue, slots, entryLanes);
+  for (const item of result.served) {
+    createVehicleVisual(item.slot, item.vehicle); revenue += price[item.vehicle.type]; recordRevenueSplit(price[item.vehicle.type]);
+    selectedSlot = item.slot; logEvent('Gerbang masuk', `${item.vehicle.plate} dilayani · petak ${item.slot.id}.`, 'in');
+  }
+  refreshQueueModels(); updateUI();
+  if (result.blocked) showToast('Zona penuh · antrean tetap menunggu, arahkan ke zona alternatif.');
+  else if (result.served.length) showToast(`${result.served.length} kendaraan dilayani · ${result.waiting} masih antre.`);
+  else showToast('Antrean menunggu hingga ada petak kosong.');
+}
+function serveExitBatch() {
+  const result = serveExitQueue(exitQueue, exitLanes);
+  for (const item of result.served) {
+    removeVehicleGroup(item.slot); clearSecurityMarker(item.slot);
+    const report = securityReports.find(record => record.slot === item.slot && ['reported','escalated'].includes(record.status));
+    if (report) report.status = 'vehicle_exited_unverified';
+    const ticket = manualTickets.find(record => record.slot === item.slot && record.status === 'active');
+    if (ticket) { ticket.status = 'completed'; ticket.closedAt = Date.now(); }
+    logEvent('Gerbang keluar', `${item.vehicle.plate} keluar melalui antrean · petak ${item.slot.id} tersedia.`, 'out');
+  }
+  refreshQueueModels(); updateUI();
+  if (result.served.length) showToast(`${result.served.length} kendaraan keluar · ${result.waiting} masih antre.`);
+  else showToast('Antrean keluar kosong atau kendaraan sudah tidak aktif.');
+}
+function runScenarioAction(action, data = {}) {
+  if (action === 'issue-manual') {
+    const slot = pickFree();
+    if (!slot) { showToast('Zona penuh · arahkan pengunjung tanpa HP ke zona alternatif.'); return; }
+    const type = $('manual-vehicle-type').value;
+    const plate = $('manual-plate').value.trim().toUpperCase() || plateFor(type);
+    if (findParkedVehicle(slots, plate)) { showToast('Plat tersebut sudah tercatat sedang parkir di zona ini.'); return; }
+    if (!createVehicle(slot, type, plate)) { showToast('Petak tidak lagi tersedia.'); return; }
+    manualTicketSeq++;
+    const ticket = { id:`MAN-${manualTicketSeq}`, code:`TKT-${String(Date.now()).slice(-6)}-${String(manualTicketSeq).padStart(2,'0')}`, plate, type, slot, status:'active', issuedAt:Date.now() };
+    manualTickets.push(ticket); revenue += price[type]; recordRevenueSplit(price[type]); selectedSlot = slot;
+    logEvent('Tiket manual', `${ticket.code} · ${plate} · petak ${slot.id}.`, 'in');
+    updateUI(); showSelection(slot); showToast(`Tiket kertas demo ${ticket.code} diterbitkan.`);
+  } else if (action === 'finish-ticket') {
+    const ticket = manualTickets.find(item => item.id === data.ticketId && item.status === 'active');
+    if (!ticket) { showToast('Tiket tidak aktif atau sudah dipakai.'); return; }
+    ticket.status = 'completed'; ticket.closedAt = Date.now();
+    logEvent('Validasi tiket', `${ticket.code} cocok dengan ${ticket.plate}; sesi ditutup petugas.`, 'out');
+    exitVehicle(ticket.slot);
+  } else if (action === 'track') {
+    const query = $('track-plate').value;
+    const slot = findParkedVehicle(slots, query);
+    if (!slot) { trackedVehicle = null; trackingMessage = query.trim().length < 3 ? 'Masukkan minimal tiga karakter plat untuk mencari.' : 'Kendaraan tidak ditemukan pada daftar petak aktif zona ini.'; renderScenarios(); return; }
+    trackedVehicle = { plate:slot.vehicle.plate, slot }; trackingMessage = '';
+    selectedSlot = slot; cameraTarget.set(slot.x, 0, slot.z); cameraRadius = 25; updateCamera(); updateUI(); showSelection(slot);
+    logEvent('Cari kendaraan', `${slot.vehicle.plate} ditemukan · petak ${slot.id}.`, 'in');
+  } else if (action === 'report-security') {
+    const plate = $('security-plate').value.trim().toUpperCase();
+    if (plate.length < 3) { showToast('Masukkan minimal tiga karakter plat untuk mencatat laporan demo.'); return; }
+    securitySeq++;
+    const slot = findParkedVehicle(slots, plate);
+    const report = { caseId:`KASUS-${String(securitySeq).padStart(3,'0')}`, reportedPlate:plate, reason:$('security-reason').value, status:'reported', reportedAt:Date.now(), slot };
+    if (slot) {
+      const flagged = flagVehicleForReview(slot, report);
+      if (!flagged.ok) { showToast('Kendaraan ini sudah memiliki laporan terbuka.'); return; }
+      setSecurityMarker(slot); selectedSlot = slot;
+    }
+    securityReports.push(report);
+    logEvent('Laporan keamanan', `${report.caseId} · ${plate} · ${slot ? `ditandai untuk verifikasi di ${slot.id}` : 'tidak ditemukan di zona demo'}.`, 'reserve');
+    updateUI(); showToast(slot ? 'Indikasi dicatat · wajib verifikasi petugas.' : 'Laporan dicatat · kendaraan tidak ditemukan di zona ini.');
+  } else if (action === 'resolve-report' || action === 'escalate-report' || action === 'close-escalation') {
+    const allowedStates = action === 'close-escalation' ? ['escalated'] : ['reported'];
+    const report = securityReports.find(item => item.caseId === data.caseId && allowedStates.includes(item.status));
+    if (!report) { showToast('Laporan sudah ditindaklanjuti.'); return; }
+    if (action === 'escalate-report') {
+      report.status = 'escalated'; report.escalatedAt = Date.now();
+      logEvent('Eskalasi SOP', `${report.caseId} dirujuk ke petugas berwenang (simulasi; tidak ada kontak live).`, 'reserve');
+      updateUI(); showToast('Eskalasi dicatat lokal · ikuti arahan pihak berwenang di kondisi nyata.');
+    } else {
+      if (report.slot) { reviewVehicleFlag(report.slot); clearSecurityMarker(report.slot); report.slot.securityFlag = null; }
+      report.status = action === 'close-escalation' ? 'followed_up' : 'reviewed'; report.reviewedAt = Date.now();
+      logEvent('Tindak lanjut laporan', `${report.caseId} ditutup setelah pemeriksaan petugas; aplikasi demo tidak menetapkan status pidana.`, 'out');
+      updateUI(); showToast('Hasil tindak lanjut dicatat pada simulasi lokal.');
+    }
+  } else if (action === 'entry-one') enqueueEntry(1);
+  else if (action === 'entry-wave') enqueueEntry(5);
+  else if (action === 'entry-lanes') { entryLanes = entryLanes === 1 ? 2 : 1; renderScenarios(); }
+  else if (action === 'serve-entry') serveEntryBatch();
+  else if (action === 'exit-one') enqueueExit(1);
+  else if (action === 'exit-wave') enqueueExit(3);
+  else if (action === 'exit-lanes') { exitLanes = exitLanes === 1 ? 2 : 1; renderScenarios(); }
+  else if (action === 'serve-exit') serveExitBatch();
+}
 function pickFree(preferred = null) {
   if (preferred && preferred.state === 'free') return preferred;
   const free = slots.filter(s => s.state === 'free');
@@ -480,7 +703,11 @@ function exitVehicle(slot) {
   const vehicle = completed?.ok ? completed.vehicle : isIntegrationSession ? null : releaseSlot(slot);
   if (!vehicle) return;
   const plate = vehicle.plate;
-  removeVehicleGroup(slot);
+  const report = securityReports.find(record => record.slot === slot && ['reported','escalated'].includes(record.status));
+  const ticket = manualTickets.find(record => record.slot === slot && record.status === 'active');
+  if (report) report.status = 'vehicle_exited_unverified';
+  if (ticket) { ticket.status = 'completed'; ticket.closedAt = Date.now(); }
+  removeVehicleGroup(slot); clearSecurityMarker(slot);
   if (isIntegrationSession) {
     addIntegrationEvent('JUKIR', `Check-Out ${integrationFlow.sessionCode || integrationFlow.code} selesai; status User, Admin, dan PEMDA ikut diperbarui.`);
   }
