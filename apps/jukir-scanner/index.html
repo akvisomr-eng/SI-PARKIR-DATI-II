@@ -1038,14 +1038,42 @@ async function scanPhysical(mediaType) {
     const [fkRow] = await SIPARKIR_DB.select("siparkir_token_pos", "invoice_no=eq." + encodeURIComponent(fk));
     if (fkRow) {
       if (fkRow.redeemed_at) {
-        media = mediaType + " · KARCIS SUDAH DIPAKAI (" + new Date(fkRow.redeemed_at).toLocaleString("id-ID") + ")";
-        fkNote = ` Karcis ${fk} SUDAH DIPAKAI pada ${new Date(fkRow.redeemed_at).toLocaleString("id-ID")} oleh ${fkRow.redeemed_by || "-"}!`;
-        toast("❌ Karcis SUDAH DIPAKAI! Catat plat & laporkan ke Admin Lahan.");
+        toast("❌ Karcis SUDAH DIPAKAI! Check-in ditolak; catat plat & laporkan ke Admin Lahan.");
+        return;
+      }
+      let claim;
+      try {
+        // RPC atomik (migrasi 005) mencegah dua jukir menukar tiket yang sama bersamaan.
+        claim = await SIPARKIR_DB.rpc("siparkir_redeem_walkin", { p_invoice_no: fk, p_redeemed_by: JUKIR_ID });
+      } catch (e) {
+        // Kompatibilitas sementara sebelum migrasi: hanya fallback bila RPC belum tersedia.
+        if (!/PGRST202|could not find the function|schema cache/i.test(String(e && e.message || e))) {
+          toast("❌ Verifikasi karcis gagal. Check-in dibatalkan; coba lagi atau hubungi Admin.");
+          return;
+        }
+        try {
+          await SIPARKIR_DB.update("siparkir_token_pos", "id=eq." + fkRow.id, { redeemed_at: new Date().toISOString(), redeemed_by: JUKIR_ID });
+          claim = { ok: true };
+        } catch (fallbackError) {
+          console.warn("gagal menandai karcis terpakai", fallbackError);
+          toast("❌ Verifikasi karcis belum tersedia. Check-in dibatalkan; hubungi Admin Lahan.");
+          return;
+        }
+      }
+      if (!claim || claim.ok !== true) {
+        if (claim && claim.error === "ALREADY_REDEEMED") {
+          toast("❌ Karcis baru saja dipakai petugas lain. Check-in ditolak.");
+        } else if (claim && claim.error === "NOT_FOUND") {
+          media = mediaType + " · Karcis TIDAK TERVERIFIKASI";
+          fkNote = ` Karcis ${fk} TIDAK terdaftar di POS!`;
+          toast("⚠ Karcis " + fk + " tidak terdaftar — catat & laporkan!");
+        } else {
+          toast("❌ Penukaran karcis ditolak (" + ((claim && claim.error) || "RESPON_TIDAK_VALID") + ").");
+        }
+        if (!claim || claim.error !== "NOT_FOUND") return;
       } else {
         media = mediaType + " · Karcis " + fk + " ✓";
         fkNote = ` Karcis ${fk} TERVERIFIKASI & DITANDAI TERPAKAI (${fkRow.token_qty} Token, ${SIPARKIR_DB.formatRp(fkRow.total_rp)}).`;
-        try { await SIPARKIR_DB.update("siparkir_token_pos", "id=eq." + fkRow.id, { redeemed_at: new Date().toISOString(), redeemed_by: JUKIR_ID }); }
-        catch (e) { console.warn("gagal menandai karcis terpakai", e); }
       }
     } else { media = mediaType + " · Karcis TIDAK TERVERIFIKASI"; fkNote = ` Karcis ${fk} TIDAK terdaftar di POS!`; toast("⚠ Karcis " + fk + " tidak terdaftar — catat & laporkan!"); }
   }

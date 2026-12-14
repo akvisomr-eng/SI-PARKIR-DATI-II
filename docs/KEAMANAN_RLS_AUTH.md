@@ -1,33 +1,35 @@
 # KEAMANAN, LOGIN & RLS — Panduan Produksi
 
-## Apa yang berubah
-1. **Login wajib** di semua aplikasi (email + kata sandi, Supabase Auth). Layar login muncul otomatis; aplikasi terkunci sampai masuk.
-2. **RLS (Row Level Security)** menggantikan policy demo `allow_all_demo_*`:
-   - **Publik hanya baca**: tarif, zona, kapasitas, berita, media hub.
-   - **Staf terautentikasi** (read/write): warga, sesi parkir, booking, audit, absensi, GPS, laporan pungli, cuti/izin, perawatan aset.
-   - **Manajerial** (baca: staf; tulis: hanya role `admin`/`superadmin`): jukir, payroll, aset, top-up POS, watchlist, CMS, integrasi.
-3. **RPC booking** (`siparkir_book_slot`, `siparkir_cancel_booking`, `siparkir_release_expired`) hanya bisa dipanggil `authenticated`.
-4. **WebAuthn server-verified** (masalah #6): sidik jari diverifikasi DI SERVER oleh Edge Function `webauthn-attendance` (challenge + attestation/assertion + counter anti-replay). Absensi ditulis server setelah verifikasi — perangkat tidak bisa memalsukan hasil.
+## Yang disiapkan dalam RLS/Auth (005 masih STAGED)
+1. **Login gate** tersedia di semua aplikasi (email + kata sandi via Supabase Auth); setiap aplikasi membatasi role di UI.
+2. Migration 005 menyiapkan RLS untuk publik (baca data referensi), operasi, manajerial, Event, dan Akuntansi. Migration **belum diterapkan**; hak akses saat ini tetap ditentukan oleh skema/policy live.
+3. RPC booking dirancang untuk akun `authenticated`; sebelum produksi, otorisasi RPC harus mengikat pemilik booking ke identitas akun (kini `p_user_id` masih dapat diberikan dari client).
+4. **WebAuthn server-verified** tersedia melalui Edge Function `webauthn-attendance` (challenge + attestation/assertion + counter anti-replay). Absensi ditulis server setelah verifikasi.
 
 ## Model role (app_metadata)
 `{ "role": "superadmin" | "admin" | "jukir" | "user", "attendant_id": "JK-042" }` — set via Supabase Dashboard → Authentication → Users → Edit user → **Raw App Meta Data**.
 
 ## URUTAN DEPLOY YANG AMAN (penting!)
-1. `git push` (repo memuat: login gate, edge function, migration 004 selesai diterapkan, workflow release).
-2. Tunggu Pages redeploy (~1–2 menit) + Actions build APK selesai.
-3. **Buat akun** di Supabase Dashboard → Authentication → Users → **Add user** (centang Auto Confirm). Disarankan:
-   | Akun contoh | role (app_metadata) | Catatan |
-   |---|---|---|
-   | superadmin@dati2.go.id | superadmin | Panel Super Admin |
-   | admin@dati2.go.id | admin | Dashboard Admin Lahan |
-   | jukir@dati2.go.id | jukir + attendant_id JK-042 | Scanner Jukir + sidik jari |
-   | warga@dati2.go.id | user | Aplikasi Warga |
-4. **Kunci publik**: jalankan migration `supabase/migrations/005_rls_lockdown.sql` di SQL Editor (atau minta agent yang punya akses connector menjalankannya).
-   ⚠ Jangan jalankan 005 SEBELUM langkah 3 — staf akan terkunci (tidak ada akun untuk login) dan aplikasi lama berhenti bekerja.
-5. Verifikasi:
-   - Buka salah satu aplikasi → layar login tampil.
-   - Login sebagai admin → data tampil; login akun warga → Super Admin menolak masuk.
-   - `curl` dengan anon key ke `…/rest/v1/siparkir_users` → `[]` (bukan data warga).
+
+> **Jangan terapkan migration 005 dulu.** Migration ini masih STAGED dan bukan pengganti isolasi data per pengguna. Aplikasi saat ini masih memakai persona warga/jukir hardcoded (`USR-001` / `JK-042`); kebijakan operasional `TO authenticated` karena itu belum mengikat data sesi/reservasi ke pemilik akun. Setiap akun yang berhasil login berpotensi mengakses data operasional lintas pengguna. Sebelum produksi, wajib rancang dan terapkan pemetaan `auth.uid()` ke profil warga/jukir, lalu uji RLS dengan akun dari setiap role.
+
+Langkah aman sebelum lockdown:
+1. `git push` kode ke branch yang ditetapkan dan verifikasi deployment (Pages + APK workflow).
+2. Pastikan project Supabase berstatus sehat; verifikasi skema/tabel dan akun role aktif melalui dashboard.
+3. Selesaikan pemetaan identitas akun ke profil, dan pastikan seluruh query serta RPC mematuhi pemetaan tersebut.
+4. Review SQL 005 pada skema live; jalankan hanya setelah uji hak akses lintas-role lulus.
+5. Setelah penerapan, uji login, akses terbatas per role, alur karcis Walk-In, dan RPC reservasi sebelum mengumumkan siap produksi.
+
+**Perbaikan yang sudah masuk ke file 005 (belum diterapkan):** RLS di-enable eksplisit untuk semua tabel `siparkir_*`; policy Event tenant dan Akuntansi yang sebelumnya terhapus saat pembersihan policy dibangun kembali; verifikasi karcis Walk-In memakai RPC atomik satu-kali-pakai. Ini memperbaiki celah implementasi migration, tetapi **tidak** menyelesaikan pemetaan warga/jukir ke `auth.uid()`.
+
+Akun contoh untuk uji (pastikan akun tersedia dan role `app_metadata` benar; jangan menaruh kata sandi di repo/chat):
+
+| Akun contoh | role (`app_metadata`) | Catatan |
+|---|---|---|
+| superadmin@dati2.go.id | superadmin | Panel Super Admin |
+| admin@dati2.go.id | admin | Dashboard Admin Lahan |
+| jukir@dati2.go.id | jukir + attendant_id JK-042 | Scanner Jukir + sidik jari |
+| warga@dati2.go.id | user | Aplikasi Warga |
 
 ## Rollback darurat (bila 005 bermasalah)
 ```sql
