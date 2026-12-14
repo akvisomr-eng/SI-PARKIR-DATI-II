@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SI-PARKIR DATI II — Portal 4 Aplikasi Terpisah (Terintegrasi Supabase)</title>
+<title>SI-PARKIR DATI II — Portal Aplikasi & Simulasi 3D</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; min-height: 100vh; }
@@ -26,6 +26,8 @@
   .btn-amber:hover { background: #b45309; }
   .btn-dark { background: #1e293b; }
   .btn-dark:hover { background: #334155; }
+  .btn-teal { background: #0e7490; }
+  .btn-teal:hover { background: #155e75; }
 
   .hero3d { background: radial-gradient(900px 420px at 50% -10%, #124E66, #051C2C) !important; color:#fff !important; text-align:center; padding:40px 16px 34px !important; }
   .hero-logo { width:96px;height:96px;border-radius:26px;object-fit:cover;border:2px solid rgba(255,214,110,.6); box-shadow:0 12px 40px rgba(0,0,0,.5), 0 0 0 6px rgba(255,214,110,.12); margin-bottom:14px; }
@@ -44,8 +46,8 @@
   <header class="hero hero3d">
     <img src="assets/logo-3d.png" alt="Logo SI PARKIR DATI II" class="hero-logo">
     <h1>SI-PARKIR <span>DATI II</span></h1>
-    <p style="margin-top:2px;">Arsitektur 4 Aplikasi Terpisah · Satu Database Terpadu</p>
-    <p>Masing-masing peran berjalan sebagai aplikasi mandiri, namun seluruh transaksi, saldo token, posisi parkir, dan laporan pungli tersinkronisasi secara real-time melalui satu database terpadu di <strong>Supabase</strong>.</p>
+    <p style="margin-top:2px;">4 Aplikasi Operasional · 1 Simulasi 3D · Satu Database Terpadu</p>
+    <p>Masing-masing peran berjalan sebagai aplikasi mandiri, sementara simulasi 3D interaktif memberi gambaran visual arus kendaraan dan kapasitas zona tanpa mengubah transaksi riil.</p>
     <div class="db-badge" id="db-status">⏳ Memeriksa koneksi Supabase...</div>
   </header>
 
@@ -85,6 +87,15 @@
           <div class="meta">Endpoint: /superadmin-pemda/index.html</div>
         </div>
         <a class="btn btn-dark" href="superadmin-pemda/index.html" target="_blank">Buka Super Admin Pemda ↗</a>
+      </div>
+
+      <div class="app-card">
+        <div>
+          <h2><span style="font-size:42px;line-height:1;margin-right:8px;">🅿️</span>5. Simulasi 3D Zona Parkir</h2>
+          <p>Visualisasikan 48 petak parkir dalam ruang 3D. Klik petak, atur sudut kamera, simulasikan kendaraan masuk/keluar, filter jenis kendaraan, dan amati perubahan okupansi secara langsung. Data demo berjalan lokal dan tidak menyentuh transaksi live.</p>
+          <div class="meta">Endpoint: /simulasi-3d/index.html · Demo mandiri · WebGL</div>
+        </div>
+        <a class="btn btn-teal" href="simulasi-3d/index.html">Jalankan Simulasi 3D ↗</a>
       </div>
     </div>
   </main>
