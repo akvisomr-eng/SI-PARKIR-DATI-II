@@ -106,6 +106,13 @@ export function createCrossAppFlow(slot, { code, type, plate, zone, userId = 'US
   } };
 }
 
+export function cancelCrossAppFlow(flow, now = Date.now()) {
+  if (!flow || flow.stage !== 'qr_ready') return { ok: false, error: 'BAD_STATE' };
+  if (!freeReservation(flow.slot)) return { ok: false, error: 'RESERVATION_LOST' };
+  flow.stage = 'cancelled'; flow.cancelledAt = now;
+  return { ok: true, flow };
+}
+
 export function scanCrossAppFlow(flow, tokenBalance, sessionCode, now = Date.now()) {
   if (!flow || flow.stage !== 'qr_ready' || !flow.slot) return { ok: false, error: 'BAD_STATE' };
   const due = flow.type === 'SP' ? 0 : ({ R2: 1, R3: 2, R4: 3 })[flow.type];

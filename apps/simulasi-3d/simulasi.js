@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {
   createParkingLayout, summarizeSlots, makeScenario, occupySlot, releaseSlot,
-  reserveSlot, freeReservation, VEHICLE_PRICES, createCrossAppFlow,
+  reserveSlot, freeReservation, VEHICLE_PRICES, createCrossAppFlow, cancelCrossAppFlow,
   scanCrossAppFlow, reconcileCrossAppFlow, acknowledgePemdaFlow, completeCrossAppFlow,
 } from './simulasi-core.mjs';
 
@@ -334,6 +334,7 @@ function integrationStatus() {
     admin_verified: 'Sesi direkonsiliasi Admin Lahan',
     pemda_verified: 'Rekap tercatat pada dashboard Pemda',
     completed: 'Check-Out selesai · petak tersedia',
+    cancelled: 'QR dibatalkan · petak tersedia',
   })[integrationFlow?.stage] || 'Belum ada transaksi demo';
 }
 function flowFacts() {
@@ -353,7 +354,7 @@ function rolePanelMarkup() {
   if (integrationRole === 'user') {
     content = `<h4>📱 Aplikasi User · Reservasi &amp; token</h4><p>Buat QR demo pada petak kosong. Token hanya saldo contoh di browser ini.</p>
       <div class="role-kpis"><div class="role-kpi"><small>Saldo demo</small><strong>${userTokenBalance} token</strong></div><div class="role-kpi"><small>Status transaksi</small><strong>${status}</strong></div><div class="role-kpi"><small>Tarif</small><strong>${flow ? money(flow.fareRp) : 'Saat check-in'}</strong></div></div>
-      ${flow ? `<div class="role-detail">${detail} · ${escapeHtml(flow.sessionCode || flow.code)}</div>${qrMarkup}${flow.stage === 'completed' ? `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat transaksi berikutnya</button></div>` : ''}` : `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat QR demo</button></div>`}`;
+      ${flow ? `<div class="role-detail">${detail} · ${escapeHtml(flow.sessionCode || flow.code)}</div>${qrMarkup}${['completed','cancelled'].includes(flow.stage) ? `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat transaksi berikutnya</button></div>` : ''}` : `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat QR demo</button></div>`}`;
   } else if (integrationRole === 'jukir') {
     const canCheckIn = flow?.stage === 'qr_ready', canCheckOut = ['active','admin_verified','pemda_verified'].includes(flow?.stage);
     content = `<h4>📷 Aplikasi Jukir · Scan &amp; sesi</h4><p>Simulasikan scan QR yang sama, lalu lakukan check-out untuk melepas petak.</p>
@@ -412,7 +413,7 @@ function flowForQr() { return integrationFlow?.stage === 'qr_ready'; }
 function setIntegrationRole(role) { integrationRole = role; renderIntegration(); }
 function runIntegrationAction(action) {
   if (action === 'create') {
-    if (integrationFlow && integrationFlow.stage !== 'completed') { showToast('Selesaikan atau reset transaksi demo yang sedang berjalan.'); return; }
+    if (integrationFlow && !['completed','cancelled'].includes(integrationFlow.stage)) { showToast('Selesaikan atau batalkan transaksi demo yang sedang berjalan.'); return; }
     const slotId = $('integration-slot')?.value;
     const slot = slots.find(item => item.id === slotId) || pickFree();
     const type = $('integration-type')?.value || 'R2';
@@ -496,7 +497,14 @@ function showSelection(slot) {
     const out = document.createElement('button'); out.className = 'soft-btn'; out.textContent = '↗ Simulasikan Keluar'; out.addEventListener('click', () => exitVehicle(slot)); actions.append(out);
   } else if (slot.state === 'reserved') {
     $('selected-desc').textContent = `${slot.reservation.code} · ${slot.reservation.label}. Petak ini disisihkan; klik “Jalankan Otomatis” untuk melihat arus zona.`;
-    const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => { freeReservation(slot); logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out'); updateUI(); showSelection(slot); }); actions.append(cancel);
+    const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => {
+      const isQrReservation = integrationFlow?.slot === slot && integrationFlow.stage === 'qr_ready';
+      if (isQrReservation) cancelCrossAppFlow(integrationFlow);
+      else freeReservation(slot);
+      logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out');
+      if (isQrReservation) addIntegrationEvent('USER', `QR ${integrationFlow.code} dibatalkan; reservasi petak dilepas.`);
+      updateUI(); showSelection(slot);
+    }); actions.append(cancel);
   } else {
     $('selected-desc').textContent = `Petak siap digunakan. Simulasikan kendaraan masuk untuk mengubah okupansi dan omzet demo.`;
     const enter = document.createElement('button'); enter.className = 'primary-btn'; enter.textContent = '＋ Simulasikan Masuk'; enter.addEventListener('click', () => openModal(slot)); actions.append(enter);

@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import {
   createParkingLayout, summarizeSlots, makeScenario,
   occupySlot, releaseSlot, reserveSlot, freeReservation,
-  createCrossAppFlow, scanCrossAppFlow, reconcileCrossAppFlow,
+  createCrossAppFlow, cancelCrossAppFlow, scanCrossAppFlow, reconcileCrossAppFlow,
   acknowledgePemdaFlow, completeCrossAppFlow,
   VEHICLE_PRICES, SCENARIOS,
 } from '../apps/simulasi-3d/simulasi-core.mjs';
@@ -77,6 +77,12 @@ assert.equal(created.flow.stage, 'completed');
 assert.equal(flowSlot.state, 'free', 'Jukir check-out releases the shared bay');
 assert.equal(completeCrossAppFlow(created.flow).ok, false, 'check-out cannot be applied twice');
 assert.equal(reconcileCrossAppFlow(created.flow).ok, false, 'completed transaction cannot be reconciled again');
+const cancelled = createCrossAppFlow(slots[3], { code: 'QR-CANCEL-001', type: 'R2', plate: 'S 3456 EF', zone: 'Zona A' });
+assert.equal(cancelled.ok, true);
+assert.equal(cancelCrossAppFlow(cancelled.flow).ok, true, 'User can cancel an unscanned QR reservation');
+assert.equal(cancelled.flow.stage, 'cancelled');
+assert.equal(slots[3].state, 'free', 'cancelled QR releases its shared bay');
+assert.equal(cancelCrossAppFlow(cancelled.flow).ok, false, 'QR cancellation cannot be repeated');
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = fs.readFileSync(resolve(root, 'apps/simulasi-3d/index.html'), 'utf8');
