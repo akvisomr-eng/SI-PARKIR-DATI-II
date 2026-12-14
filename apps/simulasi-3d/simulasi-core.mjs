@@ -92,3 +92,58 @@ export function freeReservation(slot) {
   slot.reservation = null;
   return true;
 }
+
+export function createCrossAppFlow(slot, { code, type, plate, zone, userId = 'USR-DEMO-001', now = Date.now() } = {}) {
+  if (!slot || !VEHICLE_TYPES.includes(type) || !plate || !code) return { ok: false, error: 'BAD_FLOW' };
+  const reservation = { code, label: 'QR User App · menunggu scan Jukir' };
+  if (!reserveSlot(slot, reservation)) return { ok: false, error: 'SLOT_UNAVAILABLE' };
+  return { ok: true, flow: {
+    code, type, plate, zone, userId, slot,
+    stage: 'qr_ready', createdAt: now, tokenCharged: 0,
+    fareRp: 0, padRp: 0, jukirRp: 0, operationsRp: 0,
+    sessionCode: null, checkedInAt: null, adminVerifiedAt: null,
+    pemdaAcknowledgedAt: null, checkedOutAt: null,
+  } };
+}
+
+export function scanCrossAppFlow(flow, tokenBalance, sessionCode, now = Date.now()) {
+  if (!flow || flow.stage !== 'qr_ready' || !flow.slot) return { ok: false, error: 'BAD_STATE' };
+  const due = flow.type === 'SP' ? 0 : ({ R2: 1, R3: 2, R4: 3 })[flow.type];
+  if (!Number.isInteger(due)) return { ok: false, error: 'BAD_VEHICLE' };
+  if (Number(tokenBalance) < due) return { ok: false, error: 'INSUFFICIENT_TOKEN', due };
+  if (flow.slot.state !== 'reserved' || flow.slot.reservation?.code !== flow.code) return { ok: false, error: 'RESERVATION_LOST' };
+  freeReservation(flow.slot);
+  const vehicle = { type: flow.type, plate: flow.plate, arrival: new Date(now), since: now };
+  if (!occupySlot(flow.slot, vehicle)) {
+    reserveSlot(flow.slot, { code: flow.code, label: 'QR User App · menunggu scan Jukir' });
+    return { ok: false, error: 'SLOT_UNAVAILABLE' };
+  }
+  const fareRp = VEHICLE_PRICES[flow.type];
+  const padRp = Math.round(fareRp * 0.60);
+  const jukirRp = Math.round(fareRp * 0.25);
+  const operationsRp = fareRp - padRp - jukirRp;
+  flow.stage = 'active'; flow.sessionCode = sessionCode; flow.checkedInAt = now;
+  flow.tokenCharged = due; flow.fareRp = fareRp; flow.padRp = padRp;
+  flow.jukirRp = jukirRp; flow.operationsRp = operationsRp;
+  return { ok: true, tokenBalance: Number(tokenBalance) - due, vehicle, fareRp, padRp, jukirRp, operationsRp };
+}
+
+export function reconcileCrossAppFlow(flow, now = Date.now()) {
+  if (!flow || flow.stage !== 'active') return { ok: false, error: 'BAD_STATE' };
+  flow.stage = 'admin_verified'; flow.adminVerifiedAt = now;
+  return { ok: true, flow };
+}
+
+export function acknowledgePemdaFlow(flow, now = Date.now()) {
+  if (!flow || flow.stage !== 'admin_verified') return { ok: false, error: 'BAD_STATE' };
+  flow.stage = 'pemda_verified'; flow.pemdaAcknowledgedAt = now;
+  return { ok: true, flow };
+}
+
+export function completeCrossAppFlow(flow, now = Date.now()) {
+  if (!flow || !['active','admin_verified','pemda_verified'].includes(flow.stage)) return { ok: false, error: 'BAD_STATE' };
+  const vehicle = releaseSlot(flow.slot);
+  if (!vehicle) return { ok: false, error: 'SESSION_NOT_ACTIVE' };
+  flow.stage = 'completed'; flow.checkedOutAt = now;
+  return { ok: true, vehicle, flow };
+}

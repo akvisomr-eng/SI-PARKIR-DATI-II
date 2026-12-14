@@ -5,6 +5,8 @@ import { dirname, resolve } from 'node:path';
 import {
   createParkingLayout, summarizeSlots, makeScenario,
   occupySlot, releaseSlot, reserveSlot, freeReservation,
+  createCrossAppFlow, scanCrossAppFlow, reconcileCrossAppFlow,
+  acknowledgePemdaFlow, completeCrossAppFlow,
   VEHICLE_PRICES, SCENARIOS,
 } from '../apps/simulasi-3d/simulasi-core.mjs';
 
@@ -44,17 +46,54 @@ assert.deepEqual(summarizeSlots(slots), { active: 1, reserved: 0, free: 47, occu
 const scenarioRepeat = makeScenario(slots, 2, 1_800_000_000_000);
 assert.deepEqual(scenarioRepeat, makeScenario(slots, 2, 1_800_000_000_000), 'scenario presets must be reproducible');
 
+// One simulated transaction is shared by User, Jukir, site admin, and Pemda views.
+const flowSlot = slots[2];
+const created = createCrossAppFlow(flowSlot, {
+  code: 'QR-DEMO-001', type: 'R4', plate: 'S 4321 CD', zone: 'Zona A', userId: 'USR-DEMO-001', now: 1_800_000_000_000,
+});
+assert.equal(created.ok, true);
+assert.equal(flowSlot.state, 'reserved', 'creating a User QR reserves its selected bay');
+assert.equal(created.flow.stage, 'qr_ready');
+const lowBalance = scanCrossAppFlow(created.flow, 2, 'SES-LOW', 1_800_000_000_001);
+assert.deepEqual(lowBalance, { ok: false, error: 'INSUFFICIENT_TOKEN', due: 3 });
+assert.equal(flowSlot.state, 'reserved', 'failed check-in leaves the User reservation intact');
+const checkIn = scanCrossAppFlow(created.flow, 12, 'SES-DEMO-001', 1_800_000_000_002);
+assert.equal(checkIn.ok, true);
+assert.equal(checkIn.tokenBalance, 9, 'R4 check-in deducts three demo tokens once');
+assert.equal(created.flow.stage, 'active');
+assert.equal(flowSlot.state, 'occupied', 'Jukir check-in updates the shared parking bay');
+assert.equal(checkIn.fareRp, 6000);
+assert.equal(checkIn.padRp, 3600);
+assert.equal(checkIn.jukirRp, 1500);
+assert.equal(checkIn.operationsRp, 900);
+assert.equal(checkIn.padRp + checkIn.jukirRp + checkIn.operationsRp, checkIn.fareRp, 'demo allocation must reconcile exactly');
+assert.equal(reconcileCrossAppFlow(created.flow, 1_800_000_000_003).ok, true);
+assert.equal(created.flow.stage, 'admin_verified');
+assert.equal(acknowledgePemdaFlow(created.flow, 1_800_000_000_004).ok, true);
+assert.equal(created.flow.stage, 'pemda_verified');
+const checkOut = completeCrossAppFlow(created.flow, 1_800_000_000_005);
+assert.equal(checkOut.ok, true);
+assert.equal(created.flow.stage, 'completed');
+assert.equal(flowSlot.state, 'free', 'Jukir check-out releases the shared bay');
+assert.equal(completeCrossAppFlow(created.flow).ok, false, 'check-out cannot be applied twice');
+assert.equal(reconcileCrossAppFlow(created.flow).ok, false, 'completed transaction cannot be reconciled again');
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = fs.readFileSync(resolve(root, 'apps/simulasi-3d/index.html'), 'utf8');
 const appScript = fs.readFileSync(resolve(root, 'apps/simulasi-3d/simulasi.js'), 'utf8');
 const portal = fs.readFileSync(resolve(root, 'apps/index.html'), 'utf8');
 assert.match(page, /<canvas id="park-canvas"/, 'the simulation page must provide a real WebGL canvas');
 assert.match(page, /type="module" src="\.\/simulasi\.js"/, 'the simulation entry must load as a browser module');
+assert.match(page, /data-role-tab="user"[\s\S]*data-role-tab="jukir"[\s\S]*data-role-tab="admin"[\s\S]*data-role-tab="pemda"/, 'the integration demo must expose all four app perspectives');
+assert.match(page, /qrcode-generator\.js/, 'the demo QR generator must be served locally');
 assert.match(appScript, /from '\.\/vendor\/three\.module\.js'/, 'the offline Three.js dependency must be local');
+assert.match(appScript, /createCrossAppFlow[\s\S]*scanCrossAppFlow[\s\S]*reconcileCrossAppFlow[\s\S]*acknowledgePemdaFlow[\s\S]*completeCrossAppFlow/, 'the app must wire the complete cross-role transaction lifecycle');
 assert.doesNotMatch(appScript + page, /SIPARKIR_DB|supabase-client|fetch\(/, 'the local demo must not read or write production data');
 assert.match(portal, /href="simulasi-3d\/index\.html"/, 'the portal must link to the 3D simulation');
 const pageIds = new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const usedIds = new Set([...appScript.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]));
-const missingIds = [...usedIds].filter(id => !pageIds.has(id));
+const dynamicIds = new Set(['integration-qr', 'integration-slot', 'integration-type']);
+const missingIds = [...usedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
 assert.deepEqual(missingIds, [], 'all fixed UI selectors must exist in the simulation page');
+for (const id of dynamicIds) assert.match(appScript, new RegExp(`id="${id}"`), `dynamic integration control ${id} must be rendered`);
 console.log('3D simulation checks passed (48 bays, 3 presets, transitions, local WebGL assets, portal link, UI selectors, no Supabase calls).');
