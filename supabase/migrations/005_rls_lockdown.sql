@@ -120,7 +120,9 @@ CREATE OR REPLACE FUNCTION public.siparkir_redeem_walkin(p_invoice_no text, p_re
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp AS $$
-DECLARE v_ticket public.siparkir_token_pos%ROWTYPE;
+DECLARE
+  v_ticket public.siparkir_token_pos%ROWTYPE;
+  v_count integer;
 BEGIN
   IF public.siparkir_role() NOT IN ('jukir','admin','superadmin') THEN
     RETURN jsonb_build_object('ok', false, 'error', 'FORBIDDEN');
@@ -134,8 +136,19 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'BAD_INVOICE');
   END IF;
 
+  SELECT count(*) INTO v_count
+    FROM public.siparkir_token_pos
+   WHERE invoice_no = trim(p_invoice_no)
+     AND user_id = 'WALK-IN';
+  IF v_count = 0 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'NOT_FOUND');
+  ELSIF v_count > 1 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'DUPLICATE_INVOICE');
+  END IF;
+
   UPDATE public.siparkir_token_pos
-     SET redeemed_at = now(), redeemed_by = coalesce(nullif(trim(p_redeemed_by), ''), 'UNKNOWN')
+     SET redeemed_at = now(),
+         redeemed_by = coalesce(nullif(trim(p_redeemed_by), ''), 'UNKNOWN')
    WHERE invoice_no = trim(p_invoice_no)
      AND user_id = 'WALK-IN'
      AND redeemed_at IS NULL
