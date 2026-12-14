@@ -25,6 +25,8 @@ export function createParkingLayout(rows = 4, columns = 12) {
       pad: null,
       edge: null,
       sensor: null,
+      securityFlag: null,
+      securityMarker: null,
     };
   });
 }
@@ -75,7 +77,64 @@ export function releaseSlot(slot) {
   slot.state = 'free';
   slot.vehicle = null;
   slot.reservation = null;
+  slot.securityFlag = null;
   return vehicle;
+}
+
+export function normalizePlate(value) {
+  return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+export function findParkedVehicle(slots, query) {
+  const normalizedQuery = normalizePlate(query);
+  if (normalizedQuery.length < 3) return null;
+  return slots.find(slot => slot.state === 'occupied'
+    && normalizePlate(slot.vehicle?.plate) === normalizedQuery) ?? null;
+}
+
+export function flagVehicleForReview(slot, report, now = Date.now()) {
+  if (!slot || slot.state !== 'occupied' || !report?.caseId) return { ok: false, error: 'VEHICLE_NOT_PARKED' };
+  if (slot.securityFlag?.status === 'reported') return { ok: false, error: 'ALREADY_REPORTED' };
+  slot.securityFlag = { caseId: report.caseId, reportedPlate: report.reportedPlate, reason: report.reason, status: 'reported', reportedAt: now };
+  return { ok: true, flag: slot.securityFlag };
+}
+
+export function reviewVehicleFlag(slot, now = Date.now()) {
+  if (!slot?.securityFlag || slot.securityFlag.status !== 'reported') return { ok: false, error: 'NO_OPEN_REPORT' };
+  slot.securityFlag.status = 'reviewed'; slot.securityFlag.reviewedAt = now;
+  return { ok: true, flag: slot.securityFlag };
+}
+
+export function serveEntryQueue(queue, slots, lanes = 1, now = Date.now()) {
+  const capacity = Math.max(0, Math.floor(Number(lanes) || 0));
+  const served = [];
+  while (served.length < capacity && queue.length) {
+    const slot = slots.find(item => item.state === 'free');
+    if (!slot) break;
+    const next = queue[0];
+    if (!next || !VEHICLE_TYPES.includes(next.type) || !next.plate) break;
+    const vehicle = { type: next.type, plate: next.plate, arrival: new Date(now), since: now };
+    if (!occupySlot(slot, vehicle)) break;
+    queue.shift(); served.push({ slot, vehicle: slot.vehicle, queueItem: next });
+  }
+  return { served, waiting: queue.length, blocked: queue.length > 0 && !slots.some(item => item.state === 'free') };
+}
+
+export function serveExitQueue(queue, lanes = 1) {
+  const capacity = Math.max(0, Math.floor(Number(lanes) || 0));
+  const served = [];
+  while (served.length < capacity && queue.length) {
+    const next = queue.shift();
+    const vehicle = releaseSlot(next?.slot);
+    if (vehicle) served.push({ slot: next.slot, vehicle, queueItem: next });
+  }
+  return { served, waiting: queue.length };
+}
+
+export function estimateQueueWait(queueLength, lanes = 1, secondsPerVehicle = 45) {
+  const count = Math.max(0, Math.floor(Number(queueLength) || 0));
+  const laneCount = Math.max(1, Math.floor(Number(lanes) || 1));
+  return Math.ceil(count / laneCount) * Math.max(1, Number(secondsPerVehicle) || 45);
 }
 
 export function reserveSlot(slot, reservation) {

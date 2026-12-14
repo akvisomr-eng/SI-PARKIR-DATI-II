@@ -6,7 +6,8 @@ import {
   createParkingLayout, summarizeSlots, makeScenario,
   occupySlot, releaseSlot, reserveSlot, freeReservation,
   createCrossAppFlow, cancelCrossAppFlow, scanCrossAppFlow, reconcileCrossAppFlow,
-  acknowledgePemdaFlow, completeCrossAppFlow,
+  acknowledgePemdaFlow, completeCrossAppFlow, findParkedVehicle, flagVehicleForReview,
+  reviewVehicleFlag, serveEntryQueue, serveExitQueue, estimateQueueWait,
   VEHICLE_PRICES, SCENARIOS,
 } from '../apps/simulasi-3d/simulasi-core.mjs';
 
@@ -84,6 +85,37 @@ assert.equal(cancelled.flow.stage, 'cancelled');
 assert.equal(slots[3].state, 'free', 'cancelled QR releases its shared bay');
 assert.equal(cancelCrossAppFlow(cancelled.flow).ok, false, 'QR cancellation cannot be repeated');
 
+// Find-my-vehicle and safety reports are location-by-bay simulations, not GPS or criminal findings.
+const parked = slots.find(slot => slot.state === 'occupied');
+assert.ok(parked);
+assert.equal(findParkedVehicle(slots, parked.vehicle.plate.replaceAll(' ', '').toLowerCase()), parked);
+assert.equal(findParkedVehicle(slots, parked.vehicle.plate.slice(0, 4)), null, 'partial plates do not identify or flag a vehicle');
+assert.equal(findParkedVehicle(slots, 'xy'), null, 'short plate queries are rejected');
+const flag = flagVehicleForReview(parked, { caseId:'KASUS-TEST-1', reportedPlate:parked.vehicle.plate, reason:'Laporan demo' }, 100);
+assert.equal(flag.ok, true);
+assert.equal(parked.securityFlag.status, 'reported');
+assert.equal(flagVehicleForReview(parked, { caseId:'KASUS-TEST-2' }).error, 'ALREADY_REPORTED');
+assert.equal(reviewVehicleFlag(parked, 200).ok, true);
+assert.equal(parked.securityFlag.status, 'reviewed');
+
+// Entry/exist queue service respects active lanes and never pushes arrivals into a full zone.
+const queueSlots = createParkingLayout(1, 3);
+assert.equal(reserveSlot(queueSlots[2], { code:'RSV-Q' }), true);
+const arrivals = [
+  { id:'IN-1', type:'R2', plate:'S 1001 AA' },
+  { id:'IN-2', type:'R4', plate:'S 1002 AB' },
+  { id:'IN-3', type:'R3', plate:'S 1003 AC' },
+];
+const entryService = serveEntryQueue(arrivals, queueSlots, 2, 1_800_000_000_100);
+assert.equal(entryService.served.length, 2, 'two open entry lanes serve two vehicles per pulse');
+assert.equal(entryService.waiting, 1);
+assert.equal(entryService.blocked, true, 'remaining arrivals wait when no empty bays remain');
+const exits = entryService.served.map(item => ({ slot:item.slot }));
+const exitService = serveExitQueue(exits, 1);
+assert.equal(exitService.served.length, 1, 'exit service observes its lane capacity');
+assert.equal(exitService.waiting, 1);
+assert.equal(estimateQueueWait(5, 2), 135);
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = fs.readFileSync(resolve(root, 'apps/simulasi-3d/index.html'), 'utf8');
 const appScript = fs.readFileSync(resolve(root, 'apps/simulasi-3d/simulasi.js'), 'utf8');
@@ -92,13 +124,15 @@ assert.match(page, /<canvas id="park-canvas"/, 'the simulation page must provide
 assert.match(page, /type="module" src="\.\/simulasi\.js"/, 'the simulation entry must load as a browser module');
 assert.match(page, /data-role-tab="user"[\s\S]*data-role-tab="jukir"[\s\S]*data-role-tab="admin"[\s\S]*data-role-tab="pemda"/, 'the integration demo must expose all four app perspectives');
 assert.match(page, /qrcode-generator\.js/, 'the demo QR generator must be served locally');
+assert.match(page, /data-scenario-tab="no-phone"[\s\S]*data-scenario-tab="find"[\s\S]*data-scenario-tab="security"[\s\S]*data-scenario-tab="queues"/, 'the page must expose all four operational scenario exercises');
+assert.match(page, /href="#scenario-lab"/, 'the scenario exercises must be easy to jump to from the introduction');
 assert.match(appScript, /from '\.\/vendor\/three\.module\.js'/, 'the offline Three.js dependency must be local');
 assert.match(appScript, /createCrossAppFlow[\s\S]*scanCrossAppFlow[\s\S]*reconcileCrossAppFlow[\s\S]*acknowledgePemdaFlow[\s\S]*completeCrossAppFlow/, 'the app must wire the complete cross-role transaction lifecycle');
 assert.doesNotMatch(appScript + page, /SIPARKIR_DB|supabase-client|fetch\(/, 'the local demo must not read or write production data');
 assert.match(portal, /href="simulasi-3d\/index\.html"/, 'the portal must link to the 3D simulation');
 const pageIds = new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const usedIds = new Set([...appScript.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]));
-const dynamicIds = new Set(['integration-qr', 'integration-slot', 'integration-type']);
+const dynamicIds = new Set(['integration-qr', 'integration-slot', 'integration-type', 'manual-vehicle-type', 'manual-plate', 'track-plate', 'track-plate-options', 'security-plate', 'security-plate-options', 'security-reason']);
 const missingIds = [...usedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
 assert.deepEqual(missingIds, [], 'all fixed UI selectors must exist in the simulation page');
 for (const id of dynamicIds) assert.match(appScript, new RegExp(`id="${id}"`), `dynamic integration control ${id} must be rendered`);
