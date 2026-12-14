@@ -1,5 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import { createParkingLayout, summarizeSlots, makeScenario, occupySlot, releaseSlot, reserveSlot, freeReservation, VEHICLE_PRICES } from './simulasi-core.mjs';
+import {
+  createParkingLayout, summarizeSlots, makeScenario, occupySlot, releaseSlot,
+  reserveSlot, freeReservation, VEHICLE_PRICES, createCrossAppFlow, cancelCrossAppFlow,
+  scanCrossAppFlow, reconcileCrossAppFlow, acknowledgePemdaFlow, completeCrossAppFlow,
+} from './simulasi-core.mjs';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('park-canvas');
@@ -42,6 +46,12 @@ let toastTimer;
 let clock = new THREE.Clock();
 const price = VEHICLE_PRICES;
 const typeNames = { SP: 'Sepeda', R2: 'Motor roda 2', R3: 'Kendaraan roda 3', R4: 'Mobil roda 4' };
+let integrationRole = 'user';
+let integrationFlow = null;
+let integrationEvents = [];
+let integrationSeq = 0;
+let userTokenBalance = 12;
+let padTotal = 0, jukirCommissionTotal = 0, operationsTotal = 0;
 const vehicleColors = ['#55c7ab', '#6fa8ff', '#f0b455', '#e77d89', '#a18aea', '#e5edf0', '#4ba4a0'];
 
 function mat(color, roughness = 0.76, extra = {}) {
@@ -210,18 +220,20 @@ function motorModel(color, tricycle = false, bicycle = false) {
   }
   return group;
 }
-function createVehicle(slot, type, plate, color = vehicleColors[Math.floor(Math.random() * vehicleColors.length)], arrival = new Date()) {
-  const vehicle = { type, plate, color, arrival, since: Date.now() };
-  if (!occupySlot(slot, vehicle)) return false;
-  const isCar = type === 'R4';
-  const group = isCar ? carModel(color) : motorModel(color, type === 'R3', type === 'SP');
+function createVehicleVisual(slot, vehicle) {
+  const color = vehicle.color || vehicleColors[Math.floor(Math.random() * vehicleColors.length)];
+  const group = vehicle.type === 'R4' ? carModel(color) : motorModel(color, vehicle.type === 'R3', vehicle.type === 'SP');
   group.position.set(slot.x, 0.08, slot.z);
   // Face toward the aisle for each bay.
   group.rotation.y = slot.row === 0 || slot.row === 2 ? 0 : Math.PI;
   group.traverse(obj => { if (obj.isMesh && obj !== slot.pad) { obj.castShadow = true; obj.receiveShadow = true; } });
-  scene.add(group);
-  slot.group = group;
-  vehicleGroups.set(slot.id, group);
+  scene.add(group); slot.group = group; vehicleGroups.set(slot.id, group);
+  return group;
+}
+function createVehicle(slot, type, plate, color = vehicleColors[Math.floor(Math.random() * vehicleColors.length)], arrival = new Date()) {
+  const vehicle = { type, plate, color, arrival, since: Date.now() };
+  if (!occupySlot(slot, vehicle)) return false;
+  createVehicleVisual(slot, vehicle);
   return true;
 }
 
@@ -233,7 +245,21 @@ function removeVehicleGroup(slot) {
   vehicleGroups.delete(slot.id);
 }
 
+function resetIntegrationState() {
+  integrationFlow = null; integrationEvents = []; integrationSeq = 0; userTokenBalance = 12;
+  padTotal = 0; jukirCommissionTotal = 0; operationsTotal = 0;
+}
+function recordRevenueSplit(amount) {
+  const total = Number(amount) || 0;
+  const pad = Math.round(total * 0.60);
+  const jukir = Math.round(total * 0.25);
+  const operations = total - pad - jukir;
+  padTotal += pad; jukirCommissionTotal += jukir; operationsTotal += operations;
+  return { pad, jukir, operations };
+}
+
 function seed(scenarioIndex = currentScenarioIndex) {
+  resetIntegrationState();
   currentScenarioIndex = scenarioIndex;
   slots.forEach(slot => { removeVehicleGroup(slot); slot.state = 'free'; slot.vehicle = null; slot.reservation = null; });
   revenue = 0;
@@ -243,6 +269,9 @@ function seed(scenarioIndex = currentScenarioIndex) {
   ));
   scenario.reservations.forEach(item => reserveSlot(slots[item.slotIndex], { code: item.code, label: item.label }));
   revenue = scenario.revenue;
+  padTotal = Math.round(revenue * 0.60);
+  jukirCommissionTotal = Math.round(revenue * 0.25);
+  operationsTotal = revenue - padTotal - jukirCommissionTotal;
   logEvent('Masuk', `Simulasi dimulai · ${scenario.vehicles.length} kendaraan sudah berada di zona.`, 'in');
   logEvent('Reservasi', `${scenario.reservations.length} petak memiliki reservasi aktif.`, 'reserve');
   updateUI();
@@ -276,6 +305,7 @@ function updateUI() {
   $('occ-sub').textContent = `${c.free} kosong · ${c.reserved} reservasi · ${c.active} kendaraan aktif`;
   $('zone-caption').textContent = $('zone-select').selectedOptions[0].textContent.replace(' · ', ' · ');
   slots.forEach(updateSlotVisual);
+  renderIntegration();
 }
 function logEvent(title, desc, kind = 'in') {
   const row = document.createElement('div'); row.className = 'event';
@@ -289,6 +319,143 @@ function showToast(text) {
   $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
 }
+function addIntegrationEvent(role, description) {
+  integrationEvents.unshift({ role, description, time: new Date() });
+  integrationEvents = integrationEvents.slice(0, 12);
+  renderIntegration();
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+}
+function integrationStatus() {
+  return ({
+    qr_ready: 'QR dibuat · menunggu scan Jukir',
+    active: 'Check-In aktif · sesi parkir berjalan',
+    admin_verified: 'Sesi direkonsiliasi Admin Lahan',
+    pemda_verified: 'Rekap tercatat pada dashboard Pemda',
+    completed: 'Check-Out selesai · petak tersedia',
+    cancelled: 'QR dibatalkan · petak tersedia',
+  })[integrationFlow?.stage] || 'Belum ada transaksi demo';
+}
+function flowFacts() {
+  if (!integrationFlow) return { slot: '—', plate: '—', code: '—', type: '—' };
+  return { slot: integrationFlow.slot.id, plate: integrationFlow.plate, code: integrationFlow.sessionCode || integrationFlow.code, type: typeNames[integrationFlow.type] };
+}
+function rolePanelMarkup() {
+  const flow = integrationFlow, facts = flowFacts(), status = escapeHtml(integrationStatus());
+  const zoneName = escapeHtml($('zone-select').selectedOptions[0].textContent);
+  const countsNow = counts();
+  const openSlots = slots.filter(slot => slot.state === 'free');
+  const slotOptions = openSlots.map(slot => `<option value="${slot.id}"${slot === selectedSlot ? ' selected' : ''}>${slot.id}</option>`).join('');
+  const detail = flow ? `${escapeHtml(facts.plate)} · ${escapeHtml(facts.type)} · Petak ${escapeHtml(facts.slot)} · ${escapeHtml(zoneName)}` : 'Belum ada sesi lintas aplikasi. Mulai dari Aplikasi User untuk membuat QR demo.';
+  const qrMarkup = flow && flow.stage === 'qr_ready'
+    ? `<div class="role-qr"><div id="integration-qr" aria-label="QR transaksi demo"></div><div><strong>${escapeHtml(flow.code)}</strong><p>QR lokal untuk simulasi check-in. Tidak memuat pembayaran atau data live.</p></div></div>` : '';
+  let content = '';
+  if (integrationRole === 'user') {
+    content = `<h4>📱 Aplikasi User · Reservasi &amp; token</h4><p>Buat QR demo pada petak kosong. Token hanya saldo contoh di browser ini.</p>
+      <div class="role-kpis"><div class="role-kpi"><small>Saldo demo</small><strong>${userTokenBalance} token</strong></div><div class="role-kpi"><small>Status transaksi</small><strong>${status}</strong></div><div class="role-kpi"><small>Tarif</small><strong>${flow ? money(flow.fareRp) : 'Saat check-in'}</strong></div></div>
+      ${flow ? `<div class="role-detail">${detail} · ${escapeHtml(flow.sessionCode || flow.code)}</div>${qrMarkup}${['completed','cancelled'].includes(flow.stage) ? `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat transaksi berikutnya</button></div>` : ''}` : `<div class="role-action-row"><select id="integration-type" aria-label="Jenis kendaraan"><option value="R2">Motor · 1 token</option><option value="R3">Roda 3 · 2 token</option><option value="R4">Mobil · 3 token</option><option value="SP">Sepeda · gratis</option></select><select id="integration-slot" aria-label="Pilih petak">${slotOptions}</select><button class="primary-btn" type="button" data-integration-action="create">＋ Buat QR demo</button></div>`}`;
+  } else if (integrationRole === 'jukir') {
+    const canCheckIn = flow?.stage === 'qr_ready', canCheckOut = ['active','admin_verified','pemda_verified'].includes(flow?.stage);
+    content = `<h4>📷 Aplikasi Jukir · Scan &amp; sesi</h4><p>Simulasikan scan QR yang sama, lalu lakukan check-out untuk melepas petak.</p>
+      <div class="role-kpis"><div class="role-kpi"><small>Status sesi</small><strong>${status}</strong></div><div class="role-kpi"><small>Jukir · estimasi</small><strong>${money(flow?.jukirRp || 0)}</strong></div><div class="role-kpi"><small>Token User</small><strong>${flow ? flow.tokenCharged : '—'}</strong></div></div>
+      <div class="role-detail">${detail}${flow?.sessionCode ? ` · Sesi ${escapeHtml(flow.sessionCode)}` : ''}</div><div class="role-action-row">${canCheckIn ? '<button class="primary-btn" type="button" data-integration-action="scan">▦ Simulasikan Scan &amp; Check-In</button>' : ''}${canCheckOut ? '<button class="soft-btn" type="button" data-integration-action="checkout">↗ Check-Out</button>' : ''}${!flow ? '<span class="role-detail">Menunggu QR dibuat oleh User App.</span>' : ''}</div>`;
+  } else if (integrationRole === 'admin') {
+    content = `<h4>🅿 Dashboard Admin Lahan · Rekonsiliasi</h4><p>Pantau okupansi dan pendapatan zona yang sama; validasi sesi demo sebelum rekap Pemda.</p>
+      <div class="role-kpis"><div class="role-kpi"><small>Okupansi</small><strong>${countsNow.occupied}/${countsNow.total} · ${Math.round(countsNow.occupied / countsNow.total * 100)}%</strong></div><div class="role-kpi"><small>PAD demo</small><strong>${money(padTotal)}</strong></div><div class="role-kpi"><small>Pendapatan transaksi</small><strong>${money(flow?.fareRp || 0)}</strong></div></div>
+      <div class="role-detail">${detail}<br>Status lintas aplikasi: ${status}.<br>Pembagian demo transaksi: PAD ${money(flow?.padRp || 0)} · Jukir ${money(flow?.jukirRp || 0)} · Operasional ${money(flow?.operationsRp || 0)} (asumsi demo 60/25/sisa).</div>
+      <div class="role-action-row">${flow?.stage === 'active' ? '<button class="primary-btn" type="button" data-integration-action="reconcile">✓ Rekonsiliasi sesi</button>' : ''}${!flow ? '<span class="role-detail">Belum ada sesi untuk direkonsiliasi.</span>' : ''}</div>`;
+  } else {
+    content = `<h4>🏛 Super Admin Pemda · Ringkasan &amp; audit</h4><p>Rekap PAD berasal dari transaksi simulasi pada zona terpilih; bukan data penerimaan resmi.</p>
+      <div class="role-kpis"><div class="role-kpi"><small>PAD demo terkumpul</small><strong>${money(padTotal)}</strong></div><div class="role-kpi"><small>Komisi jukir</small><strong>${money(jukirCommissionTotal)}</strong></div><div class="role-kpi"><small>Operasional</small><strong>${money(operationsTotal)}</strong></div></div>
+      <div class="role-detail">Zona: ${zoneName}<br>${detail}<br>Status audit: ${status}. Tarif dan alokasi 60% PAD / 25% jukir / sisa operasional hanya asumsi demo, bukan kebijakan resmi.</div>
+      <div class="role-action-row">${flow?.stage === 'admin_verified' ? '<button class="primary-btn" type="button" data-integration-action="acknowledge">✓ Catat pada rekap demo</button>' : ''}${!flow ? '<span class="role-detail">Ringkasan seed zona ditampilkan; buat transaksi User untuk mencoba jejak audit.</span>' : ''}</div>`;
+  }
+  return content;
+}
+function renderIntegration() {
+  const panel = $('role-panel');
+  if (!panel) return;
+  panel.innerHTML = rolePanelMarkup();
+  const stepRole = ({ user:'user', jukir:'jukir', admin:'admin', pemda:'pemda' })[integrationRole];
+  document.querySelectorAll('[data-role-tab]').forEach(tab => {
+    const active = tab.dataset.roleTab === integrationRole;
+    tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active));
+  });
+  document.querySelectorAll('[data-flow-step]').forEach(step => {
+    const order = ['user','jukir','admin','pemda'];
+    const activeIndex = order.indexOf(stepRole), index = order.indexOf(step.dataset.flowStep);
+    step.classList.toggle('active', index === activeIndex);
+    step.classList.toggle('done', Boolean(integrationFlow) && index < (integrationFlow.stage === 'qr_ready' ? 1 : integrationFlow.stage === 'active' ? 2 : integrationFlow.stage === 'admin_verified' ? 3 : 4));
+  });
+  const feed = $('integration-feed');
+  if (integrationEvents.length) {
+    feed.replaceChildren(...integrationEvents.map(event => {
+      const row = document.createElement('div'); row.className = 'feed-row';
+      const role = document.createElement('span'); role.className = 'feed-role'; role.textContent = event.role;
+      const text = document.createElement('span'); text.textContent = `${event.description} · ${new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(event.time)}`;
+      row.append(role, text); return row;
+    }));
+  } else {
+    const empty = document.createElement('div'); empty.className = 'feed-empty';
+    empty.textContent = 'Aktivitas lintas-app akan tercatat di sini, mulai dari QR User hingga ringkasan PAD.';
+    feed.replaceChildren(empty);
+  }
+  const qrTarget = $('integration-qr');
+  if (qrTarget && flowForQr()) {
+    try {
+      const qr = window.qrcode(0, 'M'); qr.addData(`SIPARKIR-DEMO|${integrationFlow.code}|${integrationFlow.zone}|${integrationFlow.slot.id}|${integrationFlow.type}|${integrationFlow.plate}`);
+      qr.make(); qrTarget.innerHTML = qr.createSvgTag(2, 4, { text: 'QR transaksi simulasi SI-PARKIR' });
+    } catch (error) { qrTarget.textContent = 'QR tidak dapat dibuat pada browser ini.'; console.warn('QR lokal gagal dibuat.', error); }
+  }
+}
+function flowForQr() { return integrationFlow?.stage === 'qr_ready'; }
+function setIntegrationRole(role) { integrationRole = role; renderIntegration(); }
+function runIntegrationAction(action) {
+  if (action === 'create') {
+    if (integrationFlow && !['completed','cancelled'].includes(integrationFlow.stage)) { showToast('Selesaikan atau batalkan transaksi demo yang sedang berjalan.'); return; }
+    const slotId = $('integration-slot')?.value;
+    const slot = slots.find(item => item.id === slotId) || pickFree();
+    const type = $('integration-type')?.value || 'R2';
+    const code = `QR-${Date.now().toString(36).toUpperCase()}-${String(++integrationSeq).padStart(2,'0')}`;
+    const result = createCrossAppFlow(slot, { code, type, plate: plateFor(type), zone: $('zone-select').selectedOptions[0].textContent, now: Date.now() });
+    if (!result.ok) { showToast(result.error === 'SLOT_UNAVAILABLE' ? 'Petak tidak kosong; pilih petak lain.' : 'QR demo tidak dapat dibuat.'); renderIntegration(); return; }
+    integrationFlow = result.flow; selectedSlot = slot;
+    addIntegrationEvent('USER', `QR ${code} dibuat untuk ${integrationFlow.plate} di petak ${slot.id}; saldo ${userTokenBalance} token.`);
+    logEvent('QR User', `${code} · petak ${slot.id} menunggu scan Jukir.`, 'reserve');
+    showSelection(slot); updateUI(); setIntegrationRole('user'); showToast(`QR demo dibuat · ${slot.id}`);
+  } else if (action === 'scan' && integrationFlow) {
+    const sessionCode = `SES-${Date.now().toString(36).toUpperCase()}`;
+    const result = scanCrossAppFlow(integrationFlow, userTokenBalance, sessionCode);
+    if (!result.ok) { showToast(result.error === 'INSUFFICIENT_TOKEN' ? `Saldo kurang · perlu ${result.due} token.` : 'QR tidak dapat diproses pada status ini.'); return; }
+    userTokenBalance = result.tokenBalance; revenue += result.fareRp;
+    padTotal += result.padRp; jukirCommissionTotal += result.jukirRp; operationsTotal += result.operationsRp;
+    createVehicleVisual(integrationFlow.slot, result.vehicle);
+    addIntegrationEvent('JUKIR', `QR ${integrationFlow.code} dipindai · Check-In ${sessionCode} · tarif ${money(result.fareRp)}.`);
+    logEvent('Check-In Jukir', `${integrationFlow.plate} · sesi ${sessionCode} · ${money(result.fareRp)}`, 'in');
+    updateUI(); showToast(`Check-In berhasil · ${sessionCode}`);
+  } else if (action === 'reconcile' && integrationFlow) {
+    const result = reconcileCrossAppFlow(integrationFlow);
+    if (!result.ok) return;
+    addIntegrationEvent('ADMIN LAHAN', `Sesi ${integrationFlow.sessionCode} diverifikasi · okupansi ${counts().occupied}/${counts().total} · PAD demo ${money(padTotal)}.`);
+    updateUI(); showToast('Sesi direkonsiliasi oleh Admin Lahan.');
+  } else if (action === 'acknowledge' && integrationFlow) {
+    const result = acknowledgePemdaFlow(integrationFlow);
+    if (!result.ok) return;
+    addIntegrationEvent('SUPER ADMIN', `Rekap PAD demo ${money(integrationFlow.padRp)} dicatat untuk audit zona ${integrationFlow.zone}.`);
+    updateUI(); showToast('Rekap demo Pemda diperbarui.');
+  } else if (action === 'checkout' && integrationFlow) {
+    const result = completeCrossAppFlow(integrationFlow);
+    if (!result.ok) { showToast('Sesi tidak aktif atau sudah Check-Out.'); return; }
+    removeVehicleGroup(integrationFlow.slot);
+    addIntegrationEvent('JUKIR', `Check-Out ${integrationFlow.sessionCode} selesai; status User, Admin, dan PEMDA ikut diperbarui.`);
+    logEvent('Check-Out Jukir', `${integrationFlow.plate} · petak ${integrationFlow.slot.id} kembali kosong.`, 'out');
+    selectedSlot = integrationFlow.slot; updateUI(); showSelection(integrationFlow.slot); showToast('Check-Out selesai · semua tampilan tersinkron.');
+  }
+}
+$('role-panel').addEventListener('click', event => { const button = event.target.closest('[data-integration-action]'); if (button) runIntegrationAction(button.dataset.integrationAction); });
+document.querySelectorAll('[data-role-tab]').forEach(tab => tab.addEventListener('click', () => setIntegrationRole(tab.dataset.roleTab)));
+document.querySelectorAll('[data-flow-step]').forEach(step => step.addEventListener('click', () => setIntegrationRole(step.dataset.flowStep)));
 function pickFree(preferred = null) {
   if (preferred && preferred.state === 'free') return preferred;
   const free = slots.filter(s => s.state === 'free');
@@ -303,14 +470,20 @@ function enterVehicle(slot, type) {
   const plate = plateFor(type);
   if (!createVehicle(slot, type, plate)) { showToast('Petak tidak lagi tersedia. Pilih petak kosong lain.'); return; }
   revenue += price[type];
+  recordRevenueSplit(price[type]);
   logEvent('Masuk', `${typeNames[type]} · ${plate} · petak ${slot.id}`, 'in');
   selectedSlot = slot; updateUI(); showToast(`${typeNames[type]} masuk di petak ${slot.id}`); showSelection(slot);
 }
 function exitVehicle(slot) {
-  const vehicle = releaseSlot(slot);
+  const isIntegrationSession = integrationFlow && integrationFlow.slot === slot && ['active','admin_verified','pemda_verified'].includes(integrationFlow.stage);
+  const completed = isIntegrationSession ? completeCrossAppFlow(integrationFlow) : null;
+  const vehicle = completed?.ok ? completed.vehicle : isIntegrationSession ? null : releaseSlot(slot);
   if (!vehicle) return;
   const plate = vehicle.plate;
   removeVehicleGroup(slot);
+  if (isIntegrationSession) {
+    addIntegrationEvent('JUKIR', `Check-Out ${integrationFlow.sessionCode || integrationFlow.code} selesai; status User, Admin, dan PEMDA ikut diperbarui.`);
+  }
   logEvent('Keluar', `${plate} · petak ${slot.id} tersedia kembali`, 'out');
   selectedSlot = slot; updateUI(); showToast(`${plate} keluar · petak ${slot.id} kini kosong`); showSelection(slot);
 }
@@ -324,7 +497,14 @@ function showSelection(slot) {
     const out = document.createElement('button'); out.className = 'soft-btn'; out.textContent = '↗ Simulasikan Keluar'; out.addEventListener('click', () => exitVehicle(slot)); actions.append(out);
   } else if (slot.state === 'reserved') {
     $('selected-desc').textContent = `${slot.reservation.code} · ${slot.reservation.label}. Petak ini disisihkan; klik “Jalankan Otomatis” untuk melihat arus zona.`;
-    const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => { freeReservation(slot); logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out'); updateUI(); showSelection(slot); }); actions.append(cancel);
+    const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => {
+      const isQrReservation = integrationFlow?.slot === slot && integrationFlow.stage === 'qr_ready';
+      if (isQrReservation) cancelCrossAppFlow(integrationFlow);
+      else freeReservation(slot);
+      logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out');
+      if (isQrReservation) addIntegrationEvent('USER', `QR ${integrationFlow.code} dibatalkan; reservasi petak dilepas.`);
+      updateUI(); showSelection(slot);
+    }); actions.append(cancel);
   } else {
     $('selected-desc').textContent = `Petak siap digunakan. Simulasikan kendaraan masuk untuk mengubah okupansi dan omzet demo.`;
     const enter = document.createElement('button'); enter.className = 'primary-btn'; enter.textContent = '＋ Simulasikan Masuk'; enter.addEventListener('click', () => openModal(slot)); actions.append(enter);
