@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import {
-  createParkingLayout, summarizeSlots, makeScenario,
+  createParkingLayout, summarizeSlots, makeScenario, EVENT_PROFILES, calculateEventDemand,
   occupySlot, releaseSlot, reserveSlot, freeReservation,
   createCrossAppFlow, cancelCrossAppFlow, scanCrossAppFlow, reconcileCrossAppFlow,
   acknowledgePemdaFlow, completeCrossAppFlow, findParkedVehicle, flagVehicleForReview,
@@ -115,25 +115,40 @@ const exitService = serveExitQueue(exits, 1);
 assert.equal(exitService.served.length, 1, 'exit service observes its lane capacity');
 assert.equal(exitService.waiting, 1);
 assert.equal(estimateQueueWait(5, 2), 135);
+assert.equal(estimateQueueWait(2, 0), Number.POSITIVE_INFINITY, 'closed gate lanes keep the queue waiting');
+assert.ok(EVENT_PROFILES.cfd && EVENT_PROFILES.wedding && EVENT_PROFILES.bazaar);
+const cfdDemand = calculateEventDemand(EVENT_PROFILES.cfd);
+assert.equal(cfdDemand.totalVehicles, 360);
+assert.equal(cfdDemand.peakVehicles, 126);
+assert.equal(cfdDemand.requiredLanes, 7, 'peak capacity estimate includes service time and arrival window');
+const weddingStress = calculateEventDemand({ ...EVENT_PROFILES.wedding, serviceSeconds:90 });
+assert.ok(weddingStress.requiredLanes > calculateEventDemand(EVENT_PROFILES.wedding).requiredLanes);
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const page = fs.readFileSync(resolve(root, 'apps/simulasi-3d/index.html'), 'utf8');
 const appScript = fs.readFileSync(resolve(root, 'apps/simulasi-3d/simulasi.js'), 'utf8');
 const portal = fs.readFileSync(resolve(root, 'apps/index.html'), 'utf8');
+const eventPortal = fs.readFileSync(resolve(root, 'apps/penyelenggara-event/index.html'), 'utf8');
 assert.match(page, /<canvas id="park-canvas"/, 'the simulation page must provide a real WebGL canvas');
 assert.match(page, /type="module" src="\.\/simulasi\.js"/, 'the simulation entry must load as a browser module');
 assert.match(page, /data-role-tab="user"[\s\S]*data-role-tab="jukir"[\s\S]*data-role-tab="admin"[\s\S]*data-role-tab="pemda"/, 'the integration demo must expose all four app perspectives');
 assert.match(page, /qrcode-generator\.js/, 'the demo QR generator must be served locally');
 assert.match(page, /data-scenario-tab="no-phone"[\s\S]*data-scenario-tab="find"[\s\S]*data-scenario-tab="security"[\s\S]*data-scenario-tab="queues"/, 'the page must expose all four operational scenario exercises');
+assert.match(page, /data-scenario-tab="event"/, 'the simulator must offer a dedicated event planning mode');
 assert.match(page, /href="#scenario-lab"/, 'the scenario exercises must be easy to jump to from the introduction');
+assert.match(eventPortal, /simulasi-3d\/index\.html\?scenario=event#scenario-lab/, 'event organizers can jump directly from the event app into event planning simulation');
 assert.match(appScript, /from '\.\/vendor\/three\.module\.js'/, 'the offline Three.js dependency must be local');
 assert.match(appScript, /createCrossAppFlow[\s\S]*scanCrossAppFlow[\s\S]*reconcileCrossAppFlow[\s\S]*acknowledgePemdaFlow[\s\S]*completeCrossAppFlow/, 'the app must wire the complete cross-role transaction lifecycle');
 assert.doesNotMatch(appScript + page, /SIPARKIR_DB|supabase-client|fetch\(/, 'the local demo must not read or write production data');
 assert.match(portal, /href="simulasi-3d\/index\.html"/, 'the portal must link to the 3D simulation');
 const pageIds = new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const usedIds = new Set([...appScript.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]));
-const dynamicIds = new Set(['integration-qr', 'integration-slot', 'integration-type', 'manual-vehicle-type', 'manual-plate', 'track-plate', 'track-plate-options', 'security-plate', 'security-plate-options', 'security-reason']);
+const dynamicIds = new Set(['integration-qr', 'integration-slot', 'integration-type', 'manual-vehicle-type', 'manual-plate', 'track-plate', 'track-plate-options', 'security-plate', 'security-plate-options', 'security-reason', 'event-profile', 'event-visitors', 'event-peak', 'event-vehicle-rate', 'event-window', 'event-service', 'event-emergency', 'event-entry-lanes', 'event-exit-lanes', 'event-motor-share', 'event-offline', 'event-rain', 'event-gate-failure']);
+const templateGeneratedIds = new Set(['event-visitors', 'event-peak', 'event-vehicle-rate', 'event-window', 'event-service', 'event-emergency', 'event-entry-lanes', 'event-exit-lanes', 'event-motor-share']);
 const missingIds = [...usedIds].filter(id => !pageIds.has(id) && !dynamicIds.has(id));
 assert.deepEqual(missingIds, [], 'all fixed UI selectors must exist in the simulation page');
-for (const id of dynamicIds) assert.match(appScript, new RegExp(`id="${id}"`), `dynamic integration control ${id} must be rendered`);
+for (const id of dynamicIds) {
+  if (templateGeneratedIds.has(id)) assert.ok(appScript.includes(`'${id}'`), `template-generated scenario control ${id} must be rendered`);
+  else assert.match(appScript, new RegExp(`id="${id}"`), `dynamic integration control ${id} must be rendered`);
+}
 console.log('3D simulation checks passed (48 bays, 3 presets, transitions, local WebGL assets, portal link, UI selectors, no Supabase calls).');

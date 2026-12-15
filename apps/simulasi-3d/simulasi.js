@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {
-  createParkingLayout, summarizeSlots, makeScenario, occupySlot, releaseSlot,
+  createParkingLayout, summarizeSlots, makeScenario, EVENT_PROFILES, calculateEventDemand,
+  occupySlot, releaseSlot,
   reserveSlot, freeReservation, VEHICLE_PRICES, createCrossAppFlow, cancelCrossAppFlow,
   scanCrossAppFlow, reconcileCrossAppFlow, acknowledgePemdaFlow, completeCrossAppFlow,
   findParkedVehicle, flagVehicleForReview, reviewVehicleFlag,
@@ -54,7 +55,11 @@ let integrationEvents = [];
 let integrationSeq = 0;
 let userTokenBalance = 12;
 let padTotal = 0, jukirCommissionTotal = 0, operationsTotal = 0;
-let scenarioTab = 'no-phone';
+const scenarioTabOptions = new Set(['no-phone','find','security','queues','event']);
+const requestedScenarioTab = new URLSearchParams(window.location.search).get('scenario');
+let scenarioTab = scenarioTabOptions.has(requestedScenarioTab) ? requestedScenarioTab : 'no-phone';
+let eventDraft = { ...EVENT_PROFILES.cfd, offline:false, rain:false, gateFailure:false };
+let eventConfig = null;
 let manualTickets = [];
 let manualTicketSeq = 0;
 let trackedVehicle = null;
@@ -303,9 +308,9 @@ function refreshQueueModels() {
 function resetScenarioState() {
   manualTickets = []; manualTicketSeq = 0; trackedVehicle = null; trackingMessage = '';
   securityReports = []; securitySeq = 0; entryQueue = []; exitQueue = []; queueSeq = 0;
-  entryLanes = 1; exitLanes = 1;
+  entryLanes = 1; exitLanes = 1; eventConfig = null; eventDraft = { ...EVENT_PROFILES.cfd, offline:false, rain:false, gateFailure:false };
   refreshQueueModels();
-  slots.forEach(slot => { clearSecurityMarker(slot); slot.securityFlag = null; });
+  slots.forEach(slot => { clearSecurityMarker(slot); slot.securityFlag = null; slot.eventRole = null; });
 }
 
 function resetIntegrationState() {
@@ -476,6 +481,11 @@ function renderIntegration() {
   }
 }
 function flowForQr() { return integrationFlow?.stage === 'qr_ready'; }
+function queueWaitText(count, lanes, secondsPerVehicle = 45) {
+  if (!count) return 'tidak ada antrean';
+  if (lanes <= 0) return 'menunggu gerbang pulih';
+  return `±${estimateQueueWait(count, lanes, secondsPerVehicle)} detik`;
+}
 function scenarioPanelMarkup() {
   const plates = slots.filter(slot => slot.state === 'occupied').map(slot => escapeHtml(slot.vehicle.plate));
   const ticketRows = manualTickets.slice(-8).reverse().map(ticket => `<div class="scenario-row"><span><strong>${escapeHtml(ticket.code)}</strong> · ${escapeHtml(ticket.plate)} · Petak ${escapeHtml(ticket.slot.id)} · ${ticket.status === 'active' ? 'aktif' : 'selesai'}</span>${ticket.status === 'active' ? `<button type="button" class="primary-btn" data-scenario-action="finish-ticket" data-ticket-id="${escapeHtml(ticket.id)}">Validasi tiket &amp; keluar</button>` : '<span>✓ selesai</span>'}</div>`).join('');
@@ -498,13 +508,32 @@ function scenarioPanelMarkup() {
     }).join('');
     return `<h4>Laporan kendaraan yang dicurigai / dilaporkan hilang</h4><p class="scenario-copy">Buat laporan untuk diuji alur eskalasi. “Mencurigakan” bukan bukti pencurian: cocokkan identitas, dokumen, nomor rangka/mesin oleh petugas berwenang, jaga rekaman akses, dan hubungi pemilik/pihak berwenang sesuai SOP. Jangan menghadang atau menuduh pengemudi hanya berdasarkan kecocokan plat.</p><div class="scenario-grid"><div class="scenario-block"><h5>Catat indikasi (demo)</h5><div class="scenario-controls"><input id="security-plate" list="security-plate-options" maxlength="14" autocomplete="off" placeholder="Plat yang dilaporkan" aria-label="Plat kendaraan yang dilaporkan"><datalist id="security-plate-options">${plates.map(plate => `<option value="${plate}"></option>`).join('')}</datalist><select id="security-reason" aria-label="Alasan laporan"><option>Laporan kehilangan dari pemilik</option><option>Ketidaksesuaian identitas kendaraan</option><option>Verifikasi rutin oleh petugas</option></select><button class="primary-btn" type="button" data-scenario-action="report-security">⚑ Catat laporan lokal</button></div><div class="scenario-note warn">Penanda amber di peta berarti “perlu pemeriksaan”, bukan vonis. Tidak ada notifikasi polisi atau laporan live yang dikirim.</div></div><div class="scenario-block"><h5>Kasus &amp; tindak lanjut</h5><div class="scenario-list">${reportRows || '<div class="feed-empty">Belum ada laporan simulasi.</div>'}</div></div></div>`;
   }
+  if (scenarioTab === 'event') {
+    const profileOptions = Object.values(EVENT_PROFILES).map(profile => `<option value="${profile.id}"${eventDraft.id === profile.id ? ' selected' : ''}>${escapeHtml(profile.name)}</option>`).join('');
+    const serviceSeconds = eventDraft.serviceSeconds * (eventDraft.offline ? 1.5 : 1) * (eventDraft.rain ? 1.35 : 1);
+    const demand = calculateEventDemand({ ...eventDraft, serviceSeconds });
+    const actualEntryLanes = Math.max(0, eventDraft.entryLanes - (eventDraft.gateFailure ? 1 : 0));
+    const usableBays = Math.max(0, 48 - eventDraft.emergencyBays);
+    const gateCapacity = actualEntryLanes * demand.serviceCapacity;
+    const projectedBacklog = Math.max(0, demand.peakVehicles - Math.min(usableBays, gateCapacity));
+    const profile = EVENT_PROFILES[eventDraft.id] || EVENT_PROFILES.cfd;
+    const stressText = [eventDraft.offline ? 'Jaringan/QR mati → alihkan ke tiket manual; waktu layanan naik.' : '', eventDraft.rain ? 'Hujan → waktu layanan dan risiko pejalan kaki meningkat.' : '', eventDraft.gateFailure ? 'Satu gerbang tidak berfungsi → kapasitas lajur masuk/keluar berkurang.' : ''].filter(Boolean).join(' ');
+    const activeText = eventConfig ? `<div class="scenario-result"><strong>${escapeHtml(eventConfig.name)} sedang aktif pada peta 3D.</strong> ${eventConfig.emergencyBays} petak disisihkan untuk darurat/operasi; lajur aktif ${eventConfig.actualEntryLanes} masuk dan ${eventConfig.actualExitLanes} keluar. Lonjakan simulasi akan mengisi antrean dan tetap menunggu bila lahan penuh.</div>` : '';
+    const eventField = (id,label,value,min,max) => `<label class="event-field"><span>${label}</span><input id="${id}" type="number" min="${min}" max="${max}" value="${value}"></label>`;
+    const eventFields = `<div class="event-fields"><label class="event-field"><span>Preset event</span><select id="event-profile">${profileOptions}</select></label>${eventField('event-visitors','Pengunjung diperkirakan',eventDraft.visitors,0,5000)}${eventField('event-peak','Datang pada puncak (%)',eventDraft.peakSharePct,0,100)}${eventField('event-vehicle-rate','Kendaraan / 100 orang',eventDraft.vehicleRatePer100,0,100)}${eventField('event-window','Durasi puncak (menit)',eventDraft.peakWindowMinutes,5,180)}${eventField('event-service','Layanan per kendaraan (detik)',eventDraft.serviceSeconds,10,300)}${eventField('event-emergency','Petak darurat/operasi',eventDraft.emergencyBays,1,8)}${eventField('event-entry-lanes','Lajur masuk',eventDraft.entryLanes,1,4)}${eventField('event-exit-lanes','Lajur keluar',eventDraft.exitLanes,1,4)}${eventField('event-motor-share','Kendaraan roda 2 (%)',eventDraft.motorcycleSharePct,0,100)}<label class="event-check"><input id="event-offline" type="checkbox" ${eventDraft.offline ? 'checked' : ''}> QR/jaringan mati</label><label class="event-check"><input id="event-rain" type="checkbox" ${eventDraft.rain ? 'checked' : ''}> Hujan / area licin</label><label class="event-check"><input id="event-gate-failure" type="checkbox" ${eventDraft.gateFailure ? 'checked' : ''}> Satu gerbang gagal</label></div>`;
+    return `<h4>Mode perencanaan event · skenario what-if</h4><p class="scenario-copy">Pilih profil Car Free Day, pernikahan, atau bazar/konser; ubah asumsi kedatangan puncak, petak darurat, dan lajur. Ini alat eksplorasi, bukan rekomendasi kapasitas final—angka harus diganti hasil survei venue, rekayasa lalu lintas, dan persetujuan pihak berwenang.</p>
+      <div class="scenario-grid"><div class="scenario-block"><h5>Asumsi &amp; skenario terburuk</h5>${eventFields}
+      <div class="scenario-note">${escapeHtml(profile.description)} Masukkan nilai venue sendiri; angka profil hanya contoh eksplorasi, bukan data lapangan.</div><div class="scenario-controls" style="margin-top:9px"><button class="primary-btn" type="button" data-scenario-action="apply-event">▶ Terapkan Event Mode</button><button class="soft-btn" type="button" data-scenario-action="event-wave" ${eventConfig ? '' : 'disabled'}>Simulasikan gelombang puncak</button><button class="soft-btn" type="button" data-scenario-action="event-queues">Buka tab antrean</button></div></div>
+      <div class="scenario-block"><h5>Proyeksi puncak · angka simulasi</h5><div class="event-projection"><div><small>Perkiraan kendaraan total</small><strong>${demand.totalVehicles}</strong></div><div><small>Datang pada window puncak</small><strong>${demand.peakVehicles}</strong></div><div><small>Petak normal tersedia</small><strong>${usableBays} / 48</strong></div><div><small>Lajur masuk saat ini</small><strong>${actualEntryLanes}</strong></div><div><small>Lajur minimal teoretis</small><strong>${demand.requiredLanes}</strong></div><div><small>Antrean terproyeksi</small><strong class="${projectedBacklog ? 'risk-value' : ''}">${projectedBacklog}</strong></div></div><div class="scenario-note ${projectedBacklog ? 'warn' : ''}">${projectedBacklog ? `Skenario ini melebihi kapasitas gabungan lahan/gerbang: sekitar ${projectedBacklog} kendaraan tertahan. Siapkan area limpahan resmi dan komunikasi kapasitas sebelum hari-H.` : 'Estimasi permintaan puncak berada di bawah kapasitas model. Tetap validasi akses darurat, drop-off, dan arus pejalan kaki.'} Asumsi: ${Math.round(serviceSeconds)} detik/kendaraan/lajur.</div>${stressText ? `<div class="scenario-note warn">${escapeHtml(stressText)}</div>` : ''}${activeText}</div></div>
+      <div class="scenario-note warn">Jangan parkir di jalur ambulans/pemadam atau jalur evakuasi. Car Free Day wajib menghormati penutupan jalan dan ruang pejalan kaki; pernikahan perlu area drop-off terpisah. Titik kumpul, kapasitas legal, dan rute darurat harus disahkan pemilik venue/instansi sebelum operasional.</div>`;
+  }
   const entryRows = entryQueue.length ? entryQueue.slice(0,6).map((item,index) => `<div class="queue-car">${index + 1}. ${escapeHtml(item.plate)} <span>· ${escapeHtml(item.type)}</span></div>`).join('') : '<span class="feed-empty">Antrean masuk kosong</span>';
   const exitRows = exitQueue.length ? exitQueue.slice(0,6).map((item,index) => `<div class="queue-car">${index + 1}. ${escapeHtml(item.plate)} <span>· ${escapeHtml(item.slot.id)}</span></div>`).join('') : '<span class="feed-empty">Antrean keluar kosong</span>';
   const capacity = counts();
   const fullWarning = capacity.free === 0 ? '<div class="scenario-note warn">Zona penuh: tahan check-in baru, informasikan kapasitas, arahkan pengunjung ke zona alternatif, dan prioritaskan arus keluar.</div>' : capacity.free <= 5 ? '<div class="scenario-note warn">Kapasitas hampir penuh: periksa okupansi dan jangan lepaskan antrean masuk melebihi jumlah petak kosong.</div>' : '<div class="scenario-note">SOP lonjakan: pra-validasi tiket/plat, buka lajur tambahan bila aman, arahkan kendaraan berurutan ke petak kosong, dan hentikan penerimaan bila zona penuh.</div>';
-  return `<h4>Penumpukan kendaraan di pintu masuk / keluar</h4><p class="scenario-copy">Tambahkan kendaraan ke antrean virtual yang tampak di lajur gerbang 3D. Satu kali “Layani antrean” mewakili satu pulsa layanan; buka 1 atau 2 lajur demo untuk melihat kapasitas pelayanan berubah. Estimasi waktu memakai asumsi simulasi 45 detik per kendaraan per lajur, bukan SLA nyata.</p>
-    <div class="queue-columns"><div class="queue-lane"><div class="queue-lane-head"><strong>↘ Pintu masuk</strong><span class="queue-count">${entryQueue.length} menunggu · ${entryLanes} lajur</span></div><div class="queue-list">${entryRows}</div><div class="queue-estimate">Estimasi tunggu demo: ±${estimateQueueWait(entryQueue.length,entryLanes)} detik · kapasitas kosong ${capacity.free} petak</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="entry-one">+1 kendaraan</button><button class="soft-btn" type="button" data-scenario-action="entry-wave">Lonjakan +5</button><button class="soft-btn" type="button" data-scenario-action="entry-lanes">Lajur: ${entryLanes} → ${entryLanes === 1 ? 2 : 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-entry" ${entryQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div>
-    <div class="queue-lane"><div class="queue-lane-head"><strong>↗ Pintu keluar</strong><span class="queue-count">${exitQueue.length} menunggu · ${exitLanes} lajur</span></div><div class="queue-list">${exitRows}</div><div class="queue-estimate">Estimasi tunggu demo: ±${estimateQueueWait(exitQueue.length,exitLanes)} detik · ${capacity.active} kendaraan di zona</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="exit-one">+1 kendaraan keluar</button><button class="soft-btn" type="button" data-scenario-action="exit-wave">Lonjakan +3</button><button class="soft-btn" type="button" data-scenario-action="exit-lanes">Lajur: ${exitLanes} → ${exitLanes === 1 ? 2 : 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-exit" ${exitQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div></div>${fullWarning}<div class="scenario-note">Kendaraan yang belum dilayani tetap menunggu; check-in tidak dipaksakan ke petak terisi. Pada situasi riil, petugas harus mengikuti prosedur keselamatan, akses darurat, dan arahan pengelola.</div>`;
+  return `<h4>Penumpukan kendaraan di pintu masuk / keluar</h4><p class="scenario-copy">Tambahkan kendaraan ke antrean virtual yang tampak di lajur gerbang 3D. Satu kali “Layani antrean” mewakili satu pulsa layanan; ubah jumlah lajur demo (0–4) untuk melihat kapasitas pelayanan berubah. Estimasi waktu memakai asumsi simulasi 45 detik per kendaraan per lajur, bukan SLA nyata.</p>
+    <div class="queue-columns"><div class="queue-lane"><div class="queue-lane-head"><strong>↘ Pintu masuk</strong><span class="queue-count">${entryQueue.length} menunggu · ${entryLanes} lajur</span></div><div class="queue-list">${entryRows}</div><div class="queue-estimate">Estimasi tunggu demo: ${queueWaitText(entryQueue.length,entryLanes,eventConfig?.serviceSeconds || 45)} · kapasitas kosong ${capacity.free} petak</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="entry-one">+1 kendaraan</button><button class="soft-btn" type="button" data-scenario-action="entry-wave">Lonjakan +5</button><button class="soft-btn" type="button" data-scenario-action="entry-lanes">Lajur: ${entryLanes} → ${entryLanes >= 4 ? 1 : entryLanes + 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-entry" ${entryQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div>
+    <div class="queue-lane"><div class="queue-lane-head"><strong>↗ Pintu keluar</strong><span class="queue-count">${exitQueue.length} menunggu · ${exitLanes} lajur</span></div><div class="queue-list">${exitRows}</div><div class="queue-estimate">Estimasi tunggu demo: ${queueWaitText(exitQueue.length,exitLanes,eventConfig?.serviceSeconds || 45)} · ${capacity.active} kendaraan di zona</div><div class="scenario-controls" style="margin-top:8px"><button class="soft-btn" type="button" data-scenario-action="exit-one">+1 kendaraan keluar</button><button class="soft-btn" type="button" data-scenario-action="exit-wave">Lonjakan +3</button><button class="soft-btn" type="button" data-scenario-action="exit-lanes">Lajur: ${exitLanes} → ${exitLanes >= 4 ? 1 : exitLanes + 1}</button><button class="primary-btn" type="button" data-scenario-action="serve-exit" ${exitQueue.length ? '' : 'disabled'}>Layani antrean</button></div></div></div>${fullWarning}<div class="scenario-note">Kendaraan yang belum dilayani tetap menunggu; check-in tidak dipaksakan ke petak terisi. Pada situasi riil, petugas harus mengikuti prosedur keselamatan, akses darurat, dan arahan pengelola.</div>`;
 }
 function renderScenarios() {
   const panel = $('scenario-panel');
@@ -568,6 +597,13 @@ $('scenario-panel').addEventListener('click', event => {
   const button = event.target.closest('[data-scenario-action]');
   if (button) runScenarioAction(button.dataset.scenarioAction, button.dataset);
 });
+$('scenario-panel').addEventListener('change', event => {
+  if (event.target.id === 'event-profile') {
+    const profile = EVENT_PROFILES[event.target.value] || EVENT_PROFILES.cfd;
+    eventDraft = { ...profile, offline:false, rain:false, gateFailure:false };
+    renderScenarios();
+  }
+});
 function enqueueEntry(count) {
   const types = ['R2','R2','R4','R3','SP'];
   for (let index = 0; index < count; index++) {
@@ -616,8 +652,70 @@ function serveExitBatch() {
   if (result.served.length) showToast(`${result.served.length} kendaraan keluar · ${result.waiting} masih antre.`);
   else showToast('Antrean keluar kosong atau kendaraan sudah tidak aktif.');
 }
+function readEventDraft() {
+  const profile = EVENT_PROFILES[$('event-profile')?.value] || EVENT_PROFILES.cfd;
+  const numeric = (id, fallback, min, max) => {
+    const raw = $(id)?.value;
+    const value = raw === '' || !Number.isFinite(Number(raw)) ? fallback : Number(raw);
+    return Math.max(min, Math.min(max, Math.floor(value)));
+  };
+  return {
+    ...profile,
+    visitors:numeric('event-visitors', profile.visitors, 0, 5000),
+    peakSharePct:numeric('event-peak', profile.peakSharePct, 0, 100),
+    vehicleRatePer100:numeric('event-vehicle-rate', profile.vehicleRatePer100, 0, 100),
+    peakWindowMinutes:numeric('event-window', profile.peakWindowMinutes, 5, 180),
+    serviceSeconds:numeric('event-service', profile.serviceSeconds, 10, 300),
+    emergencyBays:numeric('event-emergency', profile.emergencyBays, 1, 8),
+    entryLanes:numeric('event-entry-lanes', profile.entryLanes, 1, 4),
+    exitLanes:numeric('event-exit-lanes', profile.exitLanes, 1, 4),
+    motorcycleSharePct:numeric('event-motor-share', profile.motorcycleSharePct, 0, 100),
+    offline:Boolean($('event-offline')?.checked), rain:Boolean($('event-rain')?.checked), gateFailure:Boolean($('event-gate-failure')?.checked),
+  };
+}
+function activateEventMode() {
+  const draft = readEventDraft();
+  if (!window.confirm(`Aktifkan ${draft.name} dan kosongkan parkir demo saat ini? Data simulasi di halaman akan direset.`)) return;
+  stopAuto(); resetIntegrationState(); resetScenarioState();
+  slots.forEach(slot => {
+    removeVehicleGroup(slot); clearSecurityMarker(slot);
+    slot.state = 'free'; slot.vehicle = null; slot.reservation = null; slot.securityFlag = null; slot.eventRole = null;
+  });
+  selectedSlot = null; revenue = 0; $('activity-list').replaceChildren();
+  const serviceSeconds = draft.serviceSeconds * (draft.offline ? 1.5 : 1) * (draft.rain ? 1.35 : 1);
+  const actualEntryLanes = Math.max(0, draft.entryLanes - (draft.gateFailure ? 1 : 0));
+  const actualExitLanes = Math.max(0, draft.exitLanes - (draft.gateFailure ? 1 : 0));
+  const emergencySlots = slots.filter(slot => slot.state === 'free').slice(0, draft.emergencyBays);
+  emergencySlots.forEach((slot, index) => {
+    if (reserveSlot(slot, { code:`EV-EMG-${String(index + 1).padStart(2,'0')}`, label:'Jalur darurat / operasi event — bukan parkir umum' })) slot.eventRole = 'emergency';
+  });
+  eventDraft = draft;
+  eventConfig = { ...draft, serviceSeconds, emergencyBays:emergencySlots.length, actualEntryLanes, actualExitLanes, active:true };
+  entryLanes = actualEntryLanes; exitLanes = actualExitLanes;
+  scenarioTab = 'event'; currentFilter = 'ALL';
+  logEvent('Event Mode', `${draft.name} aktif · ${emergencySlots.length} petak disisihkan untuk darurat · lajur masuk ${actualEntryLanes}.`, 'reserve');
+  logEvent('Rencana kapasitas', `${draft.visitors} pengunjung · puncak ${calculateEventDemand({ ...draft, serviceSeconds }).peakVehicles} kendaraan (perkiraan demo).`, 'in');
+  updateUI(); showToast(`${draft.name} aktif · simulasi event siap diuji.`);
+}
+function enqueueEventPeakWave() {
+  if (!eventConfig) { showToast('Terapkan Event Mode terlebih dahulu.'); return; }
+  const demand = calculateEventDemand(eventConfig);
+  const count = Math.min(500, demand.peakVehicles);
+  for (let index = 0; index < count; index++) {
+    queueSeq++;
+    const type = Math.random() * 100 < eventConfig.motorcycleSharePct ? 'R2' : 'R4';
+    entryQueue.push({ id:`EV-IN-${String(queueSeq).padStart(3,'0')}`, plate:plateFor(type), type, queuedAt:Date.now() });
+  }
+  if (!count) { showToast('Perkiraan kendaraan pada window puncak adalah nol.'); return; }
+  refreshQueueModels(); scenarioTab = 'queues';
+  logEvent('Gelombang event', `${count} dari ${demand.peakVehicles} kendaraan puncak dimasukkan ke antrean demo${demand.peakVehicles > count ? ' (dibatasi 500 unit).' : '.'}`, 'reserve');
+  updateUI(); showToast(`Gelombang puncak ${count} kendaraan dibuat · cek antrean masuk.`);
+}
 function runScenarioAction(action, data = {}) {
-  if (action === 'issue-manual') {
+  if (action === 'apply-event') activateEventMode();
+  else if (action === 'event-wave') enqueueEventPeakWave();
+  else if (action === 'event-queues') { scenarioTab = 'queues'; renderScenarios(); }
+  else if (action === 'issue-manual') {
     const slot = pickFree();
     if (!slot) { showToast('Zona penuh · arahkan pengunjung tanpa HP ke zona alternatif.'); return; }
     const type = $('manual-vehicle-type').value;
@@ -672,11 +770,11 @@ function runScenarioAction(action, data = {}) {
     }
   } else if (action === 'entry-one') enqueueEntry(1);
   else if (action === 'entry-wave') enqueueEntry(5);
-  else if (action === 'entry-lanes') { entryLanes = entryLanes === 1 ? 2 : 1; renderScenarios(); }
+  else if (action === 'entry-lanes') { entryLanes = entryLanes >= 4 ? 1 : entryLanes + 1; renderScenarios(); }
   else if (action === 'serve-entry') serveEntryBatch();
   else if (action === 'exit-one') enqueueExit(1);
   else if (action === 'exit-wave') enqueueExit(3);
-  else if (action === 'exit-lanes') { exitLanes = exitLanes === 1 ? 2 : 1; renderScenarios(); }
+  else if (action === 'exit-lanes') { exitLanes = exitLanes >= 4 ? 1 : exitLanes + 1; renderScenarios(); }
   else if (action === 'serve-exit') serveExitBatch();
 }
 function pickFree(preferred = null) {
@@ -717,21 +815,25 @@ function exitVehicle(slot) {
 function showSelection(slot) {
   if (!slot) return;
   selectedSlot = slot;
-  $('selected-title').textContent = `Petak ${slot.id} · ${slot.state === 'occupied' ? 'TERISI' : slot.state === 'reserved' ? 'RESERVASI' : 'KOSONG'}`;
+  $('selected-title').textContent = `Petak ${slot.id} · ${slot.eventRole === 'emergency' ? 'DARURAT EVENT' : slot.state === 'occupied' ? 'TERISI' : slot.state === 'reserved' ? 'RESERVASI' : 'KOSONG'}`;
   const actions = $('selected-actions'); actions.replaceChildren(); actions.hidden = false;
   if (slot.state === 'occupied') {
     $('selected-desc').textContent = `${typeNames[slot.vehicle.type]} · ${slot.vehicle.plate} · masuk ${new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(slot.vehicle.arrival)} · tarif simulasi ${money(price[slot.vehicle.type])}.`;
     const out = document.createElement('button'); out.className = 'soft-btn'; out.textContent = '↗ Simulasikan Keluar'; out.addEventListener('click', () => exitVehicle(slot)); actions.append(out);
   } else if (slot.state === 'reserved') {
-    $('selected-desc').textContent = `${slot.reservation.code} · ${slot.reservation.label}. Petak ini disisihkan; klik “Jalankan Otomatis” untuk melihat arus zona.`;
-    const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => {
-      const isQrReservation = integrationFlow?.slot === slot && integrationFlow.stage === 'qr_ready';
-      if (isQrReservation) cancelCrossAppFlow(integrationFlow);
-      else freeReservation(slot);
-      logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out');
-      if (isQrReservation) addIntegrationEvent('USER', `QR ${integrationFlow.code} dibatalkan; reservasi petak dilepas.`);
-      updateUI(); showSelection(slot);
-    }); actions.append(cancel);
+    $('selected-desc').textContent = `${slot.reservation.code} · ${slot.reservation.label}. Petak ini disisihkan dan bukan kapasitas parkir umum.`;
+    if (slot.eventRole !== 'emergency') {
+      const cancel = document.createElement('button'); cancel.className = 'soft-btn'; cancel.textContent = 'Batalkan reservasi demo'; cancel.addEventListener('click', () => {
+        const isQrReservation = integrationFlow?.slot === slot && integrationFlow.stage === 'qr_ready';
+        if (isQrReservation) cancelCrossAppFlow(integrationFlow);
+        else freeReservation(slot);
+        logEvent('Batal', `Reservasi petak ${slot.id} dilepas.`, 'out');
+        if (isQrReservation) addIntegrationEvent('USER', `QR ${integrationFlow.code} dibatalkan; reservasi petak dilepas.`);
+        updateUI(); showSelection(slot);
+      }); actions.append(cancel);
+    } else {
+      actions.hidden = true;
+    }
   } else {
     $('selected-desc').textContent = `Petak siap digunakan. Simulasikan kendaraan masuk untuk mengubah okupansi dan omzet demo.`;
     const enter = document.createElement('button'); enter.className = 'primary-btn'; enter.textContent = '＋ Simulasikan Masuk'; enter.addEventListener('click', () => openModal(slot)); actions.append(enter);
