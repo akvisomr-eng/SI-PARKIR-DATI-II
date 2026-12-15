@@ -1,5 +1,24 @@
 export const VEHICLE_TYPES = Object.freeze(['SP', 'R2', 'R3', 'R4']);
 export const VEHICLE_PRICES = Object.freeze({ SP: 0, R2: 2000, R3: 4000, R4: 6000 });
+export const EVENT_PROFILES = Object.freeze({
+  cfd: Object.freeze({ id:'cfd', name:'Car Free Day', visitors:1500, peakSharePct:35, vehicleRatePer100:24, peakWindowMinutes:15, emergencyBays:2, entryLanes:2, exitLanes:2, motorcycleSharePct:84, serviceSeconds:45, description:'Kedatangan bertahap; prioritaskan parkir perimeter, jalur pejalan kaki, dan larangan parkir di koridor CFD.' }),
+  wedding: Object.freeze({ id:'wedding', name:'Pernikahan', visitors:450, peakSharePct:65, vehicleRatePer100:34, peakWindowMinutes:20, emergencyBays:2, entryLanes:1, exitLanes:1, motorcycleSharePct:58, serviceSeconds:45, description:'Kedatangan terkonsentrasi sebelum acara dan penjemputan setelah acara; pisahkan drop-off dari parkir inap.' }),
+  bazaar: Object.freeze({ id:'bazaar', name:'Bazar / konser', visitors:1000, peakSharePct:45, vehicleRatePer100:28, peakWindowMinutes:20, emergencyBays:3, entryLanes:2, exitLanes:2, motorcycleSharePct:76, serviceSeconds:45, description:'Gelombang pengunjung dan kepulangan serentak; siapkan area limpahan dan petugas arus keluar.' }),
+});
+
+export function calculateEventDemand({ visitors = 0, peakSharePct = 0, vehicleRatePer100 = 0, peakWindowMinutes = 15, serviceSeconds = 45 } = {}) {
+  const guests = Math.max(0, Math.min(100_000, Math.floor(Number(visitors) || 0)));
+  const peakShare = Math.max(0, Math.min(100, Number(peakSharePct) || 0));
+  const vehicleRate = Math.max(0, Math.min(100, Number(vehicleRatePer100) || 0));
+  const windowMinutes = Math.max(1, Math.min(360, Math.floor(Number(peakWindowMinutes) || 15)));
+  const service = Math.max(5, Math.min(600, Number(serviceSeconds) || 45));
+  const totalVehicles = Math.round(guests * vehicleRate / 100);
+  const peakVehicles = Math.ceil(totalVehicles * peakShare / 100);
+  const serviceCapacity = Math.floor(windowMinutes * 60 / service);
+  const requiredLanes = peakVehicles === 0 ? 0 : Math.ceil(peakVehicles / Math.max(1, serviceCapacity));
+  return { visitors: guests, totalVehicles, peakVehicles, peakWindowMinutes:windowMinutes, serviceSeconds:service, serviceCapacity, requiredLanes };
+}
+
 export const SCENARIOS = Object.freeze([
   Object.freeze({ name: 'Zona A · Alun-Alun Kota', occupied: 27, reserved: 4 }),
   Object.freeze({ name: 'Zona B · RSUD Dati II', occupied: 35, reserved: 3 }),
@@ -27,6 +46,7 @@ export function createParkingLayout(rows = 4, columns = 12) {
       sensor: null,
       securityFlag: null,
       securityMarker: null,
+      eventRole: null,
     };
   });
 }
@@ -78,6 +98,7 @@ export function releaseSlot(slot) {
   slot.vehicle = null;
   slot.reservation = null;
   slot.securityFlag = null;
+  slot.eventRole = null;
   return vehicle;
 }
 
@@ -133,7 +154,9 @@ export function serveExitQueue(queue, lanes = 1) {
 
 export function estimateQueueWait(queueLength, lanes = 1, secondsPerVehicle = 45) {
   const count = Math.max(0, Math.floor(Number(queueLength) || 0));
-  const laneCount = Math.max(1, Math.floor(Number(lanes) || 1));
+  if (count === 0) return 0;
+  const laneCount = Math.max(0, Math.floor(Number(lanes) || 0));
+  if (laneCount === 0) return Number.POSITIVE_INFINITY;
   return Math.ceil(count / laneCount) * Math.max(1, Number(secondsPerVehicle) || 45);
 }
 
@@ -149,6 +172,7 @@ export function freeReservation(slot) {
   if (!slot || slot.state !== 'reserved') return false;
   slot.state = 'free';
   slot.reservation = null;
+  slot.eventRole = null;
   return true;
 }
 
